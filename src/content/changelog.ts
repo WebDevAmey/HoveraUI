@@ -10,7 +10,7 @@ export const releases: Release[] = [
   {
     date: "2026-12-04",
     title: "Everyday inputs and chart cards",
-    body: "Five new essentials: Date Calendar for a day or a range, File Upload with a tray of tiles that fans out as files arrive, Auth Card with passkey, social, password, sign-in link and SSO in one place, Fold Select, and Composer, a message box with tool pills, / commands and a footer for branch, folder, usage and model. A new Charts section adds Area, Bar and Ring chart cards. The docs sidebar highlight now moves the moment you click.",
+    body: "Five new essentials: Date Calendar for a day or a range, File Upload with a tray of tiles that fans out as files arrive, Auth Card with passkey, social, password, sign-in link and SSO in one place, Fold Select, and Composer, a message box with tool pills, / commands and a footer for branch, folder, usage and model. A new Charts section adds Area, Bar and Ring chart cards. A new Blocks section opens with Kanban Board: drag cards between columns, open any card into a detail sheet with a stage track, steps and due dates, regroup by stage, owner or urgency, and quick-add with inline #tags, @people and !urgency. The docs sidebar highlight now moves the moment you click.",
     tags: ["Release", "Site"],
   },
   {

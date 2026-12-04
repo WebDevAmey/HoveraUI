@@ -44,6 +44,7 @@ With no attribute, the system colour scheme decides. Set `data-theme="light"` or
 | Cards | Fan Deck, Perforated Ticket |
 | Navigation | Pebble Tabs, Hover Reveal, Branch Sidebar, Ruler Sidebar |
 | Feedback | Anchor Popover |
+| Blocks | Kanban Board |
 
 ## Develop
 

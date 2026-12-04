@@ -10,6 +10,7 @@ All notable changes to the Hovera UI registry and site.
 - `file-upload`: a drop tray whose stack of glossy tiles fans out as a file arrives. Each file gets a row that tracks progress and pops a check when it lands, with size and type limits, cancel and remove.
 - `auth-card`: a sign-in card with passkey, social providers, email and password, a sign-in link with a timed resend, and SSO, gliding between steps.
 - `fold-select`: a dropdown that unfolds out of its trigger from the chosen row, then folds back and slides the pick into place.
+- `kanban-board`: a task board in a new Blocks category. Cards lift and lean as you drag them, the others slide aside, and the card settles into its slot on release. Clicking a card opens a sheet with a stage track you can click along, urgency and effort switches whose highlight glides, owner and tags, quick due dates that read as "tomorrow" or "2 days late", and steps whose checks draw in and strike through. J and K walk through tasks. The board can be grouped by stage, owner or urgency, and filtered by urgency, tags and owner. Quick add reads `#tag`, `@person` and `!urgency` as you type.
 - `composer`: a message box with glass-orb tool pills, `/` commands, attachments, a character countdown and a send button that turns into Stop. A quiet footer carries the branch, project folder, a usage ring and the model menu.
 - A Charts category with three cards:
   - `area-chart-card`: one series over time on a soft wash, with a headline total, a range switch that redraws the line and a keyboard-driven crosshair.

@@ -14,6 +14,7 @@ export const fresh = new Set([
   "cascade-accordion",
   "pebble-tabs",
   "hover-reveal",
+  "date-calendar",
 ]);
 
 export const docsNav: SidebarGroup[] = [

@@ -1,0 +1,707 @@
+.root {
+  --cell: 40px;
+  --gap: 2px;
+  --inset: 2px;
+  --pad: 14px;
+
+  display: grid;
+  gap: 10px;
+  width: calc(var(--cell) * 7 + var(--pad) * 2);
+  max-width: 100%;
+  padding: 12px var(--pad) var(--pad);
+  border: 1px solid var(--hv-line);
+  border-radius: 18px;
+  background: var(--hv-raised);
+  box-shadow:
+    0 1px 1px rgb(0 0 0 / 0.03),
+    0 6px 16px -6px rgb(0 0 0 / 0.08),
+    0 18px 40px -20px rgb(0 0 0 / 0.12);
+  color: var(--hv-ink);
+  font-family: var(--hv-font-sans);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ── Header ─────────────────────────────────────────────────────────────── */
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+}
+
+.caption {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 32px;
+  margin-left: -6px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--hv-ink);
+  font: 600 14.5px / 1 var(--hv-font-sans);
+  letter-spacing: -0.012em;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    transform 160ms var(--hv-ease-out);
+}
+
+.captionText {
+  display: grid;
+  overflow: hidden;
+  padding-block: 4px;
+  white-space: nowrap;
+}
+
+.captionText > span {
+  grid-area: 1 / 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.captionText > span[data-dir="next"] {
+  animation: captionNext 340ms var(--hv-ease-out);
+}
+.captionText > span[data-dir="prev"] {
+  animation: captionPrev 340ms var(--hv-ease-out);
+}
+.captionText > span[data-dir="fade"] {
+  animation: captionFade 260ms var(--hv-ease-out);
+}
+
+@keyframes captionNext {
+  from {
+    opacity: 0;
+    transform: translateY(70%);
+    filter: blur(2px);
+  }
+}
+@keyframes captionPrev {
+  from {
+    opacity: 0;
+    transform: translateY(-70%);
+    filter: blur(2px);
+  }
+}
+@keyframes captionFade {
+  from {
+    opacity: 0;
+    filter: blur(2px);
+  }
+}
+
+.chevron {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: var(--hv-ink-3);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition:
+    transform 260ms var(--hv-ease-out),
+    stroke 150ms ease;
+}
+
+.caption[aria-expanded="true"] .chevron {
+  transform: rotate(180deg);
+  stroke: var(--hv-ink);
+}
+
+.today {
+  height: 26px;
+  margin-left: auto;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--hv-r-pill);
+  background: var(--hv-sunken);
+  color: var(--hv-ink-2);
+  font: 500 12px / 1 var(--hv-font-sans);
+  cursor: pointer;
+  opacity: 0;
+  transform: translateX(6px) scale(0.92);
+  filter: blur(2px);
+  pointer-events: none;
+  transition:
+    opacity 180ms var(--hv-ease-out),
+    transform 220ms var(--hv-ease-out),
+    filter 180ms var(--hv-ease-out),
+    color 150ms ease,
+    background-color 150ms ease;
+}
+
+.today[data-visible] {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  pointer-events: auto;
+}
+
+.nav {
+  display: flex;
+  gap: 2px;
+  margin-right: -4px;
+}
+
+.navButton {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--hv-ink-2);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    opacity 150ms ease,
+    transform 160ms var(--hv-ease-out);
+}
+
+.navButton svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: translate 180ms var(--hv-ease-out);
+}
+
+.navButton:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.navButton:not(:disabled):active {
+  transform: scale(0.92);
+}
+.navButton[data-dir="prev"]:not(:disabled):active svg {
+  translate: -2px 0;
+}
+.navButton[data-dir="next"]:not(:disabled):active svg {
+  translate: 2px 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .caption:hover,
+  .navButton:not(:disabled):hover {
+    background: var(--hv-sunken);
+    color: var(--hv-ink);
+  }
+  .today:hover {
+    color: var(--hv-ink);
+    background: color-mix(in oklab, var(--hv-sunken) 80%, var(--hv-ink) 6%);
+  }
+}
+
+.caption:active {
+  transform: scale(0.97);
+}
+.today[data-visible]:active {
+  transform: scale(0.94);
+}
+
+/* ── Body and panels ────────────────────────────────────────────────────── */
+
+.body {
+  display: grid;
+  /* Weekday row + 6 weeks, so the card never changes height between months. */
+  height: calc(28px + 4px + var(--cell) * 6 + var(--gap) * 5);
+}
+
+.panel {
+  grid-area: 1 / 1;
+  min-width: 0;
+  transition:
+    opacity 220ms var(--hv-ease-out),
+    transform 320ms var(--hv-ease-out),
+    filter 220ms var(--hv-ease-out),
+    visibility 0s linear 0s;
+}
+
+.panel[data-pos="below"],
+.panel[data-pos="above"] {
+  opacity: 0;
+  visibility: hidden;
+  filter: blur(3px);
+  pointer-events: none;
+  transition-property: opacity, transform, filter, visibility;
+  transition-delay: 0s, 0s, 0s, 320ms;
+}
+/* Zooming out pushes finer views away and pulls coarser ones in from above. */
+.panel[data-pos="below"] {
+  transform: scale(0.9);
+}
+.panel[data-pos="above"] {
+  transform: scale(1.08);
+}
+
+.weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  height: 28px;
+  margin-bottom: 4px;
+  color: var(--hv-ink-3);
+  font: 500 11.5px / 28px var(--hv-font-sans);
+  letter-spacing: 0.01em;
+  text-align: center;
+  user-select: none;
+}
+
+.stage {
+  display: grid;
+  overflow: clip;
+  overflow-clip-margin: 6px;
+}
+
+.layer {
+  position: relative;
+  grid-area: 1 / 1;
+  display: grid;
+  row-gap: var(--gap);
+  align-content: start;
+}
+
+.layer[data-enter="next"] {
+  animation: inNext 380ms var(--hv-ease-out);
+}
+.layer[data-enter="prev"] {
+  animation: inPrev 380ms var(--hv-ease-out);
+}
+.layer[data-exit] {
+  pointer-events: none;
+}
+.layer[data-exit="next"] {
+  animation: outNext 260ms var(--hv-ease-out) forwards;
+}
+.layer[data-exit="prev"] {
+  animation: outPrev 260ms var(--hv-ease-out) forwards;
+}
+
+@keyframes inNext {
+  from {
+    opacity: 0;
+    transform: translateX(32px);
+    filter: blur(2px);
+  }
+}
+@keyframes inPrev {
+  from {
+    opacity: 0;
+    transform: translateX(-32px);
+    filter: blur(2px);
+  }
+}
+@keyframes outNext {
+  to {
+    opacity: 0;
+    transform: translateX(-32px);
+    filter: blur(2px);
+  }
+}
+@keyframes outPrev {
+  to {
+    opacity: 0;
+    transform: translateX(32px);
+    filter: blur(2px);
+  }
+}
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+
+/* ── Cells ──────────────────────────────────────────────────────────────── */
+
+.cell {
+  position: relative;
+  display: grid;
+  height: var(--cell);
+  padding: var(--inset);
+}
+
+/* The range band sits behind the day buttons and joins across a week. */
+.cell::before {
+  content: "";
+  position: absolute;
+  inset: var(--inset) 0;
+  background: color-mix(in oklab, var(--hv-accent) 13%, transparent);
+  opacity: 0;
+  transition: opacity 140ms ease;
+  pointer-events: none;
+}
+
+.cell[data-band="middle"]::before,
+.cell[data-band="start"]::before,
+.cell[data-band="end"]::before {
+  opacity: 1;
+  transition: opacity 260ms var(--hv-ease-out) var(--d, 0ms);
+}
+
+.cell[data-band="start"]::before {
+  left: 50%;
+}
+.cell[data-band="end"]::before {
+  right: 50%;
+}
+
+.cell[data-edge="start"]::before {
+  border-top-left-radius: 10px;
+  border-bottom-left-radius: 10px;
+}
+.cell[data-edge="end"]::before {
+  border-top-right-radius: 10px;
+  border-bottom-right-radius: 10px;
+}
+
+.cell[data-preview]::before {
+  background: color-mix(in oklab, var(--hv-accent) 7%, transparent);
+  transition-duration: 120ms;
+  transition-delay: 0ms;
+}
+
+.day {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--hv-ink);
+  font: 450 13.5px / 1 var(--hv-font-sans);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color 150ms ease,
+    color 200ms ease,
+    transform 160ms var(--hv-ease-out);
+}
+
+.day[data-outside] {
+  color: var(--hv-ink-3);
+}
+
+.day[aria-disabled] {
+  color: var(--hv-ink-3);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in oklab, var(--hv-ink-3) 60%, transparent);
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.day:not([aria-disabled]):active {
+  transform: scale(0.9);
+  transition-duration: 90ms;
+}
+
+.day:focus-visible {
+  outline: 2px solid var(--hv-accent);
+  outline-offset: 1px;
+}
+
+/* Today: a small dot under the number. */
+.day[data-today]::after {
+  content: "";
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: var(--hv-accent);
+  transition: background-color 200ms ease;
+}
+
+.day[data-today] {
+  font-weight: 600;
+}
+
+/* Marked days (notes, reminders): a small dot in the corner that pops in. */
+.day[data-marked]::before {
+  content: "";
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--hv-amber);
+  box-shadow: 0 0 0 1.5px var(--hv-raised);
+  animation: markIn 420ms var(--hv-ease-spring);
+}
+
+.day[data-selected][data-marked]::before,
+.day[data-cap][data-marked]::before {
+  box-shadow: 0 0 0 1.5px var(--hv-accent);
+}
+
+@keyframes markIn {
+  from {
+    scale: 0;
+  }
+}
+
+/* Single mode: one pill that glides from day to day. */
+.indicator {
+  position: absolute;
+  top: var(--inset);
+  left: var(--inset);
+  width: calc(100% / 7 - var(--inset) * 2);
+  height: calc(var(--cell) - var(--inset) * 2);
+  border-radius: 10px;
+  background: var(--hv-accent);
+  box-shadow: 0 2px 8px -2px color-mix(in oklab, var(--hv-accent) 60%, transparent);
+  /* Position lives on translate so the glide can bend the shape on transform independently. */
+  translate: calc(var(--col) * 100% + var(--col) * var(--inset) * 2) calc(var(--row) * (var(--cell) + var(--gap)));
+  pointer-events: none;
+  will-change: translate, transform;
+}
+
+/* A thin ring that spreads from the pill when it lands. */
+.ring {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 1.5px var(--hv-accent);
+  opacity: 0;
+}
+
+/* Hover and keyboard highlight: one soft tile that glides after the pointer. */
+.ghost {
+  position: absolute;
+  top: var(--inset);
+  left: var(--inset);
+  width: calc(100% / 7 - var(--inset) * 2);
+  height: calc(var(--cell) - var(--inset) * 2);
+  border-radius: 10px;
+  background: color-mix(in oklab, var(--hv-ink) 7%, transparent);
+  opacity: 0;
+  scale: 0.9;
+  transform: translate(calc(var(--col) * 100% + var(--col) * var(--inset) * 2), calc(var(--row) * (var(--cell) + var(--gap))));
+  pointer-events: none;
+  transition:
+    transform 240ms cubic-bezier(0.3, 0.8, 0.25, 1),
+    opacity 180ms ease,
+    scale 220ms var(--hv-ease-out);
+}
+
+.ghost[data-visible] {
+  opacity: 1;
+  scale: 1;
+}
+
+.ghost[data-fresh] {
+  transition:
+    opacity 180ms ease,
+    scale 220ms var(--hv-ease-out);
+}
+
+/* The number tucks in on press, then springs back once its day is chosen. */
+.num {
+  display: block;
+}
+
+.day[data-selected] .num,
+.day[data-cap] .num {
+  animation: numIn 520ms var(--hv-ease-spring) 70ms backwards;
+}
+
+@keyframes numIn {
+  from {
+    scale: 0.72;
+    opacity: 0.4;
+  }
+}
+
+.day[data-selected],
+.day[data-cap] {
+  color: var(--hv-accent-ink);
+  font-weight: 550;
+  /* Wait for the pill to arrive before the number flips colour. */
+  transition:
+    background-color 150ms ease,
+    color 220ms ease 110ms,
+    transform 160ms var(--hv-ease-out);
+}
+
+.day[data-selected][data-today]::after,
+.day[data-cap][data-today]::after {
+  background: var(--hv-accent-ink);
+}
+
+/* Range ends are solid; they pop in as you pick them. */
+.day[data-cap] {
+  background: var(--hv-accent);
+  box-shadow: 0 2px 8px -2px color-mix(in oklab, var(--hv-accent) 60%, transparent);
+  animation: capIn 480ms var(--hv-ease-spring);
+}
+
+@keyframes capIn {
+  from {
+    scale: 0.7;
+    opacity: 0;
+    filter: blur(3px);
+  }
+}
+
+.day[data-preview-cap] {
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--hv-accent) 55%, transparent);
+}
+
+/* ── Month and year pickers ─────────────────────────────────────────────── */
+
+.pickGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.pick {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--hv-ink);
+  font: 500 13.5px / 1 var(--hv-font-sans);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 200ms ease,
+    transform 160ms var(--hv-ease-out);
+}
+
+/* Cells settle in with a short stagger when the panel opens. */
+.panel[data-pos="active"] .pick {
+  animation: pickIn 320ms var(--hv-ease-out) backwards;
+  animation-delay: calc(var(--i) * 14ms);
+}
+
+@keyframes pickIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.96);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pick:not(:disabled, [data-current]):hover {
+    background: var(--hv-sunken);
+  }
+}
+
+.pick:not(:disabled):active {
+  transform: scale(0.94);
+}
+
+.pick:focus-visible {
+  outline: 2px solid var(--hv-accent);
+  outline-offset: 1px;
+}
+
+.pick:disabled {
+  color: var(--hv-ink-3);
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.pick[data-current] {
+  background: var(--hv-accent);
+  color: var(--hv-accent-ink);
+  font-weight: 600;
+}
+
+.pick[data-today]::after {
+  content: "";
+  position: absolute;
+  bottom: 9px;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: var(--hv-accent);
+}
+
+.pick[data-current][data-today]::after {
+  background: var(--hv-accent-ink);
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .captionText > span[data-dir],
+  .layer[data-enter="next"],
+  .layer[data-enter="prev"] {
+    animation: fadeIn 160ms ease;
+  }
+  .layer[data-exit="next"],
+  .layer[data-exit="prev"] {
+    animation: fadeOut 120ms ease forwards;
+  }
+  .panel[data-pos="below"],
+  .panel[data-pos="above"] {
+    transform: none;
+    filter: none;
+  }
+  .indicator {
+    animation: fadeIn 160ms ease;
+  }
+  .ghost {
+    scale: 1;
+    transition: opacity 160ms ease;
+  }
+  .day[data-marked]::before,
+  .day[data-cap],
+  .day[data-selected] .num,
+  .day[data-cap] .num,
+  .panel[data-pos="active"] .pick {
+    animation: none;
+  }
+  .today,
+  .day:not([aria-disabled]):active,
+  .pick:not(:disabled):active,
+  .navButton:not(:disabled):active,
+  .caption:active {
+    transform: none;
+  }
+  .navButton svg {
+    translate: none !important;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fadeOut {
+  to {
+    opacity: 0;
+  }
+}

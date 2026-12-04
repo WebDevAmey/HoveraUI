@@ -43,6 +43,8 @@ import rulerSidebarMeta from "@/components/ui/ruler-sidebar/meta";
 import rulerSidebarDemo from "@/components/ui/ruler-sidebar/demo";
 import anchorPopoverMeta from "@/components/ui/anchor-popover/meta";
 import anchorPopoverDemo from "@/components/ui/anchor-popover/demo";
+import dateCalendarMeta from "@/components/ui/date-calendar/meta";
+import dateCalendarDemo from "@/components/ui/date-calendar/demo";
 
 export type Entry = { meta: ComponentMeta; Demo: ComponentType };
 
@@ -52,6 +54,7 @@ export const registry: Entry[] = [
   { meta: glideTabsMeta, Demo: glideTabsDemo },
   { meta: softSwitchMeta, Demo: softSwitchDemo },
   { meta: copyFieldMeta, Demo: copyFieldDemo },
+  { meta: dateCalendarMeta, Demo: dateCalendarDemo },
   { meta: plusMinusAccordionMeta, Demo: plusMinusAccordionDemo },
   { meta: hairlineAccordionMeta, Demo: hairlineAccordionDemo },
   { meta: tileAccordionMeta, Demo: tileAccordionDemo },

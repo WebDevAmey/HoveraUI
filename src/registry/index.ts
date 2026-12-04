@@ -51,6 +51,8 @@ import authCardMeta from "@/components/ui/auth-card/meta";
 import authCardDemo from "@/components/ui/auth-card/demo";
 import foldSelectMeta from "@/components/ui/fold-select/meta";
 import foldSelectDemo from "@/components/ui/fold-select/demo";
+import composerMeta from "@/components/ui/composer/meta";
+import composerDemo from "@/components/ui/composer/demo";
 
 export type Entry = { meta: ComponentMeta; Demo: ComponentType };
 
@@ -64,6 +66,7 @@ export const registry: Entry[] = [
   { meta: fileUploadMeta, Demo: fileUploadDemo },
   { meta: authCardMeta, Demo: authCardDemo },
   { meta: foldSelectMeta, Demo: foldSelectDemo },
+  { meta: composerMeta, Demo: composerDemo },
   { meta: plusMinusAccordionMeta, Demo: plusMinusAccordionDemo },
   { meta: hairlineAccordionMeta, Demo: hairlineAccordionDemo },
   { meta: tileAccordionMeta, Demo: tileAccordionDemo },

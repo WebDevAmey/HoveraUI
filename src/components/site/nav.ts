@@ -18,6 +18,7 @@ export const fresh = new Set([
   "file-upload",
   "auth-card",
   "fold-select",
+  "composer",
 ]);
 
 export const docsNav: SidebarGroup[] = [

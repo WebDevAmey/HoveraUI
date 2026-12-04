@@ -1,0 +1,536 @@
+.root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+  position: relative;
+  width: min(100%, 560px);
+  font-family: var(--hv-font-sans);
+  color: var(--hv-ink);
+}
+
+/* ── Box ─────────────────────────────────────────────────────────────────── */
+
+.box {
+  display: grid;
+  gap: 6px;
+  padding: 10px 10px 8px;
+  border: 1px solid var(--hv-line-strong);
+  border-radius: 20px;
+  background: var(--hv-raised);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.05),
+    0 1px 2px rgb(0 0 0 / 0.04),
+    0 8px 24px -14px rgb(0 0 0 / 0.14);
+  transition:
+    border-color 160ms ease,
+    box-shadow 200ms ease;
+}
+
+/* Focus reads as a soft lift of the whole box, not a ring around the text alone. */
+.box:focus-within {
+  border-color: color-mix(in oklab, var(--hv-line-strong) 40%, var(--hv-ink-3));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.05),
+    0 0 0 4px color-mix(in oklab, var(--hv-ink) 5%, transparent),
+    0 12px 28px -14px rgb(0 0 0 / 0.18);
+}
+
+.root[data-over] .box {
+  border-style: dashed;
+  border-color: var(--hv-accent);
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--hv-accent) 14%, transparent);
+}
+
+.root[data-disabled] .box {
+  opacity: 0.6;
+}
+
+.area {
+  display: block;
+  width: 100%;
+  min-height: 24px;
+  margin: 0;
+  padding: 4px 6px;
+  border: 0;
+  outline: none;
+  resize: none;
+  background: none;
+  color: var(--hv-ink);
+  font: 15px / 1.55 var(--hv-font-sans);
+  caret-color: var(--hv-accent);
+  scrollbar-width: thin;
+}
+
+.area::placeholder {
+  color: var(--hv-ink-3);
+}
+
+.area::selection {
+  background: color-mix(in oklab, var(--hv-accent) 22%, transparent);
+}
+
+/* ── Attachments ─────────────────────────────────────────────────────────── */
+
+.files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0 0 2px;
+  list-style: none;
+}
+
+.file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 220px;
+  height: 44px;
+  padding: 4px 4px 4px 4px;
+  border: 1px solid var(--hv-line);
+  border-radius: 12px;
+  background: var(--hv-sunken);
+  animation: fileIn 260ms var(--ease-out);
+}
+
+@keyframes fileIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+
+.thumb,
+.ext {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+}
+
+.thumb {
+  object-fit: cover;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.1);
+}
+
+.ext {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(180deg, #93c5fd, #3b82f6 55%, #1d4ed8);
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.12),
+    inset 0 1px 0 rgb(255 255 255 / 0.35);
+  color: #fff;
+  font: 700 9px / 1 var(--hv-font-sans);
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 1px rgb(0 0 0 / 0.25);
+}
+
+.fileText {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.fileName {
+  overflow: hidden;
+  font: 500 12.5px / 1.2 var(--hv-font-sans);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fileSize {
+  color: var(--hv-ink-3);
+  font: 11.5px / 1.2 var(--hv-font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+.fileRemove {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin-left: 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--hv-ink-3);
+  cursor: pointer;
+  transition:
+    color 150ms ease,
+    background-color 150ms ease,
+    transform 140ms var(--ease-out);
+}
+
+.fileRemove svg {
+  width: 11px;
+  height: 11px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .fileRemove:hover {
+    background: var(--hv-raised);
+    color: var(--hv-ink);
+  }
+}
+
+.fileRemove:active {
+  transform: scale(0.9);
+}
+
+/* ── Toolbar ─────────────────────────────────────────────────────────────── */
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.hidden {
+  display: none;
+}
+
+.iconButton {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--hv-line);
+  border-radius: 50%;
+  background: var(--hv-raised);
+  color: var(--hv-ink-2);
+  cursor: pointer;
+  transition:
+    color 150ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease,
+    transform 140ms var(--ease-out);
+}
+
+.iconButton svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .iconButton:not(:disabled):hover {
+    background: var(--hv-sunken);
+    color: var(--hv-ink);
+  }
+}
+
+.iconButton:not(:disabled):active {
+  transform: scale(0.92);
+}
+
+/* Tool pills: outlined when off, a tinted fill with a lit dot when on. */
+.tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px 0 10px;
+  border: 1px solid var(--hv-line);
+  border-radius: 999px;
+  background: var(--hv-raised);
+  color: var(--hv-ink-2);
+  font: 500 13px / 1 var(--hv-font-sans);
+  cursor: pointer;
+  transition:
+    color 160ms ease,
+    background-color 160ms ease,
+    border-color 160ms ease,
+    transform 140ms var(--ease-out);
+}
+
+.tool svg {
+  width: 14px;
+  height: 14px;
+}
+
+.toolDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--hv-line-strong);
+  box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.15);
+  transition:
+    background 200ms ease,
+    box-shadow 200ms ease,
+    transform 260ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tool:not(:disabled):hover {
+    color: var(--hv-ink);
+    border-color: var(--hv-line-strong);
+  }
+}
+
+.tool:not(:disabled):active {
+  transform: scale(0.96);
+}
+
+.tool[aria-pressed="true"] {
+  border-color: color-mix(in oklab, var(--t-mid) 45%, transparent);
+  background: color-mix(in oklab, var(--t-mid) 12%, var(--hv-raised));
+  color: color-mix(in oklab, var(--t-lo) 75%, var(--hv-ink));
+}
+
+.tool[aria-pressed="true"] .toolDot {
+  background: radial-gradient(circle at 50% 30%, var(--t-hi), var(--t-mid) 60%, var(--t-lo));
+  box-shadow:
+    inset 0 1px 0.5px rgb(255 255 255 / 0.55),
+    0 0 0 3px color-mix(in oklab, var(--t-mid) 20%, transparent);
+  transform: scale(1.1);
+}
+
+.count {
+  color: var(--hv-ink-3);
+  font: 12px / 1 var(--hv-font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+.count[data-full] {
+  color: #dc2626;
+}
+
+/* ── Send / Stop ─────────────────────────────────────────────────────────── */
+
+.send {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--hv-sunken);
+  color: var(--hv-ink-3);
+  cursor: default;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    box-shadow 200ms ease,
+    transform 160ms var(--ease-out);
+}
+
+/* Ready: the ink fill arrives, with the same lip and edge as the other primary buttons. */
+.send[data-state="ready"],
+.send[data-state="stop"] {
+  background: linear-gradient(180deg, color-mix(in oklab, var(--hv-ink) 80%, var(--hv-raised)), var(--hv-ink));
+  color: var(--hv-raised);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.16),
+    0 0 0 1px color-mix(in oklab, var(--hv-ink) 92%, #000),
+    0 2px 6px -2px rgb(0 0 0 / 0.3);
+  cursor: pointer;
+}
+
+.send:not(:disabled):active {
+  transform: scale(0.92);
+  transition-duration: 90ms;
+}
+
+.sendIcon,
+.stopIcon {
+  grid-area: 1 / 1;
+  width: 16px;
+  height: 16px;
+  transition:
+    opacity 160ms ease,
+    transform 200ms var(--ease-out),
+    filter 160ms ease;
+}
+
+.sendIcon {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.stopIcon {
+  fill: currentColor;
+  opacity: 0;
+  transform: scale(0.6);
+  filter: blur(2px);
+}
+
+.send[data-state="ready"] .sendIcon {
+  transform: translateY(0);
+}
+
+.send[data-state="idle"] .sendIcon {
+  transform: translateY(1px);
+}
+
+.send[data-state="stop"] .sendIcon {
+  opacity: 0;
+  transform: scale(0.6) translateY(-4px);
+  filter: blur(2px);
+}
+
+.send[data-state="stop"] .stopIcon {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+/* While a reply is on its way, a short arc circles the Stop button. */
+.ring {
+  position: absolute;
+  inset: -3px;
+  width: calc(100% + 6px);
+  height: calc(100% + 6px);
+  fill: none;
+  stroke: var(--hv-ink-3);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-dasharray: 22 78;
+  opacity: 0;
+  transition: opacity 200ms ease;
+  pointer-events: none;
+}
+
+.send[data-state="stop"] .ring {
+  opacity: 1;
+  animation: orbit 900ms linear infinite;
+}
+
+@keyframes orbit {
+  to {
+    rotate: 360deg;
+  }
+}
+
+.send:focus-visible,
+.tool:focus-visible,
+.iconButton:focus-visible,
+.fileRemove:focus-visible {
+  outline: 2px solid var(--hv-accent);
+  outline-offset: 2px;
+}
+
+/* ── Command menu ────────────────────────────────────────────────────────── */
+
+.menu {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  z-index: 10;
+  display: grid;
+  width: min(100%, 300px);
+  padding: 6px;
+  border: 1px solid var(--hv-line);
+  border-radius: 14px;
+  background: var(--hv-raised);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.05),
+    0 12px 28px -12px rgb(0 0 0 / 0.2);
+  transform-origin: 16px 100%;
+  animation: menuIn 140ms var(--ease-out);
+}
+
+@keyframes menuIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.97);
+  }
+}
+
+.command {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 8px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.command[aria-selected="true"] {
+  background: var(--hv-sunken);
+}
+
+.slash {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--hv-line);
+  border-radius: 8px;
+  background: var(--hv-raised);
+  color: var(--hv-ink-3);
+  font: 500 13px / 1 var(--hv-font-mono);
+}
+
+.commandText {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.commandLabel {
+  font: 500 13.5px / 1.2 var(--hv-font-sans);
+}
+
+.commandHint {
+  overflow: hidden;
+  color: var(--hv-ink-3);
+  font: 12px / 1.3 var(--hv-font-sans);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .file,
+  .menu {
+    animation: fade 140ms ease;
+  }
+  .send[data-state="stop"] .ring {
+    animation: none;
+  }
+  .stopIcon,
+  .send[data-state="stop"] .sendIcon {
+    transform: none;
+    filter: none;
+  }
+  .send:active,
+  .tool:active,
+  .iconButton:active,
+  .fileRemove:active {
+    transform: none;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}

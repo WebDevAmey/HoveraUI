@@ -1,0 +1,420 @@
+"use client";
+
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ClipboardEvent,
+  type CSSProperties,
+  type DragEvent,
+  type HTMLAttributes,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
+import { cn } from "@/lib/cn";
+import styles from "./composer.module.css";
+
+const HUES = {
+  sky: ["#7dd3fc", "#0ea5e9", "#0369a1"],
+  amber: ["#fcd34d", "#f59e0b", "#b45309"],
+  green: ["#86efac", "#22c55e", "#15803d"],
+  pink: ["#f9a8d4", "#ec4899", "#be185d"],
+  blue: ["#93c5fd", "#3b82f6", "#1d4ed8"],
+  teal: ["#5eead4", "#14b8a6", "#0f766e"],
+  ink: ["#a1a1aa", "#71717a", "#3f3f46"],
+} as const;
+
+export type ComposerHue = keyof typeof HUES;
+
+export type ComposerTool = { id: string; label: string; hue?: ComposerHue; icon?: ReactNode };
+export type ComposerCommand = {
+  id: string;
+  label: string;
+  /** One line under the label. */
+  hint?: string;
+  /** Text to put in the box when chosen. Without it, onCommand runs and the box clears. */
+  insert?: string;
+};
+export type ComposerMessage = { text: string; files: File[]; tools: string[] };
+
+export type ComposerProps = Omit<HTMLAttributes<HTMLDivElement>, "onSubmit"> & {
+  placeholder?: string;
+  /** Called on send. Return a promise to show Stop until it settles; the signal aborts on Stop. */
+  onSend?: (message: ComposerMessage, signal: AbortSignal) => Promise<void> | void;
+  onStop?: () => void;
+  /** Toggle pills in the toolbar. */
+  tools?: ComposerTool[];
+  defaultTools?: string[];
+  /** Typing "/" at the start opens these. */
+  commands?: ComposerCommand[];
+  onCommand?: (id: string) => void;
+  /** Turns attachments on. Same format as the input's accept attribute; "" accepts anything. */
+  accept?: string;
+  maxLength?: number;
+  disabled?: boolean;
+  /** Accessible name for the text box. */
+  label?: string;
+};
+
+type Attachment = { id: string; file: File; preview?: string };
+
+const MAX_HEIGHT = 220;
+let seq = 0;
+const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
+function formatBytes(bytes: number) {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+}
+
+const ext = (name: string) => (name.includes(".") ? name.split(".").pop()!.slice(0, 4).toUpperCase() : "FILE");
+
+/**
+ * A message composer: a box that grows as you write, attachments by button, paste or drop,
+ * tool pills, a "/" command menu, and a send button that fills in once there is something to
+ * send and turns into Stop while the reply is on its way.
+ */
+export function Composer({
+  placeholder = "Write a message…",
+  onSend,
+  onStop,
+  tools = [],
+  defaultTools = [],
+  commands = [],
+  onCommand,
+  accept,
+  maxLength,
+  disabled = false,
+  label = "Message",
+  className,
+  ...props
+}: ComposerProps) {
+  const [text, setText] = useState("");
+  const [files, setFiles] = useState<Attachment[]>([]);
+  const [active, setActive] = useState<string[]>(defaultTools);
+  const [pending, setPending] = useState(false);
+  const [over, setOver] = useState(false);
+  const [menuIndex, setMenuIndex] = useState(0);
+  const [menuDismissed, setMenuDismissed] = useState(false);
+
+  const areaRef = useRef<HTMLTextAreaElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const controller = useRef<AbortController | null>(null);
+  const depth = useRef(0);
+  const previews = useRef(new Set<string>());
+  const id = useId();
+
+  const attachable = accept !== undefined;
+  const query = /^\/(\S*)$/.exec(text)?.[1];
+  const matches = query == null ? [] : commands.filter((c) => c.label.toLowerCase().includes(query.toLowerCase()));
+  const menuOpen = !menuDismissed && query != null && matches.length > 0;
+  const highlighted = Math.min(menuIndex, Math.max(0, matches.length - 1));
+  const canSend = !disabled && !pending && (text.trim().length > 0 || files.length > 0) && !menuOpen;
+  const nearLimit = maxLength != null && text.length >= maxLength * 0.8;
+
+  // Grow with the text, up to a cap; past it the box scrolls. Typing never animates.
+  useIsoLayoutEffect(() => {
+    const area = areaRef.current;
+    if (!area) return;
+    area.style.height = "auto";
+    area.style.height = `${Math.min(area.scrollHeight, MAX_HEIGHT)}px`;
+    area.style.overflowY = area.scrollHeight > MAX_HEIGHT ? "auto" : "hidden";
+  }, [text]);
+
+  useEffect(() => {
+    const urls = previews.current;
+    return () => {
+      urls.forEach((url) => URL.revokeObjectURL(url));
+      controller.current?.abort();
+    };
+  }, []);
+
+  const addFiles = (list: FileList | File[]) => {
+    if (!attachable || disabled) return;
+    const added = Array.from(list).map((file) => {
+      let preview: string | undefined;
+      if (file.type.startsWith("image/")) {
+        preview = URL.createObjectURL(file);
+        previews.current.add(preview);
+      }
+      return { id: `a${++seq}`, file, preview };
+    });
+    if (added.length) setFiles((current) => [...current, ...added]);
+  };
+
+  const removeFile = (attachment: Attachment) => {
+    if (attachment.preview && previews.current.delete(attachment.preview)) URL.revokeObjectURL(attachment.preview);
+    setFiles((current) => current.filter((f) => f.id !== attachment.id));
+    areaRef.current?.focus();
+  };
+
+  const send = async () => {
+    if (!canSend) return;
+    const message = { text: text.trim(), files: files.map((f) => f.file), tools: active };
+    setText("");
+    setFiles([]);
+    const next = new AbortController();
+    controller.current = next;
+    const result = onSend?.(message, next.signal);
+    areaRef.current?.focus();
+    if (result instanceof Promise) {
+      setPending(true);
+      try {
+        await result;
+      } catch {
+        // The caller reports its own errors; Stop also lands here.
+      } finally {
+        if (controller.current === next) setPending(false);
+      }
+    }
+  };
+
+  const stop = () => {
+    controller.current?.abort();
+    controller.current = null;
+    setPending(false);
+    onStop?.();
+    areaRef.current?.focus();
+  };
+
+  const choose = (command: ComposerCommand) => {
+    if (command.insert != null) setText(command.insert);
+    else {
+      setText("");
+      onCommand?.(command.id);
+    }
+    setMenuIndex(0);
+    areaRef.current?.focus();
+  };
+
+  const onKey = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (event.nativeEvent.isComposing) return;
+    if (menuOpen) {
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        const step = event.key === "ArrowDown" ? 1 : -1;
+        setMenuIndex((highlighted + step + matches.length) % matches.length);
+        return;
+      }
+      if (event.key === "Enter" || event.key === "Tab") {
+        event.preventDefault();
+        choose(matches[highlighted]);
+        return;
+      }
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setMenuDismissed(true);
+        return;
+      }
+    }
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      send();
+    } else if (event.key === "Escape" && pending) {
+      event.preventDefault();
+      stop();
+    }
+  };
+
+  const onPaste = (event: ClipboardEvent<HTMLTextAreaElement>) => {
+    if (!attachable || event.clipboardData.files.length === 0) return;
+    event.preventDefault();
+    addFiles(event.clipboardData.files);
+  };
+
+  const hasFiles = (event: DragEvent) => attachable && Array.from(event.dataTransfer.types).includes("Files");
+
+  return (
+    <div
+      className={cn(styles.root, className)}
+      data-over={over || undefined}
+      data-disabled={disabled || undefined}
+      onDragEnter={(event) => {
+        if (!hasFiles(event)) return;
+        event.preventDefault();
+        depth.current++;
+        setOver(true);
+      }}
+      onDragOver={(event) => {
+        if (hasFiles(event)) event.preventDefault();
+      }}
+      onDragLeave={() => {
+        depth.current = Math.max(0, depth.current - 1);
+        if (depth.current === 0) setOver(false);
+      }}
+      onDrop={(event) => {
+        if (!hasFiles(event)) return;
+        event.preventDefault();
+        depth.current = 0;
+        setOver(false);
+        addFiles(event.dataTransfer.files);
+      }}
+      {...props}
+    >
+      {menuOpen && (
+        <div className={styles.menu} role="listbox" id={`${id}-commands`} aria-label="Commands">
+          {matches.map((command, i) => (
+            <div
+              key={command.id}
+              id={`${id}-cmd-${i}`}
+              role="option"
+              aria-selected={i === highlighted}
+              className={styles.command}
+              onPointerEnter={() => setMenuIndex(i)}
+              onPointerDown={(event) => event.preventDefault()}
+              onClick={() => choose(command)}
+            >
+              <span className={styles.slash} aria-hidden="true">
+                /
+              </span>
+              <span className={styles.commandText}>
+                <span className={styles.commandLabel}>{command.label}</span>
+                {command.hint && <span className={styles.commandHint}>{command.hint}</span>}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <div className={styles.box}>
+        {files.length > 0 && (
+          <ul className={styles.files} aria-label="Attachments">
+            {files.map((attachment) => (
+              <li key={attachment.id} className={styles.file}>
+                {attachment.preview ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- local object URL preview
+                  <img className={styles.thumb} src={attachment.preview} alt="" />
+                ) : (
+                  <span className={styles.ext} aria-hidden="true">
+                    {ext(attachment.file.name)}
+                  </span>
+                )}
+                <span className={styles.fileText}>
+                  <span className={styles.fileName}>{attachment.file.name}</span>
+                  <span className={styles.fileSize}>{formatBytes(attachment.file.size)}</span>
+                </span>
+                <button
+                  type="button"
+                  className={styles.fileRemove}
+                  aria-label={`Remove ${attachment.file.name}`}
+                  onClick={() => removeFile(attachment)}
+                >
+                  <svg viewBox="0 0 12 12" aria-hidden="true">
+                    <path d="m3.5 3.5 5 5M8.5 3.5l-5 5" />
+                  </svg>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <textarea
+          ref={areaRef}
+          className={styles.area}
+          rows={1}
+          value={text}
+          placeholder={placeholder}
+          aria-label={label}
+          maxLength={maxLength}
+          disabled={disabled}
+          role={commands.length ? "combobox" : undefined}
+          aria-expanded={commands.length ? menuOpen : undefined}
+          aria-controls={menuOpen ? `${id}-commands` : undefined}
+          aria-activedescendant={menuOpen ? `${id}-cmd-${highlighted}` : undefined}
+          aria-autocomplete={commands.length ? "list" : undefined}
+          onChange={(event) => {
+            setText(event.target.value);
+            setMenuIndex(0);
+            setMenuDismissed(false);
+          }}
+          onKeyDown={onKey}
+          onPaste={onPaste}
+        />
+
+        <div className={styles.bar}>
+          {attachable && (
+            <>
+              <input
+                ref={fileRef}
+                type="file"
+                multiple
+                accept={accept || undefined}
+                className={styles.hidden}
+                tabIndex={-1}
+                aria-hidden="true"
+                onChange={(event) => {
+                  if (event.target.files) addFiles(event.target.files);
+                  event.target.value = "";
+                }}
+              />
+              <button
+                type="button"
+                className={styles.iconButton}
+                aria-label="Attach files"
+                onClick={() => fileRef.current?.click()}
+                disabled={disabled}
+              >
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M8 3.25v9.5M3.25 8h9.5" />
+                </svg>
+              </button>
+            </>
+          )}
+
+          {tools.map((tool) => {
+            const on = active.includes(tool.id);
+            const [hi, mid, lo] = HUES[tool.hue ?? "blue"];
+            return (
+              <button
+                key={tool.id}
+                type="button"
+                className={styles.tool}
+                aria-pressed={on}
+                disabled={disabled}
+                style={{ "--t-hi": hi, "--t-mid": mid, "--t-lo": lo } as CSSProperties}
+                onClick={() => setActive((list) => (on ? list.filter((t) => t !== tool.id) : [...list, tool.id]))}
+              >
+                {tool.icon ?? <span className={styles.toolDot} aria-hidden="true" />}
+                {tool.label}
+              </button>
+            );
+          })}
+
+          <span className={styles.spacer} />
+
+          {nearLimit && (
+            <span className={styles.count} data-full={text.length >= maxLength! || undefined}>
+              {maxLength! - text.length}
+            </span>
+          )}
+
+          <button
+            type="button"
+            className={styles.send}
+            data-state={pending ? "stop" : canSend ? "ready" : "idle"}
+            aria-label={pending ? "Stop" : "Send message"}
+            disabled={!pending && !canSend}
+            onClick={pending ? stop : send}
+          >
+            <svg className={styles.sendIcon} viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M8 12.5v-9M4 7.25 8 3.25l4 4" />
+            </svg>
+            <svg className={styles.stopIcon} viewBox="0 0 16 16" aria-hidden="true">
+              <rect x="4.75" y="4.75" width="6.5" height="6.5" rx="1.5" />
+            </svg>
+            <svg className={styles.ring} viewBox="0 0 36 36" aria-hidden="true">
+              <circle cx="18" cy="18" r="16.5" pathLength={100} />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <span className={styles.sr} role="status">
+        {pending ? "Sending" : ""}
+      </span>
+    </div>
+  );
+}

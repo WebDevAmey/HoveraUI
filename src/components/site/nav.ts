@@ -23,6 +23,7 @@ export const fresh = new Set([
   "bar-chart-card",
   "ring-chart-card",
   "kanban-board",
+  "lacquer-nav",
 ]);
 
 export const docsNav: SidebarGroup[] = [

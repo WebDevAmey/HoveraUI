@@ -3,6 +3,7 @@
 import { useId, useState, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type PointerEvent } from "react";
 import { cn } from "@/lib/cn";
 import styles from "./area-chart-card.module.css";
+import { RollingNumber } from "./rolling-number";
 
 export type AreaPoint = { label: string; value: number };
 export type AreaRange = {
@@ -26,6 +27,8 @@ export type AreaChartCardProps = HTMLAttributes<HTMLDivElement> & {
   formatTick?: (value: number) => string;
   /** Line colour. Defaults to a vivid blue. */
   color?: string;
+  /** Roll every figure (headline, change, ticks, tooltip) digit by digit instead of swapping it. */
+  rolling?: boolean;
 };
 
 const W = 100;
@@ -66,7 +69,7 @@ function monotonePath(xs: number[], ys: number[]) {
 /**
  * One series over time on a soft wash of its own colour. The headline carries the period's
  * total and change; switching range redraws the line from the left, and a crosshair with a
- * tooltip follows the pointer or the arrow keys.
+ * tooltip follows the pointer or the arrow keys. Every figure rolls digit by digit as it changes.
  */
 export function AreaChartCard({
   title,
@@ -75,6 +78,7 @@ export function AreaChartCard({
   format = (v) => plain.format(v),
   formatTick,
   color = "#0a84ff",
+  rolling = true,
   className,
   style,
   ...props
@@ -96,6 +100,7 @@ export function AreaChartCard({
   const labelEvery = Math.max(1, Math.ceil(points.length / 5));
   const active = hover ?? points.length - 1;
   const change = range?.change;
+  const figure = (value: number, text: string) => (rolling ? <RollingNumber value={value} text={text} /> : text);
 
   const fromPointer = (event: PointerEvent<HTMLDivElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
@@ -119,16 +124,16 @@ export function AreaChartCard({
       <div className={styles.head}>
         <div className={styles.headText}>
           <h3 className={styles.title}>{title}</h3>
-          <p className={styles.hero} key={`v-${range?.id}`}>
-            {format(total)}
+          <p className={styles.hero} key={rolling ? undefined : `v-${range?.id}`}>
+            {figure(total, format(total))}
           </p>
           {change != null && (
-            <p className={styles.change} key={`c-${range?.id}`}>
+            <p className={styles.change} key={rolling ? undefined : `c-${range?.id}`}>
               <span className={styles.delta} data-dir={change >= 0 ? "up" : "down"}>
                 <svg viewBox="0 0 12 12" aria-hidden="true">
                   <path d={change >= 0 ? "M6 9.5v-7M3 5.5l3-3 3 3" : "M6 2.5v7M3 6.5l3 3 3-3"} />
                 </svg>
-                {percent.format(change)}
+                {figure(change, percent.format(change))}
               </span>
               {range?.period && <span className={styles.period}>{range.period}</span>}
             </p>
@@ -159,8 +164,8 @@ export function AreaChartCard({
 
       <div className={styles.chart}>
         <div className={styles.yAxis} aria-hidden="true">
-          {ticks.map((t) => (
-            <span key={t}>{tick(t)}</span>
+          {ticks.map((t, i) => (
+            <span key={rolling ? i : t}>{figure(t, tick(t))}</span>
           ))}
         </div>
 
@@ -216,7 +221,7 @@ export function AreaChartCard({
                 aria-live="polite"
               >
                 <span className={styles.tipLabel}>{points[active].label}</span>
-                <span className={styles.tipValue}>{format(points[active].value)}</span>
+                <span className={styles.tipValue}>{figure(points[active].value, format(points[active].value))}</span>
               </div>
             </>
           )}

@@ -14,6 +14,7 @@ const meta: ComponentMeta = {
     { name: "format", type: "(value: number) => string", description: "Formats the headline and tooltip." },
     { name: "formatTick", type: "(value: number) => string", description: "Formats the y-axis. Defaults to a compact number." },
     { name: "color", type: "string", default: '"#0a84ff"', description: "Series colour." },
+    { name: "rolling", type: "boolean", default: "true", description: "Roll the headline, change, ticks and tooltip digit by digit when they change. false swaps them instead." },
     { name: "...props", type: "HTMLAttributes<HTMLDivElement>", description: "Passed to the root." },
   ],
   usage: `import { AreaChartCard } from "@/components/ui/area-chart-card/area-chart-card";
@@ -30,7 +31,8 @@ const meta: ComponentMeta = {
     "The plot is focusable: left and right arrows, Home and End step through the points, and the tooltip is announced.",
     "A hidden table carries every point, so nothing is only in the drawing.",
     "The change badge says its direction with an arrow and a sign, not by colour alone.",
-    "The range switch is a radio group. Reduced motion swaps the draw-in for a fade.",
+    "The range switch is a radio group. Reduced motion swaps the draw-in for a fade and sets rolling digits straight to their value.",
+    "Rolling figures keep their text for screen readers; the turning digits are hidden from them.",
   ],
 };
 

@@ -1,0 +1,107 @@
+.root {
+  display: inline-flex;
+}
+
+.number {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Each digit is a wheel whose window reaches a little past the line box and feathers out, so a turning digit fades at the edge. */
+.column {
+  --feather: 0.2em;
+  position: relative;
+  display: inline-block;
+  overflow-x: visible;
+  overflow-y: clip;
+  margin-block: calc(var(--feather) * -1);
+  padding-block: var(--feather);
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 calc(var(--feather) * 1.5),
+    #000 calc(100% - var(--feather) * 1.5),
+    transparent
+  );
+}
+
+.sizer {
+  visibility: hidden;
+}
+
+.glyph {
+  position: absolute;
+  inset: var(--feather) 0;
+  text-align: center;
+  will-change: transform;
+}
+
+.symbol {
+  display: inline-block;
+  overflow-x: clip;
+  white-space: pre;
+}
+
+/* A new column opens its width while it rises in the direction of change; a leaving one closes the other way. */
+.column[data-enter],
+.symbol[data-enter] {
+  animation: open 420ms cubic-bezier(0.34, 1.2, 0.64, 1);
+}
+
+.column[data-leave],
+.symbol[data-leave] {
+  animation: close 240ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes open {
+  from {
+    max-width: 0;
+    opacity: 0;
+    transform: translateY(calc(var(--dir) * 0.3em)) scale(0.6);
+    filter: blur(2px);
+  }
+  to {
+    max-width: 1.2ch;
+  }
+}
+
+@keyframes close {
+  from {
+    max-width: 1.2ch;
+  }
+  to {
+    max-width: 0;
+    opacity: 0;
+    transform: translateY(calc(var(--dir) * -0.3em)) scale(0.6);
+    filter: blur(1px);
+  }
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .column[data-enter],
+  .symbol[data-enter] {
+    animation: fade 160ms ease;
+  }
+  .column[data-leave],
+  .symbol[data-leave] {
+    animation: none;
+    display: none;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}

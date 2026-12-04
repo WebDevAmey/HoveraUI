@@ -13,6 +13,23 @@ const commands = [
   { id: "clear", label: "Clear", hint: "Start a fresh conversation" },
 ];
 
+const models = [
+  { id: "large", label: "Atlas Large", hint: "Most capable, for hard problems" },
+  { id: "standard", label: "Atlas", hint: "Fast and smart for everyday work" },
+  { id: "mini", label: "Atlas Mini", hint: "Quickest answers" },
+];
+
+// Uses the browser's real folder picker where it exists, and a sample name elsewhere.
+async function pickFolder() {
+  const picker = (window as unknown as { showDirectoryPicker?: () => Promise<{ name: string }> }).showDirectoryPicker;
+  if (!picker) return "hovera-ui";
+  try {
+    return (await picker()).name;
+  } catch {
+    return null;
+  }
+}
+
 const tools = [
   { id: "search", label: "Search", hue: "sky" as const },
   { id: "think", label: "Think", hue: "amber" as const },
@@ -20,6 +37,8 @@ const tools = [
 
 export default function Demo() {
   const [entries, setEntries] = useState<Entry[]>([]);
+  const [branch, setBranch] = useState("main");
+  const [model, setModel] = useState("standard");
 
   const send = (message: ComposerMessage, signal: AbortSignal) =>
     new Promise<void>((resolve, reject) => {
@@ -66,6 +85,14 @@ export default function Demo() {
         onCommand={(id) => id === "clear" && setEntries([])}
         onSend={send}
         maxLength={2000}
+        branch={branch}
+        branches={["main", "dev", "feat/composer-footer"]}
+        onBranchChange={setBranch}
+        onPickFolder={pickFolder}
+        usage={{ used: 0.42, label: "your 5-hour limit" }}
+        models={models}
+        model={model}
+        onModelChange={setModel}
       />
     </div>
   );

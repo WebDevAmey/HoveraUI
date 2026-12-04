@@ -38,6 +38,13 @@ export type ComposerCommand = {
   insert?: string;
 };
 export type ComposerMessage = { text: string; files: File[]; tools: string[] };
+export type ComposerModel = { id: string; label: string; hint?: string };
+export type ComposerUsage = {
+  /** How much is used, from 0 to 1. */
+  used: number;
+  /** What it is measured against, such as "5-hour limit". */
+  label: string;
+};
 
 export type ComposerProps = Omit<HTMLAttributes<HTMLDivElement>, "onSubmit"> & {
   placeholder?: string;
@@ -56,6 +63,19 @@ export type ComposerProps = Omit<HTMLAttributes<HTMLDivElement>, "onSubmit"> & {
   disabled?: boolean;
   /** Accessible name for the text box. */
   label?: string;
+  /** Current git branch, shown under the box on the left. */
+  branch?: string;
+  branches?: string[];
+  onBranchChange?: (branch: string) => void;
+  /** Chosen project folder. Without one, the button reads "Select project folder". */
+  folder?: string | null;
+  /** Opens a folder picker. Return the folder's name to show it. */
+  onPickFolder?: () => Promise<string | null | undefined> | string | null | undefined | void;
+  /** A small meter on the right, such as plan usage. */
+  usage?: ComposerUsage;
+  models?: ComposerModel[];
+  model?: string;
+  onModelChange?: (id: string) => void;
 };
 
 type Attachment = { id: string; file: File; preview?: string };
@@ -71,6 +91,180 @@ function formatBytes(bytes: number) {
 }
 
 const ext = (name: string) => (name.includes(".") ? name.split(".").pop()!.slice(0, 4).toUpperCase() : "FILE");
+
+/** A small glass sphere: a coloured body, a soft rim, a specular highlight and a contact shadow. */
+function Orb({ hue = "blue", on }: { hue?: ComposerHue; on: boolean }) {
+  const [hi, mid, lo] = HUES[hue];
+  return (
+    <span
+      className={styles.orb}
+      data-on={on || undefined}
+      aria-hidden="true"
+      style={{ "--o-hi": hi, "--o-mid": mid, "--o-lo": lo } as CSSProperties}
+    />
+  );
+}
+
+const Glyph = {
+  branch: (
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <circle cx="4.5" cy="3.75" r="1.5" />
+      <circle cx="4.5" cy="12.25" r="1.5" />
+      <circle cx="11.5" cy="5.25" r="1.5" />
+      <path d="M4.5 5.25v5.5M11.5 6.75c0 2.5-2.5 2.75-5 3.75" />
+    </svg>
+  ),
+  folder: (
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M2.25 4.75c0-.83.67-1.5 1.5-1.5h2.6l1.4 1.5h4.5c.83 0 1.5.67 1.5 1.5v5.5c0 .83-.67 1.5-1.5 1.5h-8.5c-.83 0-1.5-.67-1.5-1.5z" />
+    </svg>
+  ),
+  chevron: (
+    <svg viewBox="0 0 16 16" aria-hidden="true" className="chev">
+      <path d="m5 6.5 3 3 3-3" />
+    </svg>
+  ),
+  check: (
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <path d="m3.75 8.5 2.75 2.75 5.75-6.5" />
+    </svg>
+  ),
+};
+
+type MenuItem = { id: string; label: string; hint?: string };
+
+/** A quiet footer button that opens a short list below it. */
+function Menu({
+  label,
+  icon,
+  text,
+  items,
+  value,
+  onChange,
+  align = "start",
+}: {
+  label: string;
+  icon?: ReactNode;
+  text: ReactNode;
+  items: MenuItem[];
+  value?: string;
+  onChange?: (id: string) => void;
+  align?: "start" | "end";
+}) {
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const id = useId();
+
+  useEffect(() => {
+    if (!open) return;
+    listRef.current?.focus({ preventScroll: true });
+    const onDown = (event: PointerEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, [open]);
+
+  const show = () => {
+    setActive(Math.max(0, items.findIndex((item) => item.id === value)));
+    setOpen(true);
+  };
+  const pick = (item: MenuItem) => {
+    onChange?.(item.id);
+    setOpen(false);
+    triggerRef.current?.focus({ preventScroll: true });
+  };
+  const close = () => {
+    setOpen(false);
+    triggerRef.current?.focus({ preventScroll: true });
+  };
+
+  return (
+    <div ref={rootRef} className={styles.menuRoot}>
+      <button
+        ref={triggerRef}
+        type="button"
+        className={styles.foot}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-label={`${label}: ${typeof text === "string" ? text : ""}`}
+        onClick={() => (open ? setOpen(false) : show())}
+        onKeyDown={(event) => {
+          if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+            event.preventDefault();
+            show();
+          }
+        }}
+      >
+        {icon}
+        <span className={styles.footText}>{text}</span>
+        {Glyph.chevron}
+      </button>
+      {open && (
+        <div
+          ref={listRef}
+          className={styles.pop}
+          data-align={align}
+          role="listbox"
+          tabIndex={-1}
+          aria-label={label}
+          aria-activedescendant={`${id}-${active}`}
+          onKeyDown={(event) => {
+            if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+              event.preventDefault();
+              const step = event.key === "ArrowDown" ? 1 : -1;
+              setActive((a) => (a + step + items.length) % items.length);
+            } else if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              pick(items[active]);
+            } else if (event.key === "Escape" || event.key === "Tab") {
+              event.preventDefault();
+              close();
+            }
+          }}
+        >
+          {items.map((item, i) => (
+            <div
+              key={item.id}
+              id={`${id}-${i}`}
+              role="option"
+              aria-selected={item.id === value}
+              data-active={i === active || undefined}
+              className={styles.popItem}
+              onPointerEnter={() => setActive(i)}
+              onClick={() => pick(item)}
+            >
+              <span className={styles.popText}>
+                <span className={styles.popLabel}>{item.label}</span>
+                {item.hint && <span className={styles.popHint}>{item.hint}</span>}
+              </span>
+              <span className={styles.popCheck}>{item.id === value && Glyph.check}</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** A thin ring that fills with use, turning amber near the limit and red at it. */
+function UsageMeter({ usage }: { usage: ComposerUsage }) {
+  const used = Math.max(0, Math.min(1, usage.used));
+  const pct = Math.round(used * 100);
+  const level = used >= 0.95 ? "full" : used >= 0.8 ? "high" : "ok";
+  return (
+    <span className={styles.usage} data-level={level} role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={`Usage: ${pct}% of ${usage.label}`} title={`${pct}% of ${usage.label}`}>
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <circle cx="8" cy="8" r="6" className={styles.usageTrack} />
+        <circle cx="8" cy="8" r="6" className={styles.usageFill} pathLength={100} strokeDasharray={`${pct} 100`} transform="rotate(-90 8 8)" />
+      </svg>
+      <span className={styles.usageText}>{pct}%</span>
+    </span>
+  );
+}
 
 /**
  * A message composer: a box that grows as you write, attachments by button, paste or drop,
@@ -89,6 +283,15 @@ export function Composer({
   maxLength,
   disabled = false,
   label = "Message",
+  branch,
+  branches,
+  onBranchChange,
+  folder,
+  onPickFolder,
+  usage,
+  models,
+  model,
+  onModelChange,
   className,
   ...props
 }: ComposerProps) {
@@ -99,6 +302,8 @@ export function Composer({
   const [over, setOver] = useState(false);
   const [menuIndex, setMenuIndex] = useState(0);
   const [menuDismissed, setMenuDismissed] = useState(false);
+  const [pickedFolder, setPickedFolder] = useState<string | null>(null);
+  const [picking, setPicking] = useState(false);
 
   const areaRef = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -377,7 +582,7 @@ export function Composer({
                 style={{ "--t-hi": hi, "--t-mid": mid, "--t-lo": lo } as CSSProperties}
                 onClick={() => setActive((list) => (on ? list.filter((t) => t !== tool.id) : [...list, tool.id]))}
               >
-                {tool.icon ?? <span className={styles.toolDot} aria-hidden="true" />}
+                {tool.icon ?? <Orb hue={tool.hue} on={on} />}
                 {tool.label}
               </button>
             );
@@ -411,6 +616,58 @@ export function Composer({
           </button>
         </div>
       </div>
+
+
+      {(branch || onPickFolder || folder || usage || models?.length) && (
+        <div className={styles.footer}>
+          <div className={styles.footSide}>
+            {branch && (
+              <Menu
+                label="Branch"
+                icon={Glyph.branch}
+                text={branch}
+                value={branch}
+                items={(branches ?? [branch]).map((b) => ({ id: b, label: b }))}
+                onChange={onBranchChange}
+              />
+            )}
+            {(onPickFolder || folder !== undefined) && (
+              <button
+                type="button"
+                className={styles.foot}
+                data-empty={!(folder ?? pickedFolder) || undefined}
+                aria-busy={picking}
+                onClick={async () => {
+                  if (!onPickFolder || picking) return;
+                  setPicking(true);
+                  try {
+                    const name = await onPickFolder();
+                    if (typeof name === "string") setPickedFolder(name);
+                  } finally {
+                    setPicking(false);
+                  }
+                }}
+              >
+                {Glyph.folder}
+                <span className={styles.footText}>{folder ?? pickedFolder ?? "Select project folder"}</span>
+              </button>
+            )}
+          </div>
+          <div className={styles.footSide}>
+            {usage && <UsageMeter usage={usage} />}
+            {models && models.length > 0 && (
+              <Menu
+                label="Model"
+                text={models.find((m) => m.id === model)?.label ?? models[0].label}
+                value={model ?? models[0].id}
+                items={models}
+                onChange={onModelChange}
+                align="end"
+              />
+            )}
+          </div>
+        </div>
+      )}
 
       <span className={styles.sr} role="status">
         {pending ? "Sending" : ""}

@@ -11,15 +11,16 @@
 
 .box {
   display: grid;
-  gap: 6px;
-  padding: 10px 10px 8px;
-  border: 1px solid var(--hv-line-strong);
-  border-radius: 20px;
+  gap: 8px;
+  padding: 12px 12px 10px;
+  border: 1px solid color-mix(in oklab, var(--hv-line) 60%, var(--hv-line-strong));
+  border-radius: 24px;
   background: var(--hv-raised);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.05),
-    0 1px 2px rgb(0 0 0 / 0.04),
-    0 8px 24px -14px rgb(0 0 0 / 0.14);
+    0 1px 2px rgb(0 0 0 / 0.03),
+    0 4px 10px -4px rgb(0 0 0 / 0.05),
+    0 18px 36px -22px rgb(0 0 0 / 0.16);
   transition:
     border-color 160ms ease,
     box-shadow 200ms ease;
@@ -30,8 +31,9 @@
   border-color: color-mix(in oklab, var(--hv-line-strong) 40%, var(--hv-ink-3));
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.05),
-    0 0 0 4px color-mix(in oklab, var(--hv-ink) 5%, transparent),
-    0 12px 28px -14px rgb(0 0 0 / 0.18);
+    0 1px 2px rgb(0 0 0 / 0.03),
+    0 6px 14px -6px rgb(0 0 0 / 0.07),
+    0 22px 40px -22px rgb(0 0 0 / 0.2);
 }
 
 .root[data-over] .box {
@@ -47,15 +49,15 @@
 .area {
   display: block;
   width: 100%;
-  min-height: 24px;
+  min-height: 52px;
   margin: 0;
-  padding: 4px 6px;
+  padding: 4px 8px 2px;
   border: 0;
   outline: none;
   resize: none;
   background: none;
   color: var(--hv-ink);
-  font: 15px / 1.55 var(--hv-font-sans);
+  font: 15.5px / 1.55 var(--hv-font-sans);
   caret-color: var(--hv-accent);
   scrollbar-width: thin;
 }
@@ -205,15 +207,14 @@
   width: 32px;
   height: 32px;
   padding: 0;
-  border: 1px solid var(--hv-line);
+  border: 0;
   border-radius: 50%;
-  background: var(--hv-raised);
+  background: none;
   color: var(--hv-ink-2);
   cursor: pointer;
   transition:
     color 150ms ease,
     background-color 150ms ease,
-    border-color 150ms ease,
     transform 140ms var(--ease-out);
 }
 
@@ -237,23 +238,23 @@
   transform: scale(0.92);
 }
 
-/* Tool pills: outlined when off, a tinted fill with a lit dot when on. */
+/* Tool pills: quiet until on, when the orb lights and the pill takes a faint tint of it. */
 .tool {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 32px;
-  padding: 0 12px 0 10px;
-  border: 1px solid var(--hv-line);
+  gap: 7px;
+  height: 34px;
+  padding: 0 13px 0 8px;
+  border: 1px solid transparent;
   border-radius: 999px;
-  background: var(--hv-raised);
+  background: none;
   color: var(--hv-ink-2);
   font: 500 13px / 1 var(--hv-font-sans);
   cursor: pointer;
   transition:
     color 160ms ease,
-    background-color 160ms ease,
-    border-color 160ms ease,
+    background-color 180ms ease,
+    border-color 180ms ease,
     transform 140ms var(--ease-out);
 }
 
@@ -262,22 +263,10 @@
   height: 14px;
 }
 
-.toolDot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--hv-line-strong);
-  box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.15);
-  transition:
-    background 200ms ease,
-    box-shadow 200ms ease,
-    transform 260ms var(--ease-out);
-}
-
 @media (hover: hover) and (pointer: fine) {
   .tool:not(:disabled):hover {
     color: var(--hv-ink);
-    border-color: var(--hv-line-strong);
+    background: var(--hv-sunken);
   }
 }
 
@@ -286,17 +275,79 @@
 }
 
 .tool[aria-pressed="true"] {
-  border-color: color-mix(in oklab, var(--t-mid) 45%, transparent);
-  background: color-mix(in oklab, var(--t-mid) 12%, var(--hv-raised));
-  color: color-mix(in oklab, var(--t-lo) 75%, var(--hv-ink));
+  border-color: color-mix(in oklab, var(--t-mid) 28%, transparent);
+  background: color-mix(in oklab, var(--t-mid) 9%, var(--hv-raised));
+  color: color-mix(in oklab, var(--t-lo) 70%, var(--hv-ink));
 }
 
-.tool[aria-pressed="true"] .toolDot {
-  background: radial-gradient(circle at 50% 30%, var(--t-hi), var(--t-mid) 60%, var(--t-lo));
+/*
+ * The orb: a sphere lit from the upper left. Layers, top to bottom: a sharp specular
+ * highlight, a soft bloom, light bouncing up from below, then the body shading to a dark
+ * rim. Off, it is frosted glass; on, it fills with colour and casts a faint glow.
+ */
+.orb {
+  position: relative;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0 1px 1px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 26%, rgb(255 255 255 / 0.95) 0 9%, rgb(255 255 255 / 0) 24%),
+    radial-gradient(circle at 36% 30%, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0) 52%),
+    radial-gradient(circle at 50% 108%, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0) 42%),
+    radial-gradient(circle at 42% 38%, #f4f4f5, #d4d4d8 58%, #a1a1aa 100%);
   box-shadow:
-    inset 0 1px 0.5px rgb(255 255 255 / 0.55),
-    0 0 0 3px color-mix(in oklab, var(--t-mid) 20%, transparent);
-  transform: scale(1.1);
+    inset 0 -2px 3px rgb(0 0 0 / 0.16),
+    inset 0 0 0 0.5px rgb(0 0 0 / 0.14),
+    0 1px 1px rgb(0 0 0 / 0.14),
+    0 3px 4px -2px rgb(0 0 0 / 0.22);
+  transition:
+    box-shadow 260ms ease,
+    transform 320ms var(--hv-ease-spring),
+    filter 260ms ease;
+}
+
+.orb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(circle at 32% 26%, rgb(255 255 255 / 0.95) 0 9%, rgb(255 255 255 / 0) 24%),
+    radial-gradient(circle at 36% 30%, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0) 52%),
+    radial-gradient(circle at 50% 110%, color-mix(in oklab, var(--o-hi) 80%, #fff), rgb(255 255 255 / 0) 46%),
+    radial-gradient(circle at 42% 38%, var(--o-hi), var(--o-mid) 55%, var(--o-lo) 100%);
+  opacity: 0;
+  transition: opacity 240ms ease;
+}
+
+.orb[data-on] {
+  transform: scale(1.06);
+  box-shadow:
+    inset 0 -2px 3px rgb(0 0 0 / 0.2),
+    inset 0 0 0 0.5px rgb(0 0 0 / 0.16),
+    0 1px 1px color-mix(in oklab, var(--o-lo) 55%, transparent),
+    0 3px 5px -2px color-mix(in oklab, var(--o-lo) 70%, transparent),
+    0 0 10px color-mix(in oklab, var(--o-mid) 40%, transparent);
+}
+
+/* A small caustic: light through the glass gathering on the shadow side. */
+.orb::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: 30%;
+  right: 30%;
+  bottom: 9%;
+  height: 22%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0));
+  pointer-events: none;
+}
+
+.orb[data-on]::after {
+  opacity: 1;
 }
 
 .count {
@@ -333,10 +384,13 @@
 /* Ready: the ink fill arrives, with the same lip and edge as the other primary buttons. */
 .send[data-state="ready"],
 .send[data-state="stop"] {
-  background: linear-gradient(180deg, color-mix(in oklab, var(--hv-ink) 80%, var(--hv-raised)), var(--hv-ink));
+  background:
+    radial-gradient(circle at 35% 22%, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0) 55%),
+    linear-gradient(180deg, color-mix(in oklab, var(--hv-ink) 78%, var(--hv-raised)), var(--hv-ink));
   color: var(--hv-raised);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.16),
+    inset 0 1px 0 rgb(255 255 255 / 0.18),
+    inset 0 -1px 2px rgb(0 0 0 / 0.25),
     0 0 0 1px color-mix(in oklab, var(--hv-ink) 92%, #000),
     0 2px 6px -2px rgb(0 0 0 / 0.3);
   cursor: pointer;
@@ -428,6 +482,219 @@
   outline-offset: 2px;
 }
 
+/* ── Footer: branch and folder on the left, usage and model on the right ── */
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 0 6px;
+}
+
+.footSide {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.menuRoot {
+  position: relative;
+  min-width: 0;
+}
+
+.foot {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--hv-ink-2);
+  font: 500 12.5px / 1 var(--hv-font-sans);
+  cursor: pointer;
+  transition:
+    color 150ms ease,
+    background-color 150ms ease,
+    transform 140ms var(--ease-out);
+}
+
+.foot svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.foot svg:last-child:not(:first-child) {
+  width: 12px;
+  height: 12px;
+  margin-left: -2px;
+  color: var(--hv-ink-3);
+  transition: transform 200ms var(--ease-out);
+}
+
+.foot[aria-expanded="true"] svg:last-child:not(:first-child) {
+  transform: rotate(180deg);
+}
+
+.foot[data-empty] {
+  color: var(--hv-ink-3);
+}
+
+.footText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .foot:hover {
+    background: var(--hv-sunken);
+    color: var(--hv-ink);
+  }
+}
+
+.foot:active {
+  transform: scale(0.97);
+}
+
+.foot:focus-visible {
+  outline: 2px solid var(--hv-accent);
+  outline-offset: 1px;
+}
+
+/* Menus open upward, because a composer usually sits at the bottom of the screen. */
+.pop {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  z-index: 10;
+  display: grid;
+  min-width: 248px;
+  padding: 5px;
+  border: 1px solid var(--hv-line);
+  border-radius: 12px;
+  background: var(--hv-raised);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.05),
+    0 12px 28px -12px rgb(0 0 0 / 0.22);
+  outline: none;
+  animation: popIn 150ms var(--ease-out);
+}
+
+.pop[data-align="start"] {
+  left: 0;
+  transform-origin: 16px 100%;
+}
+
+.pop[data-align="end"] {
+  right: 0;
+  transform-origin: calc(100% - 16px) 100%;
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.97);
+  }
+}
+
+.popItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.popItem[data-active] {
+  background: var(--hv-sunken);
+}
+
+.popText {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.popLabel {
+  font: 500 13px / 1.2 var(--hv-font-sans);
+  white-space: nowrap;
+}
+
+.popHint {
+  color: var(--hv-ink-3);
+  font: 12px / 1.3 var(--hv-font-sans);
+  white-space: nowrap;
+}
+
+.popCheck {
+  display: grid;
+  width: 14px;
+  color: var(--hv-ink);
+}
+
+.popCheck svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.usage {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 8px;
+  color: var(--hv-ink-3);
+  font: 500 12px / 1 var(--hv-font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+.usage svg {
+  width: 14px;
+  height: 14px;
+}
+
+.usageTrack {
+  fill: none;
+  stroke: var(--hv-line-strong);
+  stroke-width: 2;
+}
+
+.usageFill {
+  fill: none;
+  stroke: var(--hv-ink-2);
+  stroke-width: 2;
+  stroke-linecap: round;
+  transition:
+    stroke-dasharray 400ms var(--ease-out),
+    stroke 200ms ease;
+}
+
+.usage[data-level="high"] .usageFill {
+  stroke: #f59e0b;
+}
+
+.usage[data-level="full"] .usageFill {
+  stroke: #ef4444;
+}
+
 /* ── Command menu ────────────────────────────────────────────────────────── */
 
 .menu {
@@ -510,8 +777,13 @@
 
 @media (prefers-reduced-motion: reduce) {
   .file,
-  .menu {
+  .menu,
+  .pop {
     animation: fade 140ms ease;
+  }
+  .orb,
+  .orb[data-on] {
+    transform: none;
   }
   .send[data-state="stop"] .ring {
     animation: none;

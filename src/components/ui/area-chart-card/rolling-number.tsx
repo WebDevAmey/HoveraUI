@@ -6,12 +6,12 @@ import styles from "./rolling-number.module.css";
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 
-/* A snappy spring (about 350ms, a touch of bounce) written as stiffness and damping so a wheel can be retargeted mid spin. */
-const ROOT = (2 * Math.PI) / (0.35 * 1.2);
+/* A calm spring (about 600ms, no bounce) written as stiffness and damping so a wheel can be retargeted mid spin. */
+const ROOT = (2 * Math.PI) / (0.6 * 1.2);
 const STIFFNESS = ROOT * ROOT;
-const DAMPING = 2 * (1 - 0.12) * ROOT;
+const DAMPING = 2 * ROOT;
 /** How long a leaving column takes to close before it is dropped. */
-const LEAVE_MS = 240;
+const LEAVE_MS = 380;
 
 const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const isDigit = (char: string) => char >= "0" && char <= "9";
@@ -58,7 +58,7 @@ function glyphStyle(digit: number, position: number): CSSProperties {
   return {
     transform: `translateY(${(offset * 1.05).toFixed(3)}em)`,
     opacity: Math.max(0, 1 - distance ** 1.5 * 1.1),
-    filter: distance < 0.02 || distance >= 1 ? "none" : `blur(${(distance * 1.5).toFixed(2)}px)`,
+    filter: distance < 0.02 || distance >= 1 ? "none" : `blur(${(distance * 1).toFixed(2)}px)`,
     visibility: distance >= 1 ? "hidden" : "visible",
   };
 }

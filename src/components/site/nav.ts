@@ -20,6 +20,7 @@ export const fresh = new Set([
   "fold-select",
   "composer",
   "area-chart-card",
+  "bar-chart-card",
 ]);
 
 export const docsNav: SidebarGroup[] = [

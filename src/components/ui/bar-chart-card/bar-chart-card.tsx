@@ -37,8 +37,8 @@ function niceMax(value: number) {
 }
 
 /**
- * A run of glossy columns in one vivid hue. A glass lane glides behind whichever bar is in
- * focus, the bar swells and catches a sweep of light, and a pill above it reads its value.
+ * A run of flat columns in one vivid hue. A soft lane glides behind whichever bar is in
+ * focus, the bar swells while the rest step back, and a pill above it reads its value.
  * Click a bar to pin it; the headline follows the bar in focus.
  */
 export function BarChartCard({
@@ -92,8 +92,8 @@ export function BarChartCard({
       </div>
 
       <div className={styles.chart}>
-        <div className={styles.plot} data-hovering={hover != null || undefined} onPointerLeave={() => setHover(null)}>
-          {/* One glass lane for the whole plot: it glides to the bar in focus instead of each bar lighting its own. */}
+        <div className={styles.plot} data-hovering={hover != null || undefined} data-pinned={pinned != null || undefined} data-focused={focused != null || undefined} onPointerLeave={() => setHover(null)}>
+          {/* One lane for the whole plot: it glides to the bar in focus instead of each bar lighting its own. */}
           <span className={styles.lane} style={{ "--at": active } as CSSProperties} aria-hidden="true" />
 
           {goal != null && (
@@ -119,9 +119,7 @@ export function BarChartCard({
                     onBlur={() => setHover(null)}
                     onClick={() => setPinned((p) => (p === i ? null : i))}
                   >
-                    <span className={styles.bar} data-met={met || undefined} style={{ height: `${height}%`, "--i": i } as CSSProperties}>
-                      <span className={styles.shine} />
-                    </span>
+                    <span className={styles.bar} data-met={met || undefined} style={{ height: `${height}%`, "--i": i } as CSSProperties} />
                   </button>
                   <span className={styles.pill} style={{ bottom: `calc(${height}% + 8px)` }} aria-hidden="true">
                     {format(d.value)}

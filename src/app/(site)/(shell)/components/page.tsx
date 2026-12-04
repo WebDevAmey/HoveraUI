@@ -20,6 +20,7 @@ const zoom: Record<string, number> = {
   "fan-deck": 0.82,
   "hover-reveal": 0.6,
   "anchor-popover": 0.7,
+  "kanban-board": 0.38,
 };
 
 export default function ComponentsIndex() {

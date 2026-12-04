@@ -59,6 +59,8 @@ import barChartCardMeta from "@/components/ui/bar-chart-card/meta";
 import barChartCardDemo from "@/components/ui/bar-chart-card/demo";
 import ringChartCardMeta from "@/components/ui/ring-chart-card/meta";
 import ringChartCardDemo from "@/components/ui/ring-chart-card/demo";
+import kanbanBoardMeta from "@/components/ui/kanban-board/meta";
+import kanbanBoardDemo from "@/components/ui/kanban-board/demo";
 
 export type Entry = { meta: ComponentMeta; Demo: ComponentType };
 
@@ -93,6 +95,7 @@ export const registry: Entry[] = [
   { meta: branchSidebarMeta, Demo: branchSidebarDemo },
   { meta: rulerSidebarMeta, Demo: rulerSidebarDemo },
   { meta: anchorPopoverMeta, Demo: anchorPopoverDemo },
+  { meta: kanbanBoardMeta, Demo: kanbanBoardDemo },
 ];
 
 export function getEntry(slug: string): Entry | undefined {

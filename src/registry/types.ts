@@ -6,6 +6,7 @@ export const categories = [
   { id: "charts", label: "Charts" },
   { id: "navigation", label: "Navigation" },
   { id: "feedback", label: "Feedback" },
+  { id: "blocks", label: "Blocks" },
 ] as const;
 
 export type Category = (typeof categories)[number]["id"];

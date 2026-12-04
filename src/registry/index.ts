@@ -49,6 +49,8 @@ import fileUploadMeta from "@/components/ui/file-upload/meta";
 import fileUploadDemo from "@/components/ui/file-upload/demo";
 import authCardMeta from "@/components/ui/auth-card/meta";
 import authCardDemo from "@/components/ui/auth-card/demo";
+import foldSelectMeta from "@/components/ui/fold-select/meta";
+import foldSelectDemo from "@/components/ui/fold-select/demo";
 
 export type Entry = { meta: ComponentMeta; Demo: ComponentType };
 
@@ -61,6 +63,7 @@ export const registry: Entry[] = [
   { meta: dateCalendarMeta, Demo: dateCalendarDemo },
   { meta: fileUploadMeta, Demo: fileUploadDemo },
   { meta: authCardMeta, Demo: authCardDemo },
+  { meta: foldSelectMeta, Demo: foldSelectDemo },
   { meta: plusMinusAccordionMeta, Demo: plusMinusAccordionDemo },
   { meta: hairlineAccordionMeta, Demo: hairlineAccordionDemo },
   { meta: tileAccordionMeta, Demo: tileAccordionDemo },

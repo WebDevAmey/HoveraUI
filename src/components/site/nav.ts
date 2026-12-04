@@ -17,6 +17,7 @@ export const fresh = new Set([
   "date-calendar",
   "file-upload",
   "auth-card",
+  "fold-select",
 ]);
 
 export const docsNav: SidebarGroup[] = [

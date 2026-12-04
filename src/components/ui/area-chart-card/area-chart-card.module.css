@@ -1,0 +1,366 @@
+.card {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+  display: grid;
+  gap: 18px;
+  width: min(100%, 520px);
+  padding: 20px 22px 18px;
+  border: 1px solid var(--hv-line);
+  border-radius: 22px;
+  background: linear-gradient(180deg, color-mix(in oklab, var(--hv-raised) 96%, #fff), var(--hv-raised) 40%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.06),
+    0 1px 1px rgb(0 0 0 / 0.03),
+    0 2px 4px -2px rgb(0 0 0 / 0.05),
+    0 12px 24px -12px rgb(0 0 0 / 0.08),
+    0 32px 56px -32px rgb(0 0 0 / 0.12);
+  color: var(--hv-ink);
+  font-family: var(--hv-font-sans);
+}
+
+/* ── Head ────────────────────────────────────────────────────────────────── */
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.headText {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  color: var(--hv-ink-2);
+  font: 500 13.5px / 1.3 var(--hv-font-sans);
+}
+
+.hero {
+  margin: 2px 0 0;
+  font: 600 38px / 1.05 var(--hv-font-sans);
+  letter-spacing: -0.03em;
+  animation: swap 320ms var(--ease-out);
+}
+
+.change {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0 0;
+  font: 12.5px / 1 var(--hv-font-sans);
+  animation: swap 320ms var(--ease-out) 40ms backwards;
+}
+
+@keyframes swap {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+    filter: blur(3px);
+  }
+}
+
+/* Direction is told by the arrow and the sign as well as the colour. */
+.delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 22px;
+  padding: 0 7px 0 5px;
+  border-radius: 99px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.delta svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.delta[data-dir="up"] {
+  background: color-mix(in oklab, #16a34a 13%, transparent);
+  color: color-mix(in oklab, #15803d 78%, var(--hv-ink));
+}
+
+.delta[data-dir="down"] {
+  background: color-mix(in oklab, #dc2626 12%, transparent);
+  color: color-mix(in oklab, #b91c1c 78%, var(--hv-ink));
+}
+
+.period {
+  color: var(--hv-ink-3);
+}
+
+/* ── Range switch ────────────────────────────────────────────────────────── */
+
+.switch {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  flex: none;
+  padding: 3px;
+  border-radius: 11px;
+  background: var(--hv-sunken);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.06);
+}
+
+.thumb {
+  position: absolute;
+  inset: 3px auto 3px 3px;
+  width: calc((100% - 6px) / var(--n));
+  border-radius: 8px;
+  background: var(--hv-raised);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.08),
+    0 0 0 1px var(--hv-line);
+  translate: calc(var(--i) * 100%) 0;
+  transition: translate 280ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.option {
+  position: relative;
+  min-width: 38px;
+  height: 26px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--hv-ink-3);
+  font: 600 12px / 1 var(--hv-font-sans);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    color 160ms ease,
+    transform 140ms var(--ease-out);
+}
+
+.option[aria-checked="true"] {
+  color: var(--hv-ink);
+}
+
+.option:active {
+  transform: scale(0.95);
+}
+
+.option:focus-visible,
+.plot:focus-visible {
+  outline: 2px solid var(--hv-accent);
+  outline-offset: 2px;
+}
+
+/* ── Chart ───────────────────────────────────────────────────────────────── */
+
+.chart {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: 172px auto;
+  column-gap: 12px;
+  row-gap: 8px;
+}
+
+.yAxis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  margin: -6px 0;
+  color: var(--hv-ink-3);
+  font: 11px / 12px var(--hv-font-sans);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.plot {
+  position: relative;
+  border-radius: 4px;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+.grid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--hv-line);
+  pointer-events: none;
+}
+
+.svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* A new range draws in from the left. */
+.svg {
+  animation: reveal 700ms var(--ease-out);
+}
+
+@keyframes reveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.lineLayer {
+  filter: drop-shadow(0 6px 8px color-mix(in oklab, var(--series) 32%, transparent));
+}
+
+.line {
+  fill: none;
+  stroke: var(--series);
+  stroke-width: 2.25px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.cross {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  margin-left: -0.5px;
+  background: linear-gradient(180deg, transparent, var(--hv-line-strong) 12%, var(--hv-line-strong));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms ease;
+}
+
+.cross[data-on] {
+  opacity: 1;
+}
+
+/* The end-dot: the series colour with a surface ring and a small gloss. */
+.dot {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  margin: -5.5px 0 0 -5.5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 30%, color-mix(in oklab, var(--series) 55%, #fff), var(--series) 60%);
+  box-shadow:
+    0 0 0 2.5px var(--hv-raised),
+    0 2px 6px color-mix(in oklab, var(--series) 45%, transparent);
+  pointer-events: none;
+  transition:
+    left 120ms var(--ease-out),
+    top 120ms var(--ease-out);
+}
+
+.tip {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  gap: 3px;
+  min-width: 92px;
+  padding: 8px 10px;
+  border: 1px solid var(--hv-line);
+  border-radius: 10px;
+  background: color-mix(in oklab, var(--hv-raised) 92%, transparent);
+  backdrop-filter: blur(10px);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.06),
+    0 8px 20px -8px rgb(0 0 0 / 0.2);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(12px, -50%) scale(0.97);
+  transform-origin: left center;
+  transition:
+    opacity 140ms ease,
+    transform 160ms var(--ease-out);
+}
+
+.tip[data-side="left"] {
+  transform: translate(calc(-100% - 12px), -50%) scale(0.97);
+  transform-origin: right center;
+}
+
+.tip[data-on] {
+  opacity: 1;
+  transform: translate(12px, -50%);
+}
+
+.tip[data-side="left"][data-on] {
+  transform: translate(calc(-100% - 12px), -50%);
+}
+
+.tipLabel {
+  color: var(--hv-ink-3);
+  font: 11.5px / 1.2 var(--hv-font-sans);
+}
+
+.tipValue {
+  font: 600 14px / 1.2 var(--hv-font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+.xAxis {
+  position: relative;
+  grid-column: 2;
+  height: 14px;
+  color: var(--hv-ink-3);
+  font: 11px / 14px var(--hv-font-sans);
+}
+
+.xAxis span {
+  position: absolute;
+  translate: -50% 0;
+  white-space: nowrap;
+}
+
+.xAxis span[data-edge="start"] {
+  translate: 0 0;
+}
+
+.xAxis span[data-edge="end"] {
+  translate: -100% 0;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .svg {
+    animation: fade 200ms ease;
+  }
+  .hero,
+  .change {
+    animation: fade 200ms ease;
+  }
+  .dot,
+  .thumb {
+    transition: none;
+  }
+  .tip,
+  .tip[data-on],
+  .tip[data-side="left"][data-on] {
+    transition: opacity 140ms ease;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}

@@ -3,6 +3,7 @@ export const categories = [
   { id: "accordions", label: "Accordions" },
   { id: "buttons", label: "Buttons" },
   { id: "cards", label: "Cards" },
+  { id: "charts", label: "Charts" },
   { id: "navigation", label: "Navigation" },
   { id: "feedback", label: "Feedback" },
 ] as const;

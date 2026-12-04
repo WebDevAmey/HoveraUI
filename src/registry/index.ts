@@ -53,6 +53,8 @@ import foldSelectMeta from "@/components/ui/fold-select/meta";
 import foldSelectDemo from "@/components/ui/fold-select/demo";
 import composerMeta from "@/components/ui/composer/meta";
 import composerDemo from "@/components/ui/composer/demo";
+import areaChartCardMeta from "@/components/ui/area-chart-card/meta";
+import areaChartCardDemo from "@/components/ui/area-chart-card/demo";
 
 export type Entry = { meta: ComponentMeta; Demo: ComponentType };
 
@@ -67,6 +69,7 @@ export const registry: Entry[] = [
   { meta: authCardMeta, Demo: authCardDemo },
   { meta: foldSelectMeta, Demo: foldSelectDemo },
   { meta: composerMeta, Demo: composerDemo },
+  { meta: areaChartCardMeta, Demo: areaChartCardDemo },
   { meta: plusMinusAccordionMeta, Demo: plusMinusAccordionDemo },
   { meta: hairlineAccordionMeta, Demo: hairlineAccordionDemo },
   { meta: tileAccordionMeta, Demo: tileAccordionDemo },

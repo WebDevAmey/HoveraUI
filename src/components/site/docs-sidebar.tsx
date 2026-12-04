@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { github, type SidebarGroup } from "./nav";
 import { SearchTrigger } from "./search-trigger";
 
@@ -12,15 +12,24 @@ type Props = {
   panel?: boolean;
 };
 
+/** One smooth curve for every move: a gentle start, a long soft landing. */
+const GLIDE = "cubic-bezier(0.32, 0.72, 0, 1)";
+
 /**
  * The docs sidebar: flat groups under small labels, and one highlight that glides
- * between rows as you navigate, so the eye follows where you went.
+ * between rows as you navigate, so the eye follows where you went. The highlight
+ * leaves on click rather than after the next page loads, and longer trips take a
+ * little longer so near and far moves travel at a similar, calm speed.
  */
 export function DocsSidebar({ groups, panel = false }: Props) {
   const pathname = usePathname();
   const navRef = useRef<HTMLElement>(null);
   const pillRef = useRef<HTMLSpanElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const lastTop = useRef<number | null>(null);
+  // The row just clicked, shown as active until its page arrives.
+  const [pending, setPending] = useState<{ href: string; from: string } | null>(null);
+  const activeHref = pending && pending.from === pathname ? pending.href : pathname;
 
   const total = groups.reduce((sum, group) => sum + (group.title === "Get started" ? 0 : group.items.length), 0);
 
@@ -29,13 +38,19 @@ export function DocsSidebar({ groups, panel = false }: Props) {
     const nav = navRef.current;
     const pill = pillRef.current;
     if (!nav || !pill) return;
-    const active = nav.querySelector<HTMLElement>('a[aria-current="page"]');
+    const active = nav.querySelector<HTMLElement>("a[data-active]");
     if (!active) {
       pill.style.opacity = "0";
+      lastTop.current = null;
       return;
     }
+    const top = active.offsetTop;
+    const distance = lastTop.current == null ? 0 : Math.abs(top - lastTop.current);
+    lastTop.current = top;
+    pill.style.transitionDuration = `${Math.round(Math.min(260 + distance * 0.4, 460))}ms`;
+    pill.style.transitionTimingFunction = GLIDE;
     if (!animate) pill.dataset.instant = "";
-    pill.style.transform = `translateY(${active.offsetTop}px)`;
+    pill.style.transform = `translateY(${top}px)`;
     pill.style.height = `${active.offsetHeight}px`;
     pill.style.opacity = "1";
     if (!animate) {
@@ -52,7 +67,7 @@ export function DocsSidebar({ groups, panel = false }: Props) {
         pill.dataset.ready = "true";
       });
     }
-  }, [pathname, place]);
+  }, [activeHref, place]);
 
   useEffect(() => {
     const nav = navRef.current;
@@ -71,12 +86,18 @@ export function DocsSidebar({ groups, panel = false }: Props) {
     if (top > scroller.clientHeight - 80) scroller.scrollTop = top - scroller.clientHeight / 2;
   }, []);
 
+  // Start the glide as soon as a row is clicked; modified clicks open elsewhere, so skip them.
+  const go = (event: MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+    if (href !== pathname) setPending({ href, from: pathname });
+  };
+
   const nav = (
     <nav ref={navRef} aria-label="Sections" className="relative text-[13.5px]">
       <span
         ref={pillRef}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 rounded-[10px] bg-raised opacity-0 shadow-[0_1px_2px_rgb(0_0_0/0.04)] ring-1 ring-line data-[ready]:transition-[transform,height,opacity] data-[ready]:duration-[240ms] data-[ready]:ease-[var(--hv-ease-out)] data-[instant]:!transition-none motion-reduce:!transition-none"
+        className="pointer-events-none absolute inset-x-0 top-0 rounded-[10px] bg-raised opacity-0 shadow-[0_1px_2px_rgb(0_0_0/0.04)] ring-1 ring-line will-change-transform data-[ready]:transition-[transform,opacity] data-[instant]:!transition-none motion-reduce:!transition-none"
       />
       {groups.map((group) => (
         <div key={group.title} className="mb-6 last:mb-0">
@@ -87,12 +108,15 @@ export function DocsSidebar({ groups, panel = false }: Props) {
           <ul>
             {group.items.map((item) => {
               const active = pathname === item.href;
+              const highlighted = activeHref === item.href;
               return (
                 <li key={item.href}>
                   <Link
                     href={item.href}
                     aria-current={active ? "page" : undefined}
-                    className="relative flex items-center gap-2 rounded-[10px] px-3 py-[6px] text-ink-2 transition-colors duration-150 hover:text-ink aria-[current=page]:text-ink"
+                    data-active={highlighted || undefined}
+                    onClick={(event) => go(event, item.href)}
+                    className="relative flex items-center gap-2 rounded-[10px] px-3 py-[6px] text-ink-2 transition-colors duration-200 hover:text-ink data-[active]:text-ink"
                   >
                     <span className="truncate">{item.label}</span>
                     {item.badge && (

@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type CSSProperties, type HTMLAttributes } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type HTMLAttributes } from "react";
 import { cn } from "@/lib/cn";
 import styles from "./ring-chart-card.module.css";
 
@@ -23,6 +23,38 @@ const R = 40;
 const C = 2 * Math.PI * R;
 const GAP = 1.3;
 const share = new Intl.NumberFormat("en-US", { style: "percent", maximumFractionDigits: 0 });
+/** How far, in viewBox units, the part in focus slides out from the centre. */
+const LIFT = 2.4;
+
+/** Eases a number toward its target so the centre figure rolls instead of snapping. */
+function useRolling(target: number, duration = 420) {
+  const [value, setValue] = useState(target);
+  const from = useRef(target);
+  const live = useRef(target);
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      live.current = target;
+      setValue(target);
+      return;
+    }
+    from.current = live.current;
+    const start = performance.now();
+    let frame = 0;
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - (1 - t) ** 4;
+      const next = from.current + (target - from.current) * eased;
+      live.current = next;
+      setValue(next);
+      if (t < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [target, duration]);
+
+  return Number.isInteger(target) ? Math.round(value) : Math.round(value * 10) / 10;
+}
 
 /**
  * Parts of a whole on a glossy ring, separated by thin surface gaps. The ring sweeps in once;
@@ -52,9 +84,14 @@ export function RingChartCard({
     color: segment.color ?? PALETTE[i % PALETTE.length],
     length: lengths[i],
     start: lengths.slice(0, i).reduce((sum, l) => sum + l, 0),
-  }));
+  })).map((arc) => {
+    // Direction from the centre through the middle of the arc, measured clockwise from 12 o'clock.
+    const angle = ((arc.start + arc.length / 2) / C) * 2 * Math.PI;
+    return { ...arc, dx: Math.sin(angle) * LIFT, dy: -Math.cos(angle) * LIFT };
+  });
 
   const focus = active != null ? arcs[active] : null;
+  const figure = useRolling(focus ? focus.value : used);
 
   return (
     <div className={cn(styles.card, className)} {...props}>
@@ -79,7 +116,13 @@ export function RingChartCard({
 
             <g mask={`url(#${id}-sweep)`} onPointerLeave={() => setHover(null)}>
               {arcs.map((arc, i) => (
-                <g key={arc.label} className={styles.part} data-dim={(active != null && active !== i) || undefined} data-active={active === i || undefined}>
+                <g
+                  key={arc.label}
+                  className={styles.part}
+                  data-dim={(active != null && active !== i) || undefined}
+                  data-active={active === i || undefined}
+                  style={{ "--dx": `${arc.dx}px`, "--dy": `${arc.dy}px` } as CSSProperties}
+                >
                   <circle
                     className={styles.arc}
                     cx="50"
@@ -107,9 +150,10 @@ export function RingChartCard({
           </svg>
 
           <div id={`${id}-center`} className={styles.center} aria-live="polite">
-            <span className={styles.centerValue} key={focus ? `f${active}` : "total"}>
-              {focus ? format(focus.value) : format(used)}
+            <span className={styles.centerValue} aria-hidden="true">
+              {format(figure)}
             </span>
+            <span className={styles.sr}>{format(focus ? focus.value : used)}</span>
             <span className={styles.centerLabel} key={focus ? `l${active}` : "label"}>
               {focus ? `${focus.label} · ${share.format(focus.value / whole)}` : capacity ? `of ${format(capacity)} used` : "in total"}
             </span>
@@ -129,7 +173,7 @@ export function RingChartCard({
                 onBlur={() => setHover(null)}
                 onClick={() => setPinned((p) => (p === i ? null : i))}
               >
-                <span className={styles.swatch} style={{ "--c": arc.color } as CSSProperties} aria-hidden="true" />
+                <span className={styles.swatch} data-active={active === i || undefined} style={{ "--c": arc.color } as CSSProperties} aria-hidden="true" />
                 <span className={styles.name}>{arc.label}</span>
                 <span className={styles.value}>{format(arc.value)}</span>
               </button>

@@ -1,5 +1,7 @@
 .card {
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  /* A soft spring: settles with the faintest overshoot. */
+  --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
 
   display: grid;
   gap: 16px;
@@ -56,19 +58,26 @@
 }
 
 /* One part: its colour and its gloss move together, so the light never lags the arc. */
+/* The part in focus slides out along its own bisector; the rest settle back and fade. */
 .part {
-  transition: opacity 320ms var(--ease-out);
+  transition:
+    opacity 360ms var(--ease-out),
+    transform 420ms var(--ease-spring);
+}
+
+.part[data-active] {
+  transform: translate(var(--dx), var(--dy));
 }
 
 .part[data-dim] {
-  opacity: 0.32;
+  opacity: 0.35;
 }
 
 .arc,
 .gloss {
   fill: none;
   stroke-width: 11;
-  transition: stroke-width 320ms var(--ease-out);
+  transition: stroke-width 420ms var(--ease-spring);
 }
 
 .arc {
@@ -77,7 +86,7 @@
 
 .part[data-active] .arc,
 .part[data-active] .gloss {
-  stroke-width: 13.5;
+  stroke-width: 12.5;
 }
 
 /* A light across the top of the tube and a shade under it: the glossy part. */
@@ -112,21 +121,21 @@
 
 .centerValue {
   font: 600 26px / 1.05 var(--hv-font-sans);
+  font-variant-numeric: tabular-nums;
   letter-spacing: -0.025em;
-  animation: swap 260ms var(--ease-out);
 }
 
 .centerLabel {
   max-width: 110px;
   color: var(--hv-ink-3);
   font: 12px / 1.3 var(--hv-font-sans);
-  animation: swap 260ms var(--ease-out) 40ms backwards;
+  animation: swap 280ms var(--ease-out);
 }
 
 @keyframes swap {
   from {
     opacity: 0;
-    transform: translateY(4px) scale(0.98);
+    transform: translateY(3px);
   }
 }
 
@@ -205,6 +214,14 @@
     inset 0 1px 0 rgb(255 255 255 / 0.45);
 }
 
+.swatch {
+  transition: transform 360ms var(--ease-spring);
+}
+
+.swatch[data-active] {
+  transform: scale(1.25);
+}
+
 .swatch[data-free] {
   background: var(--hv-sunken);
   box-shadow: inset 0 0 0 1px var(--hv-line-strong);
@@ -240,11 +257,21 @@
   .gloss {
     transition: none;
   }
+  .part {
+    transition: opacity 200ms ease;
+  }
+  .part[data-active] {
+    transform: none;
+  }
   .part[data-active] .arc,
   .part[data-active] .gloss {
     stroke-width: 11;
   }
-  .centerValue,
+  .swatch,
+  .swatch[data-active] {
+    transform: none;
+    transition: none;
+  }
   .centerLabel {
     animation: fade 180ms ease;
   }

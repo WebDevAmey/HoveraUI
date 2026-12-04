@@ -21,6 +21,7 @@ export const fresh = new Set([
   "composer",
   "area-chart-card",
   "bar-chart-card",
+  "ring-chart-card",
 ]);
 
 export const docsNav: SidebarGroup[] = [

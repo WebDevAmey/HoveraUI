@@ -1,0 +1,260 @@
+.card {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+  display: grid;
+  gap: 16px;
+  width: min(100%, 440px);
+  padding: 20px 22px 22px;
+  border: 1px solid var(--hv-line);
+  border-radius: 22px;
+  background: linear-gradient(180deg, color-mix(in oklab, var(--hv-raised) 96%, #fff), var(--hv-raised) 40%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.06),
+    0 1px 1px rgb(0 0 0 / 0.03),
+    0 2px 4px -2px rgb(0 0 0 / 0.05),
+    0 12px 24px -12px rgb(0 0 0 / 0.08),
+    0 32px 56px -32px rgb(0 0 0 / 0.12);
+  color: var(--hv-ink);
+  font-family: var(--hv-font-sans);
+}
+
+.title {
+  margin: 0;
+  color: var(--hv-ink-2);
+  font: 500 13.5px / 1.3 var(--hv-font-sans);
+}
+
+.body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px;
+}
+
+/* ── Ring ────────────────────────────────────────────────────────────────── */
+
+.ring {
+  position: relative;
+  flex: none;
+  width: 176px;
+  height: 176px;
+  margin: 0 auto;
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 8px 14px rgb(0 0 0 / 0.1));
+}
+
+.track {
+  fill: none;
+  stroke: var(--hv-sunken);
+  stroke-width: 11;
+}
+
+/* One part: its colour and its gloss move together, so the light never lags the arc. */
+.part {
+  transition: opacity 320ms var(--ease-out);
+}
+
+.part[data-dim] {
+  opacity: 0.32;
+}
+
+.arc,
+.gloss {
+  fill: none;
+  stroke-width: 11;
+  transition: stroke-width 320ms var(--ease-out);
+}
+
+.arc {
+  cursor: default;
+}
+
+.part[data-active] .arc,
+.part[data-active] .gloss {
+  stroke-width: 13.5;
+}
+
+/* A light across the top of the tube and a shade under it: the glossy part. */
+.gloss {
+  pointer-events: none;
+}
+
+/* The sweep: a mask that draws the ring clockwise once. */
+.sweep {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 20;
+  animation: sweep 1200ms cubic-bezier(0.65, 0, 0.2, 1) 100ms backwards;
+}
+
+@keyframes sweep {
+  from {
+    stroke-dashoffset: 251.33;
+  }
+}
+
+.center {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 3px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.centerValue {
+  font: 600 26px / 1.05 var(--hv-font-sans);
+  letter-spacing: -0.025em;
+  animation: swap 260ms var(--ease-out);
+}
+
+.centerLabel {
+  max-width: 110px;
+  color: var(--hv-ink-3);
+  font: 12px / 1.3 var(--hv-font-sans);
+  animation: swap 260ms var(--ease-out) 40ms backwards;
+}
+
+@keyframes swap {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+}
+
+/* ── Legend ──────────────────────────────────────────────────────────────── */
+
+.legend {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 180px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row,
+.free {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 34px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--hv-ink);
+  font: 13.5px / 1 var(--hv-font-sans);
+  text-align: left;
+}
+
+.row {
+  cursor: pointer;
+  transition:
+    background-color 200ms var(--ease-out),
+    opacity 320ms var(--ease-out),
+    transform 160ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .row:hover {
+    background: var(--hv-sunken);
+  }
+}
+
+.row:active {
+  transform: scale(0.98);
+}
+
+.row[aria-pressed="true"] {
+  background: var(--hv-sunken);
+  box-shadow: inset 0 0 0 1px var(--hv-line-strong);
+}
+
+.row[data-dim] {
+  opacity: 0.5;
+}
+
+.row:focus-visible {
+  outline: 2px solid var(--hv-accent);
+  outline-offset: 1px;
+}
+
+.free {
+  color: var(--hv-ink-3);
+}
+
+.swatch {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, color-mix(in oklab, var(--c) 70%, #fff), var(--c) 55%, color-mix(in oklab, var(--c) 85%, #000));
+  box-shadow:
+    inset 0 0 0 0.5px rgb(0 0 0 / 0.15),
+    inset 0 1px 0 rgb(255 255 255 / 0.45);
+}
+
+.swatch[data-free] {
+  background: var(--hv-sunken);
+  box-shadow: inset 0 0 0 1px var(--hv-line-strong);
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.value {
+  color: var(--hv-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sweep {
+    animation: none;
+  }
+  .arc,
+  .gloss {
+    transition: none;
+  }
+  .part[data-active] .arc,
+  .part[data-active] .gloss {
+    stroke-width: 11;
+  }
+  .centerValue,
+  .centerLabel {
+    animation: fade 180ms ease;
+  }
+  .row:active {
+    transform: none;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}

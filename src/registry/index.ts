@@ -57,6 +57,8 @@ import areaChartCardMeta from "@/components/ui/area-chart-card/meta";
 import areaChartCardDemo from "@/components/ui/area-chart-card/demo";
 import barChartCardMeta from "@/components/ui/bar-chart-card/meta";
 import barChartCardDemo from "@/components/ui/bar-chart-card/demo";
+import ringChartCardMeta from "@/components/ui/ring-chart-card/meta";
+import ringChartCardDemo from "@/components/ui/ring-chart-card/demo";
 
 export type Entry = { meta: ComponentMeta; Demo: ComponentType };
 
@@ -73,6 +75,7 @@ export const registry: Entry[] = [
   { meta: composerMeta, Demo: composerDemo },
   { meta: areaChartCardMeta, Demo: areaChartCardDemo },
   { meta: barChartCardMeta, Demo: barChartCardDemo },
+  { meta: ringChartCardMeta, Demo: ringChartCardDemo },
   { meta: plusMinusAccordionMeta, Demo: plusMinusAccordionDemo },
   { meta: hairlineAccordionMeta, Demo: hairlineAccordionDemo },
   { meta: tileAccordionMeta, Demo: tileAccordionDemo },

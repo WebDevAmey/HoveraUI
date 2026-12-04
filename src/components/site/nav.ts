@@ -16,6 +16,7 @@ export const fresh = new Set([
   "hover-reveal",
   "date-calendar",
   "file-upload",
+  "auth-card",
 ]);
 
 export const docsNav: SidebarGroup[] = [

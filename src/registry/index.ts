@@ -47,6 +47,8 @@ import dateCalendarMeta from "@/components/ui/date-calendar/meta";
 import dateCalendarDemo from "@/components/ui/date-calendar/demo";
 import fileUploadMeta from "@/components/ui/file-upload/meta";
 import fileUploadDemo from "@/components/ui/file-upload/demo";
+import authCardMeta from "@/components/ui/auth-card/meta";
+import authCardDemo from "@/components/ui/auth-card/demo";
 
 export type Entry = { meta: ComponentMeta; Demo: ComponentType };
 
@@ -58,6 +60,7 @@ export const registry: Entry[] = [
   { meta: copyFieldMeta, Demo: copyFieldDemo },
   { meta: dateCalendarMeta, Demo: dateCalendarDemo },
   { meta: fileUploadMeta, Demo: fileUploadDemo },
+  { meta: authCardMeta, Demo: authCardDemo },
   { meta: plusMinusAccordionMeta, Demo: plusMinusAccordionDemo },
   { meta: hairlineAccordionMeta, Demo: hairlineAccordionDemo },
   { meta: tileAccordionMeta, Demo: tileAccordionDemo },

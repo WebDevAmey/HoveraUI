@@ -1,0 +1,954 @@
+.card {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ring: color-mix(in oklab, var(--hv-accent) 22%, transparent);
+
+  display: grid;
+  gap: 20px;
+  width: min(100%, 384px);
+  padding: 28px 24px 24px;
+  border: 1px solid var(--hv-line);
+  border-radius: 24px;
+  background: var(--hv-raised);
+  /* Contact, near and ambient layers: a soft pool under the card rather than a dark band. */
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.05),
+    0 1px 1px rgb(0 0 0 / 0.03),
+    0 2px 4px -2px rgb(0 0 0 / 0.05),
+    0 12px 24px -12px rgb(0 0 0 / 0.08),
+    0 36px 64px -36px rgb(0 0 0 / 0.14);
+  color: var(--hv-ink);
+  font-family: var(--hv-font-sans);
+}
+
+.card ::selection {
+  background: color-mix(in oklab, #3b82f6 24%, transparent);
+}
+
+/* ── Glazed tile ─────────────────────────────────────────────────────────── */
+
+.glaze {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--g-size);
+  height: var(--g-size);
+  overflow: hidden;
+  border-radius: calc(var(--g-size) * 0.28);
+  background: linear-gradient(180deg, var(--g-hi), var(--g-mid) 55%, var(--g-lo));
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.12),
+    inset 0 0 0 2px rgb(255 255 255 / 0.2),
+    inset 0 -2px 3px rgb(0 0 0 / 0.14),
+    0 1px 1px rgb(0 0 0 / 0.1),
+    0 4px 8px -4px rgb(0 0 0 / 0.22),
+    0 8px 16px -10px color-mix(in oklab, var(--g-lo) 45%, transparent);
+}
+
+.glaze::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 50%;
+  border-radius: inherit;
+  border-bottom-left-radius: 50% 18%;
+  border-bottom-right-radius: 50% 18%;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.4), rgb(255 255 255 / 0.04));
+}
+
+.glyph {
+  position: relative;
+  width: 52%;
+  height: 52%;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.28));
+}
+
+.glaze > :not(svg) {
+  position: relative;
+  color: #fff;
+}
+
+/* ── Head ────────────────────────────────────────────────────────────────── */
+
+.head {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+
+.tile {
+  display: grid;
+  margin-bottom: 16px;
+}
+
+.tile > * {
+  grid-area: 1 / 1;
+  display: grid;
+  transition:
+    opacity 220ms ease,
+    transform 360ms var(--ease-out),
+    filter 220ms ease;
+}
+
+.tile > :not(.tileBrand) {
+  opacity: 0;
+  transform: scale(0.9) rotate(-8deg);
+  filter: blur(4px);
+}
+
+.tile:not([data-tile="brand"]) .tileBrand {
+  opacity: 0;
+  transform: scale(0.9) rotate(8deg);
+  filter: blur(4px);
+}
+
+.tile[data-tile="sent"] .tileSent,
+.tile[data-tile="done"] .tileDone {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+/* The check draws itself once the green tile is in. */
+.draw path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 420ms var(--ease-out) 160ms forwards;
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.title {
+  margin: 0;
+  font: 600 19px / 1.25 var(--hv-font-sans);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  animation: swap 280ms var(--ease-out);
+}
+
+.subtitle {
+  margin: 6px 0 0;
+  max-width: 30ch;
+  color: var(--hv-ink-2);
+  font: 13.5px / 1.45 var(--hv-font-sans);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  animation: swap 280ms var(--ease-out) 40ms backwards;
+}
+
+@keyframes swap {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+    filter: blur(3px);
+  }
+}
+
+/* ── Mode switch ─────────────────────────────────────────────────────────── */
+
+.switch {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--hv-sunken);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.06);
+  transition:
+    opacity 200ms ease,
+    transform 260ms var(--ease-out);
+}
+
+.switch[data-hidden] {
+  position: absolute;
+  opacity: 0;
+  transform: translateY(-4px);
+  pointer-events: none;
+}
+
+.thumb {
+  position: absolute;
+  inset: 3px auto 3px 3px;
+  width: calc(50% - 3px);
+  border-radius: 9px;
+  background: var(--hv-raised);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.08),
+    0 0 0 1px var(--hv-line);
+  transition: translate 300ms var(--ease-drawer);
+}
+
+.card[data-mode="sign-up"] .thumb {
+  translate: 100% 0;
+}
+
+.option {
+  position: relative;
+  height: 32px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--hv-ink-2);
+  font: 500 13px / 1 var(--hv-font-sans);
+  cursor: pointer;
+  transition:
+    color 180ms ease,
+    transform 160ms var(--ease-out);
+}
+
+.option[aria-checked="true"] {
+  color: var(--hv-ink);
+}
+
+.option:active {
+  transform: scale(0.97);
+}
+
+/* ── Steps ───────────────────────────────────────────────────────────────── */
+
+/* The viewport follows the current step's height. */
+.viewport {
+  overflow: clip;
+  overflow-clip-margin: 8px;
+}
+
+.viewport[data-ready] {
+  transition: height 340ms var(--ease-drawer);
+}
+
+.view {
+  display: grid;
+  gap: 16px;
+}
+
+.view[data-dir="forward"] {
+  animation: inForward 340ms var(--ease-out);
+}
+.view[data-dir="back"] {
+  animation: inBack 340ms var(--ease-out);
+}
+
+@keyframes inForward {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+    filter: blur(4px);
+  }
+}
+@keyframes inBack {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+    filter: blur(4px);
+  }
+}
+
+.form {
+  display: grid;
+  gap: 14px;
+}
+
+/* ── Quick routes: passkey and providers ─────────────────────────────────── */
+
+.quick {
+  display: grid;
+  gap: 10px;
+}
+
+.quick .divider {
+  margin-top: 6px;
+}
+
+.providers {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 2), 1fr);
+  gap: 8px;
+}
+
+.provider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid color-mix(in oklab, var(--hv-line) 40%, var(--hv-line-strong));
+  border-radius: 12px;
+  background: var(--hv-raised);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+  color: var(--hv-ink);
+  font: 500 13.5px / 1 var(--hv-font-sans);
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    transform 160ms var(--ease-out);
+}
+
+.brandIcon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .provider:not(:disabled):hover {
+    border-color: var(--hv-line-strong);
+    background: color-mix(in oklab, var(--hv-sunken) 45%, var(--hv-raised));
+  }
+}
+
+.provider:not(:disabled):active {
+  transform: scale(0.97);
+}
+
+.provider:disabled,
+.passkey:disabled {
+  cursor: default;
+}
+
+.provider .spinner {
+  width: 14px;
+  height: 14px;
+  border-color: color-mix(in oklab, var(--hv-ink) 18%, transparent);
+  border-top-color: var(--hv-ink);
+}
+
+/* ── Passkey ─────────────────────────────────────────────────────────────── */
+
+.passkey {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px 10px 10px;
+  border: 1px solid color-mix(in oklab, var(--hv-line) 40%, var(--hv-line-strong));
+  border-radius: 14px;
+  background: var(--hv-raised);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+  color: var(--hv-ink);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    box-shadow 200ms ease,
+    transform 160ms var(--ease-out);
+}
+
+.passkeyText {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+  font: 500 14px / 1.25 var(--hv-font-sans);
+}
+
+.passkeyHint {
+  color: var(--hv-ink-3);
+  font: 12px / 1.3 var(--hv-font-sans);
+}
+
+.trail {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  color: var(--hv-ink-3);
+  transition:
+    color 150ms ease,
+    translate 200ms var(--ease-out);
+}
+
+.trail svg,
+.primary svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .passkey:not(:disabled):hover {
+    border-color: color-mix(in oklab, #14b8a6 40%, var(--hv-line));
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.04),
+      0 4px 12px -6px rgb(0 0 0 / 0.12);
+  }
+  .passkey:not(:disabled):hover .trail {
+    color: #0f766e;
+    translate: 2px 0;
+  }
+}
+
+.passkey:not(:disabled):active {
+  transform: scale(0.985);
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--hv-ink-3);
+  font: 12px / 1 var(--hv-font-sans);
+}
+
+.divider::before,
+.divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--hv-line);
+}
+
+/* ── Fields ──────────────────────────────────────────────────────────────── */
+
+.field {
+  display: grid;
+  gap: 6px;
+}
+
+.field[data-shake="0"] {
+  animation: shakeA 360ms var(--ease-out);
+}
+.field[data-shake="1"] {
+  animation: shakeB 360ms var(--ease-out);
+}
+
+@keyframes shakeA {
+  20% { translate: -5px 0; }
+  45% { translate: 4px 0; }
+  70% { translate: -2px 0; }
+}
+@keyframes shakeB {
+  20% { translate: -5px 0; }
+  45% { translate: 4px 0; }
+  70% { translate: -2px 0; }
+}
+
+.labelRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.label {
+  font: 500 13px / 1.3 var(--hv-font-sans);
+}
+
+.optional {
+  margin-left: 4px;
+  color: var(--hv-ink-3);
+  font-weight: 400;
+}
+
+.inputWrap {
+  position: relative;
+}
+
+.input {
+  width: 100%;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--hv-line-strong);
+  border-radius: 12px;
+  outline: none;
+  background: var(--hv-raised);
+  box-shadow: inset 0 1px 1.5px rgb(0 0 0 / 0.04);
+  color: var(--hv-ink);
+  font: 14px / 1 var(--hv-font-sans);
+  caret-color: var(--hv-accent);
+  transition:
+    border-color 150ms ease,
+    box-shadow 200ms ease;
+}
+
+.input::placeholder {
+  color: var(--hv-ink-3);
+}
+
+.input:focus {
+  border-color: var(--hv-accent);
+  box-shadow:
+    inset 0 1px 1.5px rgb(0 0 0 / 0.04),
+    0 0 0 4px var(--ring);
+}
+
+.field[data-invalid] .input {
+  border-color: #ef4444;
+}
+
+.field[data-invalid] .input:focus {
+  box-shadow: 0 0 0 4px color-mix(in oklab, #ef4444 18%, transparent);
+}
+
+.withAction {
+  padding-right: 44px;
+}
+
+.reveal {
+  position: absolute;
+  top: 50%;
+  right: 5px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--hv-ink-3);
+  cursor: pointer;
+  translate: 0 -50%;
+  transition:
+    color 150ms ease,
+    background-color 150ms ease,
+    transform 160ms var(--ease-out);
+}
+
+.reveal svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .reveal:hover {
+    background: var(--hv-sunken);
+    color: var(--hv-ink);
+  }
+}
+
+.reveal:active {
+  transform: scale(0.92);
+}
+
+.error,
+.note {
+  margin: 0;
+  font: 12.5px / 1.4 var(--hv-font-sans);
+  animation: swap 220ms var(--ease-out);
+}
+
+.error {
+  color: #dc2626;
+}
+
+.note {
+  color: #b45309;
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--hv-accent);
+  font: 500 12.5px / 1.3 var(--hv-font-sans);
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .link:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+/* Height-collapsing region: the name field and strength meter open in place. */
+.collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 320ms var(--ease-drawer),
+    opacity 200ms ease;
+}
+
+.collapse[data-open] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-rows 320ms var(--ease-drawer),
+    opacity 240ms ease 80ms;
+}
+
+.collapseInner {
+  min-height: 0;
+  overflow: hidden;
+  margin: -4px;
+  padding: 4px;
+}
+
+/* ── Strength meter ──────────────────────────────────────────────────────── */
+
+.meter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.bars {
+  display: grid;
+  grid-template-columns: repeat(4, 22px);
+  gap: 4px;
+}
+
+.bars > span {
+  height: 5px;
+  border-radius: 99px;
+  background: var(--hv-sunken);
+  box-shadow: inset 0 1px 1px rgb(0 0 0 / 0.1);
+  transition:
+    background-color 240ms ease calc(var(--i) * 30ms),
+    box-shadow 240ms ease;
+}
+
+.meter[data-score="1"] .bars > [data-on] { background: #ef4444; }
+.meter[data-score="2"] .bars > [data-on] { background: #f59e0b; }
+.meter[data-score="3"] .bars > [data-on] { background: #84cc16; }
+.meter[data-score="4"] .bars > [data-on] { background: #22c55e; }
+
+.bars > [data-on] {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35);
+}
+
+.meterLabel {
+  color: var(--hv-ink-2);
+  font: 12px / 1.3 var(--hv-font-sans);
+}
+
+/* ── Chip ────────────────────────────────────────────────────────────────── */
+
+.chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-self: center;
+  max-width: 100%;
+  height: 34px;
+  padding: 0 10px 0 4px;
+  border: 1px solid var(--hv-line);
+  border-radius: 99px;
+  background: var(--hv-sunken);
+  color: var(--hv-ink);
+  font: 500 13px / 1 var(--hv-font-sans);
+  cursor: pointer;
+  animation: chipIn 380ms var(--ease-out);
+  transition:
+    border-color 150ms ease,
+    transform 160ms var(--ease-out);
+}
+
+@keyframes chipIn {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #60a5fa, #1d4ed8);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12), inset 0 1px 0 rgb(255 255 255 / 0.3);
+  color: #fff;
+  font: 600 12px / 1 var(--hv-font-sans);
+}
+
+.chipText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chipEdit {
+  display: grid;
+  color: var(--hv-ink-3);
+  transition: color 150ms ease;
+}
+
+.chipEdit svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .chip:hover {
+    border-color: var(--hv-line-strong);
+  }
+  .chip:hover .chipEdit {
+    color: var(--hv-ink);
+  }
+}
+
+.chip:active {
+  transform: scale(0.97);
+}
+
+/* ── Buttons ─────────────────────────────────────────────────────────────── */
+
+/*
+ * Primary: a graphite slab that follows the theme's ink. A light lip on top, a crisp edge,
+ * and a short neutral shadow; it lifts a pixel on hover and settles flat when pressed.
+ */
+.primary {
+  --btn-hi: color-mix(in oklab, var(--hv-ink) 80%, var(--hv-raised));
+  --btn-lo: var(--hv-ink);
+  --btn-edge: color-mix(in oklab, var(--hv-ink) 92%, #000);
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(180deg, var(--btn-hi), var(--btn-lo));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.16),
+    inset 0 -1px 0 rgb(0 0 0 / 0.12),
+    0 0 0 1px var(--btn-edge),
+    0 1px 2px rgb(0 0 0 / 0.14),
+    0 4px 10px -4px rgb(0 0 0 / 0.22);
+  color: var(--hv-raised);
+  font: 600 14px / 1 var(--hv-font-sans);
+  letter-spacing: -0.005em;
+  cursor: pointer;
+  transition:
+    transform 180ms var(--ease-out),
+    box-shadow 220ms var(--ease-out),
+    opacity 150ms ease;
+}
+
+/* A soft light across the top half, like the tiles. */
+.primary::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 50%;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.1), transparent);
+  pointer-events: none;
+}
+
+.primaryLabel {
+  position: relative;
+  animation: swap 220ms var(--ease-out);
+}
+
+.primaryIcon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  transition: translate 220ms var(--ease-out);
+}
+
+.primary svg {
+  position: relative;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .primary:not(:disabled):hover {
+    transform: translateY(-1px);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.18),
+      inset 0 -1px 0 rgb(0 0 0 / 0.12),
+      0 0 0 1px var(--btn-edge),
+      0 2px 3px rgb(0 0 0 / 0.14),
+      0 8px 16px -6px rgb(0 0 0 / 0.26);
+  }
+  .primary:not(:disabled):hover .primaryIcon {
+    translate: 3px 0;
+  }
+}
+
+.primary:not(:disabled):active {
+  transform: translateY(0) scale(0.985);
+  transition-duration: 90ms;
+  box-shadow:
+    inset 0 1px 2px rgb(0 0 0 / 0.25),
+    0 0 0 1px var(--btn-edge),
+    0 1px 1px rgb(0 0 0 / 0.12);
+}
+
+.primary:disabled {
+  cursor: default;
+}
+
+.primary[data-busy] {
+  opacity: 0.92;
+}
+
+.primary .spinner {
+  width: 14px;
+  height: 14px;
+  border-color: color-mix(in oklab, var(--hv-raised) 35%, transparent);
+  border-top-color: var(--hv-raised);
+}
+
+.secondary {
+  height: 40px;
+  border: 1px solid var(--hv-line-strong);
+  border-radius: 12px;
+  background: var(--hv-raised);
+  color: var(--hv-ink);
+  font: 500 13.5px / 1 var(--hv-font-sans);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    transform 160ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .secondary:hover {
+    background: var(--hv-sunken);
+  }
+}
+
+.secondary:not(:disabled):active {
+  transform: scale(0.97);
+}
+
+.secondary:disabled {
+  color: var(--hv-ink-3);
+  cursor: default;
+}
+
+.stack {
+  display: grid;
+  gap: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.centered {
+  justify-self: center;
+}
+
+.centeredText {
+  text-align: center;
+}
+
+.link:disabled {
+  color: var(--hv-ink-3);
+  cursor: default;
+}
+
+.spinner {
+  position: relative;
+  width: 15px;
+  height: 15px;
+  border: 2px solid rgb(255 255 255 / 0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 600ms linear infinite;
+}
+
+.passkey .spinner {
+  border-color: color-mix(in oklab, #14b8a6 25%, transparent);
+  border-top-color: #0f766e;
+}
+
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+.terms {
+  margin: -4px 0 0;
+  color: var(--hv-ink-3);
+  font: 12px / 1.5 var(--hv-font-sans);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.terms a {
+  color: var(--hv-ink-2);
+  text-underline-offset: 3px;
+}
+
+/* ── Focus ───────────────────────────────────────────────────────────────── */
+
+.option:focus-visible,
+.passkey:focus-visible,
+.provider:focus-visible,
+.reveal:focus-visible,
+.link:focus-visible,
+.chip:focus-visible,
+.primary:focus-visible,
+.secondary:focus-visible {
+  outline: 2px solid var(--hv-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view[data-dir],
+  .primaryLabel,
+  .title,
+  .subtitle,
+  .error,
+  .note,
+  .chip {
+    animation: fade 180ms ease;
+  }
+  .field[data-shake] {
+    animation: none;
+  }
+  .tile > *,
+  .tileDone,
+  .tile[data-done] .tileBrand {
+    transform: none;
+    filter: none;
+  }
+  .thumb,
+  .viewport[data-ready] {
+    transition-duration: 0ms;
+  }
+  .primary:hover,
+  .option:active,
+  .passkey:active,
+  .provider:active,
+  .chip:active,
+  .primary:active,
+  .secondary:active,
+  .reveal:active {
+    transform: none;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}

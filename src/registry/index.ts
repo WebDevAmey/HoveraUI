@@ -45,6 +45,8 @@ import anchorPopoverMeta from "@/components/ui/anchor-popover/meta";
 import anchorPopoverDemo from "@/components/ui/anchor-popover/demo";
 import dateCalendarMeta from "@/components/ui/date-calendar/meta";
 import dateCalendarDemo from "@/components/ui/date-calendar/demo";
+import fileUploadMeta from "@/components/ui/file-upload/meta";
+import fileUploadDemo from "@/components/ui/file-upload/demo";
 
 export type Entry = { meta: ComponentMeta; Demo: ComponentType };
 
@@ -55,6 +57,7 @@ export const registry: Entry[] = [
   { meta: softSwitchMeta, Demo: softSwitchDemo },
   { meta: copyFieldMeta, Demo: copyFieldDemo },
   { meta: dateCalendarMeta, Demo: dateCalendarDemo },
+  { meta: fileUploadMeta, Demo: fileUploadDemo },
   { meta: plusMinusAccordionMeta, Demo: plusMinusAccordionDemo },
   { meta: hairlineAccordionMeta, Demo: hairlineAccordionDemo },
   { meta: tileAccordionMeta, Demo: tileAccordionDemo },

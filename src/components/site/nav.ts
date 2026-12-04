@@ -15,6 +15,7 @@ export const fresh = new Set([
   "pebble-tabs",
   "hover-reveal",
   "date-calendar",
+  "file-upload",
 ]);
 
 export const docsNav: SidebarGroup[] = [

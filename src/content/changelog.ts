@@ -8,6 +8,18 @@ export type Release = {
 /** Newest first. Earlier entries summarise CHANGELOG.md. */
 export const releases: Release[] = [
   {
+    date: "2026-12-04",
+    title: "Everyday inputs and chart cards",
+    body: "Five new essentials: Date Calendar for a day or a range, File Upload with a tray of tiles that fans out as files arrive, Auth Card with passkey, social, password, sign-in link and SSO in one place, Fold Select, and Composer, a message box with tool pills, / commands and a footer for branch, folder, usage and model. A new Charts section adds Area, Bar and Ring chart cards. The docs sidebar highlight now moves the moment you click.",
+    tags: ["Release", "Site"],
+  },
+  {
+    date: "2026-11-23",
+    title: "Sidebars, a gloss button and new accordions",
+    body: "Branch Sidebar and Ruler Sidebar bring two takes on navigation, and Gloss Button adds a glazed, tactile button. Hairline and Tile accordions replace Line and Shelf. Quiet Tooltip, Rolling Number, Dither Image, LED Meter and the Inputs category are retired, and the navbar no longer flashes on page load.",
+    tags: ["Release", "Cut"],
+  },
+  {
     date: "2026-11-17",
     title: "A quieter, clearer site",
     body: "Pages sit on one raised sheet beside a flat sidebar. The components index runs every demo live, with category filters. Component pages switch between Preview and Code in one frame, install by CLI for npm, pnpm, yarn or bun or by hand, fold long code, and keep an \u201cOn this page\u201d guide. Search opens from the sidebar, the hero, \u2318K or / and also matches descriptions. Motion across the site and a few components is shorter and calmer.",

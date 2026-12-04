@@ -2,6 +2,25 @@
 
 All notable changes to the Hovera UI registry and site.
 
+## 2026-12-04 — Everyday inputs and chart cards
+
+### Added
+
+- `date-calendar`: a month calendar for one day or a range. The selection pill glides between days, the caption zooms out to months and years, and days can be disabled or marked with a corner dot.
+- `file-upload`: a drop tray whose stack of glossy tiles fans out as a file arrives. Each file gets a row that tracks progress and pops a check when it lands, with size and type limits, cancel and remove.
+- `auth-card`: a sign-in card with passkey, social providers, email and password, a sign-in link with a timed resend, and SSO, gliding between steps.
+- `fold-select`: a dropdown that unfolds out of its trigger from the chosen row, then folds back and slides the pick into place.
+- `composer`: a message box with glass-orb tool pills, `/` commands, attachments, a character countdown and a send button that turns into Stop. A quiet footer carries the branch, project folder, a usage ring and the model menu.
+- A Charts category with three cards:
+  - `area-chart-card`: one series over time on a soft wash, with a headline total, a range switch that redraws the line and a keyboard-driven crosshair.
+  - `bar-chart-card`: flat columns with one in colour; pointing at a bar brings its value to the headline, with an optional dashed goal line.
+  - `ring-chart-card`: parts of a whole on a glossy ring that sweeps in once; hover or pin a part to bring its figure to the centre.
+
+### Changed
+
+- `ring-chart-card` hover is smoother: the part in focus slides out from the centre, its legend swatch lights up, and the centre figure rolls to the new value instead of snapping.
+- The docs sidebar highlight leaves as soon as a row is clicked rather than after the next page loads, and longer trips take a little longer so every move travels at a similar, calm speed.
+
 ## 2026-11-23 — Hairline Accordion and Tile Accordion
 
 ### Added

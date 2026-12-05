@@ -1,0 +1,226 @@
+.root {
+  --size: 20px;
+  --speed: 1;
+  --dim: 0.18;
+  display: inline-flex;
+  flex: none;
+  width: var(--size);
+  height: var(--size);
+  vertical-align: middle;
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Matrix: each cell on its own uneven clock. */
+.flicker {
+  opacity: var(--dim);
+  animation: flicker calc(var(--d) / var(--speed)) var(--o) ease-in-out infinite;
+}
+
+@keyframes flicker {
+  0%,
+  100% {
+    opacity: var(--dim);
+  }
+  45% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 0.55;
+  }
+}
+
+/* Wave: light sweeps corner to corner. */
+.wave {
+  opacity: var(--dim);
+  animation: wave calc(1.4s / var(--speed)) calc(var(--i) * 0.12s / var(--speed)) ease-in-out infinite;
+}
+
+@keyframes wave {
+  0%,
+  60%,
+  100% {
+    opacity: var(--dim);
+  }
+  25% {
+    opacity: 1;
+  }
+}
+
+/* Sparkle: the star breathes and turns, the specks twinkle around it. */
+.star {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: star calc(2.4s / var(--speed)) cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+@keyframes star {
+  0%,
+  100% {
+    transform: scale(0.78) rotate(0deg);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scale(1) rotate(90deg);
+    opacity: 1;
+  }
+}
+
+.spark {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: spark calc(2.4s / var(--speed)) calc(var(--i) * 0.5s / var(--speed)) ease-in-out infinite;
+}
+
+@keyframes spark {
+  0%,
+  100% {
+    opacity: 0.1;
+    transform: scale(0.4);
+  }
+  35% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  70% {
+    opacity: 0.1;
+    transform: scale(0.4);
+  }
+}
+
+/* Infinity: a bright segment laps a dim loop. */
+.track,
+.runner {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.track {
+  opacity: 0.2;
+}
+
+.runner {
+  stroke-dasharray: 26 74;
+  animation: run calc(1.8s / var(--speed)) linear infinite;
+}
+
+@keyframes run {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+/* Orbit: a comet tail chasing around a ring of dots. */
+.orbit {
+  opacity: var(--dim);
+  animation: tail calc(0.96s / var(--speed)) calc((var(--i) - 8) * 0.12s / var(--speed)) linear infinite;
+}
+
+@keyframes tail {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: var(--dim);
+  }
+}
+
+/* Pulse: a core with rings rolling outward. */
+.core {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: core calc(1.6s / var(--speed)) ease-in-out infinite;
+}
+
+@keyframes core {
+  0%,
+  100% {
+    transform: scale(0.85);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+}
+
+.ring {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: ring calc(1.6s / var(--speed)) calc(var(--i) * 0.8s / var(--speed)) cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+}
+
+@keyframes ring {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(3);
+    opacity: 0;
+  }
+}
+
+/* Bars: an uneven equaliser. */
+.bar {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0.85;
+  animation: bar calc(1.1s / var(--speed)) calc(var(--i) * -0.27s / var(--speed)) ease-in-out infinite;
+}
+
+@keyframes bar {
+  0%,
+  100% {
+    transform: scaleY(0.3);
+    opacity: 0.4;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+/* Reduced motion: keep the shape, drop the movement, breathe the whole glyph instead. */
+@media (prefers-reduced-motion: reduce) {
+  .root * {
+    animation: none !important;
+  }
+
+  .flicker,
+  .wave,
+  .orbit,
+  .bar {
+    opacity: 0.55;
+  }
+
+  .ring,
+  .spark {
+    opacity: 0.35;
+  }
+
+  .svg {
+    animation: breathe 2.4s ease-in-out infinite !important;
+  }
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+}

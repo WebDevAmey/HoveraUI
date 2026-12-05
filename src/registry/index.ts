@@ -63,6 +63,8 @@ import kanbanBoardMeta from "@/components/ui/kanban-board/meta";
 import kanbanBoardDemo from "@/components/ui/kanban-board/demo";
 import lacquerNavMeta from "@/components/ui/lacquer-nav/meta";
 import lacquerNavDemo from "@/components/ui/lacquer-nav/demo";
+import thinkingOrbMeta from "@/components/ui/thinking-orb/meta";
+import thinkingOrbDemo from "@/components/ui/thinking-orb/demo";
 
 export type Entry = { meta: ComponentMeta; Demo: ComponentType };
 
@@ -97,6 +99,7 @@ export const registry: Entry[] = [
   { meta: branchSidebarMeta, Demo: branchSidebarDemo },
   { meta: rulerSidebarMeta, Demo: rulerSidebarDemo },
   { meta: anchorPopoverMeta, Demo: anchorPopoverDemo },
+  { meta: thinkingOrbMeta, Demo: thinkingOrbDemo },
   { meta: lacquerNavMeta, Demo: lacquerNavDemo },
   { meta: kanbanBoardMeta, Demo: kanbanBoardDemo },
 ];

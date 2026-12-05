@@ -3,6 +3,10 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  async rewrites() {
+    // The sounds gallery is a static page in public/sounds.
+    return [{ source: "/sounds", destination: "/sounds/index.html" }];
+  },
   async redirects() {
     return [
       { source: "/docs", destination: "/docs/introduction", permanent: false },

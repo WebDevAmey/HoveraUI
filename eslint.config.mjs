@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Static sounds gallery, plain browser modules.
+    "public/sounds/**",
   ]),
 ]);
 

@@ -1,0 +1,36 @@
+// Feedback pack — longer, tonal "moment" sounds (0.3–0.8 s).
+// Notes are bell-like: a fundamental plus quiet 2nd/3rd harmonics that die faster,
+// with a soft (3–5 ms) attack so they bloom instead of beeping.
+const bell = (freq, at, gain, decay) => ({
+  type: 'modal', at, attack: 0.004,
+  partials: [[freq, gain, decay], [freq * 2, gain * 0.18, decay * 0.45], [freq * 3, gain * 0.05, decay * 0.25]],
+});
+
+export const feedback = [
+  {
+    id: 'paid', level: 0.27, name: 'Paid', category: 'Feedback',
+    character: 'Two bright bell notes rising a fifth (E5 → B5), with a fine sparkle on top. Clean and tonal, no noise.',
+    use: 'Payment succeeded, order confirmed',
+    layers: [
+      bell(659.25, 0, 0.42, 0.5),
+      bell(987.77, 0.085, 0.42, 0.78),
+      // sparkle: two quiet high partials just after the second note
+      { type: 'modal', at: 0.1, attack: 0.002, partials: [[2637.0, 0.07, 0.3], [3951.1, 0.04, 0.2]] },
+    ],
+    master: { drive: 1.05, lowpass: 12000, room: 0.12, roomSize: 0.22 },
+  },
+  {
+    id: 'landed', level: 0.301, name: 'Landed', category: 'Feedback',
+    character: 'A soft rising swish, then three notes climbing from the mid range to a bright top (D5 → A5 → F♯6).',
+    use: 'Upload complete, saved, delivered',
+    layers: [
+      // swish: band-passed noise sweeping up, swelling in then fading
+      { type: 'noise', filter: 'bandpass', freq: 700, sweepTo: 4200, q: 1.1, gain: 0.16, attack: 0.07, decay: 0.09 },
+      bell(587.33, 0.13, 0.38, 0.4),
+      bell(880.0, 0.2, 0.38, 0.45),
+      bell(1479.98, 0.27, 0.36, 0.86),
+      { type: 'modal', at: 0.285, attack: 0.002, partials: [[2959.96, 0.05, 0.3]] },
+    ],
+    master: { drive: 1.05, lowpass: 12000, room: 0.12, roomSize: 0.22 },
+  },
+];

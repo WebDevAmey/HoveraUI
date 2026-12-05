@@ -398,6 +398,19 @@ export function MorphNav({
               {chevron}
             </button>
           ))}
+          <Link
+            href="/sounds"
+            className={styles.trigger}
+            onPointerEnter={(event) => {
+              if (event.pointerType !== "mouse" || !fine()) return;
+              glideTo(event.currentTarget);
+              window.clearTimeout(openT.current);
+              if (activeRef.current >= 0) scheduleClose();
+            }}
+            onFocus={(event) => glideTo(event.currentTarget)}
+          >
+            Sounds
+          </Link>
         </div>
         {search}
         <a

@@ -54,7 +54,7 @@ const store = {
 /* ------------------------------------------------------------------ audio */
 
 const audio = {
-  ctx: null, master: null, volume: store.get('volume', 0.6), muted: store.get('muted', false),
+  ctx: null, master: null, volume: 0.6, muted: false,
   voices: [], last: new Map(),
 
   ensure() {
@@ -317,53 +317,22 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && !sheet.hidden) closeSheet();
 });
 
-/* --------------------------------------------------------------- volume */
+/* ---------------------------------------------------------------- theme */
 
-const vol = document.getElementById('volume');
-const mute = document.getElementById('mute');
-const syncVol = () => {
-  vol.value = audio.volume;
-  vol.style.setProperty('--p', `${audio.volume * 100}%`);
-  mute.setAttribute('aria-pressed', String(audio.muted));
-  mute.setAttribute('aria-label', audio.muted ? 'Unmute' : 'Mute');
+const themeBtn = document.getElementById('theme');
+const themeMeta = document.querySelector('meta[name="theme-color"]');
+const syncTheme = () => {
+  const t = document.documentElement.dataset.theme;
+  themeBtn.setAttribute('aria-label', t === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+  themeMeta?.setAttribute('content', t === 'dark' ? '#0b0b0c' : '#f4f3f1');
 };
-vol.addEventListener('input', () => {
-  audio.volume = +vol.value;
-  if (audio.volume > 0 && audio.muted) audio.muted = false;
-  store.set('volume', audio.volume); store.set('muted', audio.muted);
-  audio.applyVolume(); syncVol();
+themeBtn.addEventListener('click', () => {
+  const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = t;
+  store.set('theme', t);
+  syncTheme();
 });
-mute.addEventListener('click', () => {
-  audio.muted = !audio.muted; store.set('muted', audio.muted);
-  audio.applyVolume(); syncVol();
-});
-syncVol();
-
-/* ------------------------------------------------------------- play all */
-
-const playAll = document.getElementById('playAll');
-let playAllRun = 0;
-playAll.addEventListener('click', async () => {
-  const run = ++playAllRun;
-  if (playAll.dataset.playing) { stopAll(); return; }
-  playAll.dataset.playing = '1';
-  playAll.querySelector('span').textContent = 'Stop';
-  playAll.querySelector('svg').innerHTML = '<rect x="4.5" y="4.5" width="7" height="7" rx="1.5" fill="currentColor" stroke="none"/>';
-  for (const t of visible()) {
-    if (run !== playAllRun) return;
-    t.tile.scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
-    t.trigger(false);
-    const len = lengths.get(t.sound.id) ?? duration(t.sound);
-    await new Promise((r) => setTimeout(r, Math.max(420, len * 1000 + 220)));
-  }
-  if (run === playAllRun) stopAll();
-});
-function stopAll() {
-  playAllRun++;
-  delete playAll.dataset.playing;
-  playAll.querySelector('span').textContent = 'Play all';
-  playAll.querySelector('svg').innerHTML = '<path d="M5 3.5v9l7-4.5z" />';
-}
+syncTheme();
 
 /* ---------------------------------------------------------------- sheet */
 

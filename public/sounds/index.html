@@ -6,6 +6,15 @@
   <title>Hovera Sounds</title>
   <meta name="description" content="Interface sounds cut from real materials. 22 synthesised, tuned, loudness-matched UI sounds." />
   <meta name="theme-color" content="#0b0b0c" />
+  <script>
+    // Set the theme before first paint: saved choice, else the system setting.
+    (() => {
+      let t = null;
+      try { t = JSON.parse(localStorage.getItem('hovera:theme')); } catch {}
+      if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
   <link rel="preload" href="/sounds/app/button/button.svg" as="image" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -23,21 +32,16 @@
       <input id="q" type="search" placeholder="Search sounds" autocomplete="off" spellcheck="false" />
       <kbd>/</kbd>
     </label>
-    <div class="vol">
-      <button id="mute" class="icon-btn" aria-label="Mute" aria-pressed="false">
-        <svg viewBox="0 0 20 20" aria-hidden="true"><path class="spk" d="M4 8h2.5L10 5v10l-3.5-3H4z" /><path class="w1" d="M13 7.5a3.5 3.5 0 0 1 0 5" /><path class="w2" d="M15 5.5a6.5 6.5 0 0 1 0 9" /><path class="x" d="m13 8 4 4m0-4-4 4" /></svg>
-      </button>
-      <input id="volume" type="range" min="0" max="1" step="0.01" value="0.6" aria-label="Volume" />
-    </div>
+    <button id="theme" class="icon-btn" aria-label="Switch to light theme">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><g class="sun"><circle cx="10" cy="10" r="3.2" /><path d="M10 2.8v1.6M10 15.6v1.6M2.8 10h1.6M15.6 10h1.6M4.9 4.9l1.1 1.1M14 14l1.1 1.1M4.9 15.1 6 14M14 6l1.1-1.1" /></g><path class="moon" d="M15.5 12.3A6 6 0 0 1 7.7 4.5a6 6 0 1 0 7.8 7.8Z" /></svg>
+    </button>
   </header>
 
   <main>
     <section class="hero">
-      <p class="eyebrow">22 sounds · no audio files · v0.1</p>
       <h1>Interface sounds,<br />cut from real materials.</h1>
       <p class="lede">Every click is synthesised from the physics of a material, tuned to one key, and matched in loudness. Press any tile.</p>
       <div class="hero-actions">
-        <button id="playAll" class="pill-btn primary"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7-4.5z" /></svg><span>Play all</span></button>
         <span class="hint"><kbd>←</kbd><kbd>→</kbd> to audition</span>
       </div>
     </section>

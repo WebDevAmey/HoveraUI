@@ -6,6 +6,12 @@ const bell = (freq, at, gain, decay) => ({
   partials: [[freq, gain, decay], [freq * 2, gain * 0.18, decay * 0.45], [freq * 3, gain * 0.05, decay * 0.25]],
 });
 
+// Wooden bar (marimba): the 4th-ish overtone gives the soft "tok"; it dies almost at once.
+const wood = (freq, at, gain, decay) => ({
+  type: 'modal', at, attack: 0.003,
+  partials: [[freq, gain, decay], [freq * 3.93, gain * 0.1, decay * 0.14], [freq * 2, gain * 0.06, decay * 0.3]],
+});
+
 export const feedback = [
   {
     id: 'paid', level: 0.27, name: 'Paid', category: 'Feedback',
@@ -44,5 +50,17 @@ export const feedback = [
       { type: 'modal', at: 0.1, attack: 0.004, partials: [[1760.0, 0.06, 0.32], [587.33, 0.07, 0.22]] },
     ],
     master: { drive: 1.05, lowpass: 11000, room: 0.12, roomSize: 0.22 },
+  },
+  {
+    id: 'done', level: 0.279, name: 'Done', category: 'Feedback',
+    character: 'Two soft marimba notes rising a fourth (A4 → D5). Warm, quick and quiet, made to be heard often.',
+    use: 'Saved, copied, setting updated',
+    layers: [
+      { type: 'noise', filter: 'lowpass', freq: 2200, q: 0.7, gain: 0.05, attack: 0.0006, decay: 0.008 },
+      wood(440.0, 0, 0.45, 0.22),
+      { type: 'noise', filter: 'lowpass', freq: 2600, q: 0.7, gain: 0.05, attack: 0.0006, decay: 0.008, at: 0.075 },
+      wood(587.33, 0.075, 0.45, 0.34),
+    ],
+    master: { drive: 1.0, lowpass: 9000, room: 0.1, roomSize: 0.18 },
   },
 ];

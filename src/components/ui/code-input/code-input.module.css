@@ -1,0 +1,269 @@
+.root {
+  --ease-out: var(--hv-ease-out, cubic-bezier(0.16, 1, 0.3, 1));
+  --good: #1f9d5c;
+  --bad: #d4453b;
+  --slot-w: 46px;
+  --slot-h: 56px;
+
+  display: inline-grid;
+  justify-items: center;
+  gap: 12px;
+  font-family: var(--hv-font-sans);
+  color: var(--hv-ink);
+}
+
+@media (max-width: 420px) {
+  .root {
+    --slot-w: 38px;
+    --slot-h: 48px;
+  }
+}
+
+/* ── Field ───────────────────────────────────────────────────────────────── */
+
+.field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* The real input sits over every slot, invisible, so taps, paste and autofill land on it. */
+.input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: transparent;
+  caret-color: transparent;
+  font-size: 16px; /* Stops iOS zooming the page on focus. */
+  letter-spacing: 2em;
+  cursor: text;
+}
+
+.input::selection {
+  background: transparent;
+}
+
+.input:disabled {
+  cursor: not-allowed;
+}
+
+.cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dash {
+  width: 10px;
+  height: 2px;
+  margin: 0 2px;
+  border-radius: 2px;
+  background: var(--hv-line-strong);
+}
+
+.slot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--slot-w);
+  height: var(--slot-h);
+  border: 1px solid var(--hv-line);
+  border-radius: 13px;
+  background: var(--hv-raised);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.04),
+    0 1px 2px rgb(0 0 0 / 0.04);
+  font:
+    500 22px / 1 var(--hv-font-mono);
+  font-variant-numeric: tabular-nums;
+  transition:
+    border-color 160ms ease,
+    box-shadow 200ms ease,
+    background-color 200ms ease,
+    color 200ms ease;
+}
+
+.slot[data-filled] {
+  border-color: var(--hv-line-strong);
+}
+
+.slot[data-active] {
+  border-color: var(--hv-accent);
+  box-shadow:
+    0 0 0 3px color-mix(in oklab, var(--hv-accent) 16%, transparent),
+    0 1px 2px rgb(0 0 0 / 0.04);
+}
+
+/* Each character rises out of a soft blur, so typing reads as one motion rather than a pop. */
+.char {
+  display: block;
+  animation: charIn 220ms var(--ease-out);
+}
+
+@keyframes charIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.9);
+    filter: blur(3px);
+  }
+}
+
+.caret {
+  width: 2px;
+  height: 24px;
+  border-radius: 1px;
+  background: var(--hv-accent);
+  animation: blink 1.05s steps(1, end) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* ── Verifying: a light passes across the slots, left to right ───────────── */
+
+.root[data-status="verifying"] .slot {
+  animation: scan 1.1s var(--hv-ease-in-out, ease-in-out) infinite;
+  animation-delay: calc(var(--i) * 70ms);
+}
+
+@keyframes scan {
+  0%,
+  100% {
+    background-color: var(--hv-raised);
+  }
+  35% {
+    background-color: color-mix(in oklab, var(--hv-accent) 10%, var(--hv-raised));
+    border-color: color-mix(in oklab, var(--hv-accent) 45%, var(--hv-line));
+  }
+}
+
+/* ── Success: slots settle into green one after another ──────────────────── */
+
+.root[data-status="success"] .slot {
+  border-color: color-mix(in oklab, var(--good) 55%, transparent);
+  background: color-mix(in oklab, var(--good) 9%, var(--hv-raised));
+  color: var(--good);
+  transition-delay: calc(var(--i) * 35ms);
+}
+
+/* ── Error: one short shake, red edges, then the slots clear ─────────────── */
+
+.root[data-status="error"] .slot {
+  border-color: color-mix(in oklab, var(--bad) 60%, transparent);
+  color: var(--bad);
+}
+
+.shake {
+  animation: shake 400ms var(--ease-out);
+}
+
+@keyframes shake {
+  0% {
+    transform: translateX(0);
+  }
+  15% {
+    transform: translateX(-7px);
+  }
+  32% {
+    transform: translateX(6px);
+  }
+  50% {
+    transform: translateX(-4px);
+  }
+  68% {
+    transform: translateX(2px);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+.root[data-disabled] .slot {
+  opacity: 0.55;
+}
+
+/* ── Message ─────────────────────────────────────────────────────────────── */
+
+.message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 18px;
+  margin: 0;
+  font-size: 13px;
+  color: var(--hv-ink-2);
+}
+
+.root[data-status="error"] .message {
+  color: var(--bad);
+}
+
+.root[data-status="success"] .message {
+  color: var(--good);
+}
+
+.messageText {
+  animation: fadeUp 200ms var(--ease-out);
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}
+
+.tick path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 320ms var(--ease-out) 120ms forwards;
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .char,
+  .messageText {
+    animation-name: fade;
+  }
+
+  .shake {
+    animation: none;
+  }
+
+  .root[data-status="verifying"] .slot {
+    animation-duration: 2s;
+  }
+
+  .tick path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}

@@ -25,6 +25,7 @@ export const fresh = new Set([
   "kanban-board",
   "lacquer-nav",
   "thinking-orb",
+  "code-input",
 ]);
 
 export const docsNav: SidebarGroup[] = [

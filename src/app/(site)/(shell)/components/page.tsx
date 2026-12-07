@@ -22,6 +22,7 @@ const zoom: Record<string, number> = {
   "anchor-popover": 0.7,
   "kanban-board": 0.38,
   "lacquer-nav": 0.62,
+  "code-input": 0.86,
 };
 
 export default function ComponentsIndex() {

@@ -9,6 +9,8 @@ import softSwitchMeta from "@/components/ui/soft-switch/meta";
 import softSwitchDemo from "@/components/ui/soft-switch/demo";
 import copyFieldMeta from "@/components/ui/copy-field/meta";
 import copyFieldDemo from "@/components/ui/copy-field/demo";
+import codeInputMeta from "@/components/ui/code-input/meta";
+import codeInputDemo from "@/components/ui/code-input/demo";
 import plusMinusAccordionMeta from "@/components/ui/plus-minus-accordion/meta";
 import plusMinusAccordionDemo from "@/components/ui/plus-minus-accordion/demo";
 import hairlineAccordionMeta from "@/components/ui/hairline-accordion/meta";
@@ -74,6 +76,7 @@ export const registry: Entry[] = [
   { meta: glideTabsMeta, Demo: glideTabsDemo },
   { meta: softSwitchMeta, Demo: softSwitchDemo },
   { meta: copyFieldMeta, Demo: copyFieldDemo },
+  { meta: codeInputMeta, Demo: codeInputDemo },
   { meta: dateCalendarMeta, Demo: dateCalendarDemo },
   { meta: fileUploadMeta, Demo: fileUploadDemo },
   { meta: authCardMeta, Demo: authCardDemo },

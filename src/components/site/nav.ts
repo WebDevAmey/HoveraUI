@@ -27,6 +27,7 @@ export const fresh = new Set([
   "thinking-orb",
   "code-input",
   "toast-stack",
+  "agent-trace",
 ]);
 
 export const docsNav: SidebarGroup[] = [

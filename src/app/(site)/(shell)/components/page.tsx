@@ -24,6 +24,7 @@ const zoom: Record<string, number> = {
   "lacquer-nav": 0.62,
   "code-input": 0.86,
   "toast-stack": 0.72,
+  "agent-trace": 0.64,
 };
 
 export default function ComponentsIndex() {

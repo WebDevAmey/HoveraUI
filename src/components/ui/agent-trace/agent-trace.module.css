@@ -1,0 +1,435 @@
+.root {
+  --ease: var(--hv-ease-smooth, cubic-bezier(0.32, 0.72, 0, 1));
+  --ease-out: var(--hv-ease-out, cubic-bezier(0.16, 1, 0.3, 1));
+  --good: #1f9d5c;
+  --bad: #d4453b;
+
+  width: min(100%, 440px);
+  font-family: var(--hv-font-sans);
+  color: var(--hv-ink);
+}
+
+/* ── Header ──────────────────────────────────────────────────────────────── */
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 36px;
+  margin: 0;
+  padding: 6px 10px 6px 8px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    transform 140ms var(--ease-out);
+}
+
+.header:active {
+  transform: scale(0.99);
+}
+
+.header:focus-visible {
+  outline: 2px solid var(--hv-accent);
+  outline-offset: 1px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .header:hover {
+    background: var(--hv-sunken);
+  }
+}
+
+.state {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+}
+
+/* A soft beacon: a dot with a ring breathing out of it. */
+.pulse {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--hv-accent);
+}
+
+.pulse::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1.5px solid var(--hv-accent);
+  animation: beacon 1.6s var(--ease-out) infinite;
+}
+
+@keyframes beacon {
+  from {
+    opacity: 0.7;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+
+.stateIcon {
+  animation: pop 320ms var(--ease-out);
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+.stateBg {
+  fill: var(--good);
+}
+
+.root[data-status="error"] .stateBg {
+  fill: var(--bad);
+}
+
+.stateIcon path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.drawn {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 320ms var(--ease-out) 120ms forwards;
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.headline {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  animation: swap 300ms var(--ease-out);
+}
+
+@keyframes swap {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+    filter: blur(2px);
+  }
+}
+
+.count {
+  flex: none;
+  font: 12.5px / 1 var(--hv-font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--hv-ink-3);
+}
+
+.chevron {
+  flex: none;
+  color: var(--hv-ink-3);
+  transition: transform 260ms var(--ease);
+}
+
+.chevron path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.root[data-open] .chevron {
+  transform: rotate(180deg);
+}
+
+/* A light passing through live text: says "still going" without another spinner. */
+.shimmer {
+  background: linear-gradient(
+      100deg,
+      var(--hv-ink-2) 0%,
+      var(--hv-ink-2) 36%,
+      var(--hv-ink) 50%,
+      var(--hv-ink-2) 64%,
+      var(--hv-ink-2) 100%
+    )
+    0 0 / 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation:
+    swap 300ms var(--ease-out),
+    shine 1.8s linear infinite;
+}
+
+@keyframes shine {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+/* ── Fold ────────────────────────────────────────────────────────────────── */
+
+.fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 360ms var(--ease),
+    opacity 220ms ease;
+}
+
+.root[data-open] .fold {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.foldInner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ── Steps ───────────────────────────────────────────────────────────────── */
+
+.steps {
+  margin: 0;
+  padding: 6px 8px 2px;
+  list-style: none;
+}
+
+.step {
+  display: grid;
+  grid-template-columns: 20px 1fr;
+  gap: 12px;
+  animation: stepIn 360ms var(--ease-out);
+}
+
+@keyframes stepIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+    filter: blur(2px);
+  }
+}
+
+.rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.node {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  color: var(--hv-ink-3);
+  transition: color 200ms ease;
+}
+
+.step[data-status="running"] .node {
+  color: var(--hv-ink);
+}
+
+.step[data-status="done"] .node {
+  color: var(--hv-ink-2);
+}
+
+.step[data-status="error"] .node {
+  color: var(--bad);
+}
+
+/* A thin arc circling the icon of the step that's running. */
+.step[data-status="running"] .node::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border: 1.5px solid transparent;
+  border-top-color: var(--hv-accent);
+  border-radius: 50%;
+  animation: spin 900ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.kind path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.35;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.step[data-status="pending"] .kind {
+  opacity: 0.55;
+}
+
+.line {
+  position: relative;
+  flex: 1;
+  width: 1.5px;
+  min-height: 12px;
+  margin: 4px 0;
+  border-radius: 1px;
+  background: var(--hv-line);
+  overflow: hidden;
+}
+
+/* The rail fills downward as each step completes. */
+.lineFill {
+  position: absolute;
+  inset: 0;
+  background: var(--hv-ink-3);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 420ms var(--ease);
+}
+
+.step[data-status="done"] .lineFill {
+  transform: scaleY(1);
+}
+
+.content {
+  min-width: 0;
+  padding: 1px 0 14px;
+}
+
+.row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-height: 18px;
+}
+
+.label {
+  flex: 1;
+  min-width: 0;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--hv-ink-2);
+  overflow-wrap: anywhere;
+  transition: color 200ms ease;
+}
+
+.step[data-status="pending"] .label {
+  color: var(--hv-ink-3);
+}
+
+.meta {
+  flex: none;
+  font: 12px / 1.4 var(--hv-font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--hv-ink-3);
+  animation: swap 300ms var(--ease-out);
+}
+
+.detail {
+  margin-top: 7px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--hv-ink-3);
+  animation: swap 320ms var(--ease-out) 60ms backwards;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid var(--hv-line);
+  border-radius: 7px;
+  background: var(--hv-surface);
+  font: 11.5px / 1 var(--hv-font-mono);
+  color: var(--hv-ink-2);
+  animation: swap 280ms var(--ease-out) backwards;
+  animation-delay: calc(80ms + var(--i) * 45ms);
+}
+
+.srStatus {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step,
+  .headline,
+  .meta,
+  .detail,
+  .chip,
+  .stateIcon {
+    animation-name: fade;
+  }
+
+  .shimmer {
+    animation: none;
+    background: none;
+    color: var(--hv-ink-2);
+  }
+
+  .pulse::after,
+  .step[data-status="running"] .node::before {
+    animation-duration: 2.4s;
+  }
+
+  .drawn {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+
+  .fold {
+    transition: opacity 200ms ease;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}

@@ -2,6 +2,14 @@
 
 All notable changes to the Hovera UI registry and site.
 
+## 2026-12-07 — Code Input, Toast Stack and Agent Trace
+
+### Added
+
+- `code-input`: a one-time-code field drawn as slots over one real input, so paste, autofill and the SMS code suggestion just work. Characters rise into their slots out of a soft blur, a light scans across while the code is checked, a wrong code shakes once and clears, and a right one settles into green slot by slot.
+- `toast-stack`: notifications with a `toast()` call and one `<Toaster />`. Newer toasts sit in front of older ones like a deck; hover or focus fans them into a list and pauses their timers. `toast.promise` turns one spinning toast into its result, toasts can carry an action, and a sideways flick throws one away.
+- `agent-trace`: the working view of an AI agent in Blocks. The headline names the live step with light running through it, each step sits on a rail that fills as it finishes, details such as files read arrive as small chips, and the whole trace folds into "Worked for 19s" when the run ends.
+
 ## 2026-12-04 — Everyday inputs and chart cards
 
 ### Added

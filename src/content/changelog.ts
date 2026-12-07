@@ -8,6 +8,12 @@ export type Release = {
 /** Newest first. Earlier entries summarise CHANGELOG.md. */
 export const releases: Release[] = [
   {
+    date: "2026-12-07",
+    title: "Code Input, Toast Stack and Agent Trace",
+    body: "Three pieces for apps and AI tools. Code Input is a one-time-code field whose characters rise into their slots, with a scanning light while it checks and a single shake when the code is wrong. Toast Stack stacks notifications like a deck, fans them out on hover, turns a promise into one live toast and lets you flick one away. Agent Trace shows an AI agent at work: a live headline, steps on a rail that fills as each finishes, and a fold into a quiet summary when the run is done.",
+    tags: ["Release"],
+  },
+  {
     date: "2026-12-04",
     title: "Everyday inputs and chart cards",
     body: "Five new essentials: Date Calendar for a day or a range, File Upload with a tray of tiles that fans out as files arrive, Auth Card with passkey, social, password, sign-in link and SSO in one place, Fold Select, and Composer, a message box with tool pills, / commands and a footer for branch, folder, usage and model. A new Charts section adds Area, Bar and Ring chart cards. A new Blocks section opens with Kanban Board: drag cards between columns, open any card into a detail sheet with a stage track, steps and due dates, regroup by stage, owner or urgency, and quick-add with inline #tags, @people and !urgency. The docs sidebar highlight now moves the moment you click.",

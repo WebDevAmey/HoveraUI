@@ -63,6 +63,8 @@ import ringChartCardMeta from "@/components/ui/ring-chart-card/meta";
 import ringChartCardDemo from "@/components/ui/ring-chart-card/demo";
 import kanbanBoardMeta from "@/components/ui/kanban-board/meta";
 import kanbanBoardDemo from "@/components/ui/kanban-board/demo";
+import agentTraceMeta from "@/components/ui/agent-trace/meta";
+import agentTraceDemo from "@/components/ui/agent-trace/demo";
 import lacquerNavMeta from "@/components/ui/lacquer-nav/meta";
 import lacquerNavDemo from "@/components/ui/lacquer-nav/demo";
 import thinkingOrbMeta from "@/components/ui/thinking-orb/meta";
@@ -107,6 +109,7 @@ export const registry: Entry[] = [
   { meta: toastStackMeta, Demo: toastStackDemo },
   { meta: thinkingOrbMeta, Demo: thinkingOrbDemo },
   { meta: lacquerNavMeta, Demo: lacquerNavDemo },
+  { meta: agentTraceMeta, Demo: agentTraceDemo },
   { meta: kanbanBoardMeta, Demo: kanbanBoardDemo },
 ];
 

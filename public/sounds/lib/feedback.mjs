@@ -33,4 +33,16 @@ export const feedback = [
     ],
     master: { drive: 1.05, lowpass: 12000, room: 0.12, roomSize: 0.22 },
   },
+  {
+    id: 'sent', level: 0.283, name: 'Sent', category: 'Feedback',
+    character: 'A short airy swoosh that lifts away, landing on one clear D6 bell with a faint fifth above.',
+    use: 'Message sent, form submitted, invite sent',
+    layers: [
+      // swoosh: fast upward sweep, darkened at the top so it stays airy not hissy
+      { type: 'noise', filter: 'bandpass', freq: 900, sweepTo: 5200, q: 0.9, lp: 7000, gain: 0.2, attack: 0.05, decay: 0.07 },
+      bell(1174.66, 0.1, 0.4, 0.62),
+      { type: 'modal', at: 0.1, attack: 0.004, partials: [[1760.0, 0.06, 0.32], [587.33, 0.07, 0.22]] },
+    ],
+    master: { drive: 1.05, lowpass: 11000, room: 0.12, roomSize: 0.22 },
+  },
 ];

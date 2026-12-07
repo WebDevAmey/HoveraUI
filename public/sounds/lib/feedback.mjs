@@ -63,4 +63,14 @@ export const feedback = [
     ],
     master: { drive: 1.0, lowpass: 9000, room: 0.1, roomSize: 0.18 },
   },
+  {
+    id: 'declined', level: 0.268, name: 'Declined', category: 'Feedback',
+    character: 'A gentle two-note fall (B4 → F♯4), rounded and low-passed. Says "not quite" without a buzzer.',
+    use: 'Error, payment declined, invalid input',
+    layers: [
+      { type: 'modal', at: 0, attack: 0.005, partials: [[493.88, 0.42, 0.18], [987.77, 0.05, 0.08], [246.94, 0.08, 0.12]] },
+      { type: 'modal', at: 0.11, attack: 0.005, partials: [[369.99, 0.46, 0.32], [739.99, 0.05, 0.12], [185.0, 0.1, 0.2]] },
+    ],
+    master: { drive: 1.0, lowpass: 5200, room: 0.08, roomSize: 0.16 },
+  },
 ];

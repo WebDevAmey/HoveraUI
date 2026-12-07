@@ -1,0 +1,320 @@
+.root {
+  --ease: var(--hv-ease-smooth, cubic-bezier(0.32, 0.72, 0, 1));
+  --ease-out: var(--hv-ease-out, cubic-bezier(0.16, 1, 0.3, 1));
+  --good: #1f9d5c;
+  --bad: #d4453b;
+  --info: var(--hv-accent);
+
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 60;
+  width: min(356px, calc(100vw - 32px));
+  outline: none;
+  font-family: var(--hv-font-sans);
+  color: var(--hv-ink);
+}
+
+.root[data-position="bottom-left"] {
+  right: auto;
+  left: 24px;
+}
+
+.root[data-position="bottom-center"] {
+  right: auto;
+  left: 50%;
+  translate: -50% 0;
+}
+
+.root[data-contained] {
+  position: absolute;
+  bottom: 16px;
+  right: 16px;
+  width: min(356px, calc(100% - 32px));
+}
+
+.root[data-contained][data-position="bottom-left"] {
+  right: auto;
+  left: 16px;
+}
+
+@media (max-width: 480px) {
+  .root {
+    right: 16px;
+    left: 16px;
+    bottom: 16px;
+    width: auto;
+    translate: none;
+  }
+}
+
+.list {
+  position: relative;
+  height: var(--front-h);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ── Toast ───────────────────────────────────────────────────────────────── */
+
+.toast {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  border: 1px solid color-mix(in oklab, var(--hv-line) 70%, var(--hv-line-strong));
+  border-radius: 16px;
+  background: var(--hv-raised);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.05),
+    0 1px 2px rgb(0 0 0 / 0.04),
+    0 8px 20px -10px rgb(0 0 0 / 0.14),
+    0 24px 40px -28px rgb(0 0 0 / 0.22);
+  transform-origin: 50% 100%;
+  touch-action: pan-y;
+  user-select: none;
+  /* Transitions, not keyframes: toasts arrive in bursts and every one retargets mid-flight. */
+  transition:
+    transform 420ms var(--ease),
+    opacity 320ms var(--ease),
+    height 420ms var(--ease);
+  will-change: transform;
+}
+
+/* Filling the gap below each toast keeps the stack open while the pointer crosses it. */
+.toast::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  height: 11px;
+}
+
+.toast[data-behind] {
+  overflow: hidden;
+}
+
+.toast[data-dragging] {
+  transition: none;
+  cursor: grabbing;
+}
+
+.toast[data-removing] {
+  transition:
+    transform 220ms var(--ease-out),
+    opacity 180ms ease;
+}
+
+.body {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 13px 12px 13px 14px;
+  transition: opacity 200ms ease;
+}
+
+/* Cards tucked behind the front one read as plain paper, not unreadable text. */
+.toast[data-behind] .body {
+  opacity: 0;
+}
+
+.icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 18px;
+  height: 20px;
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  padding-top: 1px;
+}
+
+.title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.005em;
+  overflow-wrap: anywhere;
+  animation: swap 260ms var(--ease-out);
+}
+
+@keyframes swap {
+  from {
+    opacity: 0;
+    filter: blur(2px);
+  }
+}
+
+.description {
+  margin: 3px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--hv-ink-2);
+  overflow-wrap: anywhere;
+}
+
+/* ── Buttons ─────────────────────────────────────────────────────────────── */
+
+.action,
+.close {
+  flex: none;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    transform 140ms var(--ease-out);
+}
+
+.action {
+  height: 28px;
+  margin-top: -3px;
+  padding: 0 11px;
+  border-radius: 9px;
+  background: var(--hv-ink);
+  color: var(--hv-canvas);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin: -2px -2px 0 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--hv-ink-3);
+}
+
+.close path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+.action:active,
+.close:active {
+  transform: scale(0.96);
+}
+
+.action:focus-visible,
+.close:focus-visible {
+  outline: 2px solid var(--hv-accent);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .action:hover {
+    background: color-mix(in oklab, var(--hv-ink) 86%, var(--hv-canvas));
+  }
+
+  .close:hover {
+    background: var(--hv-sunken);
+    color: var(--hv-ink);
+  }
+}
+
+/* ── Icons ───────────────────────────────────────────────────────────────── */
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--hv-ink-3);
+}
+
+.spinner {
+  width: 15px;
+  height: 15px;
+  border: 1.75px solid color-mix(in oklab, var(--hv-ink) 14%, transparent);
+  border-top-color: var(--hv-ink);
+  border-radius: 50%;
+  animation: spin 700ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.glyph {
+  animation: pop 320ms var(--ease-out);
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+.glyphBg {
+  fill: var(--tone);
+}
+
+.toast[data-tone="success"] {
+  --tone: var(--good);
+}
+
+.toast[data-tone="error"] {
+  --tone: var(--bad);
+}
+
+.toast[data-tone="info"] {
+  --tone: var(--info);
+}
+
+.glyphMark {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 300ms var(--ease-out) 100ms forwards;
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    transition:
+      opacity 200ms ease,
+      height 200ms ease;
+  }
+
+  .glyph {
+    animation-name: fade;
+  }
+
+  .glyphMark {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+
+  .spinner {
+    animation-duration: 1.6s;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}

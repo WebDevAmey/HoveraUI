@@ -67,6 +67,8 @@ import lacquerNavMeta from "@/components/ui/lacquer-nav/meta";
 import lacquerNavDemo from "@/components/ui/lacquer-nav/demo";
 import thinkingOrbMeta from "@/components/ui/thinking-orb/meta";
 import thinkingOrbDemo from "@/components/ui/thinking-orb/demo";
+import toastStackMeta from "@/components/ui/toast-stack/meta";
+import toastStackDemo from "@/components/ui/toast-stack/demo";
 
 export type Entry = { meta: ComponentMeta; Demo: ComponentType };
 
@@ -102,6 +104,7 @@ export const registry: Entry[] = [
   { meta: branchSidebarMeta, Demo: branchSidebarDemo },
   { meta: rulerSidebarMeta, Demo: rulerSidebarDemo },
   { meta: anchorPopoverMeta, Demo: anchorPopoverDemo },
+  { meta: toastStackMeta, Demo: toastStackDemo },
   { meta: thinkingOrbMeta, Demo: thinkingOrbDemo },
   { meta: lacquerNavMeta, Demo: lacquerNavDemo },
   { meta: kanbanBoardMeta, Demo: kanbanBoardDemo },

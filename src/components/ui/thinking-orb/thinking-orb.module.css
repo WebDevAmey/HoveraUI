@@ -2,6 +2,9 @@
   --size: 20px;
   --speed: 1;
   --dim: 0.18;
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-sine: cubic-bezier(0.37, 0, 0.63, 1);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   display: inline-flex;
   flex: none;
   width: var(--size);
@@ -16,7 +19,14 @@
   overflow: visible;
 }
 
-/* Matrix: each cell on its own uneven clock. */
+/* Shared: spin about the centre of the 24-unit box. */
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ── Matrix: each cell on its own uneven clock. ───────────────────────── */
 .flicker {
   opacity: var(--dim);
   animation: flicker calc(var(--d) / var(--speed)) var(--o) ease-in-out infinite;
@@ -35,7 +45,7 @@
   }
 }
 
-/* Wave: light sweeps corner to corner. */
+/* ── Wave: light sweeps corner to corner. ─────────────────────────────── */
 .wave {
   opacity: var(--dim);
   animation: wave calc(1.4s / var(--speed)) calc(var(--i) * 0.12s / var(--speed)) ease-in-out infinite;
@@ -52,11 +62,11 @@
   }
 }
 
-/* Sparkle: the star breathes and turns, the specks twinkle around it. */
+/* ── Sparkle: the star breathes and turns, the specks twinkle. ────────── */
 .star {
   transform-box: fill-box;
   transform-origin: center;
-  animation: star calc(2.4s / var(--speed)) cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  animation: star calc(2.4s / var(--speed)) var(--ease-sine) infinite;
 }
 
 @keyframes star {
@@ -74,12 +84,13 @@
 .spark {
   transform-box: fill-box;
   transform-origin: center;
-  opacity: 0;
+  opacity: 0.1;
   animation: spark calc(2.4s / var(--speed)) calc(var(--i) * 0.5s / var(--speed)) ease-in-out infinite;
 }
 
 @keyframes spark {
   0%,
+  70%,
   100% {
     opacity: 0.1;
     transform: scale(0.4);
@@ -88,13 +99,9 @@
     opacity: 0.9;
     transform: scale(1);
   }
-  70% {
-    opacity: 0.1;
-    transform: scale(0.4);
-  }
 }
 
-/* Infinity: a bright segment laps a dim loop. */
+/* ── Infinity: a bright segment laps a dim loop. ──────────────────────── */
 .track,
 .runner {
   fill: none;
@@ -110,84 +117,630 @@
 
 .runner {
   stroke-dasharray: 26 74;
-  animation: run calc(1.8s / var(--speed)) linear infinite;
+  animation: lap calc(1.8s / var(--speed)) linear infinite;
 }
 
-@keyframes run {
+@keyframes lap {
   to {
     stroke-dashoffset: -100;
   }
 }
 
-/* Orbit: a comet tail chasing around a ring of dots. */
-.orbit {
-  opacity: var(--dim);
-  animation: tail calc(0.96s / var(--speed)) calc((var(--i) - 8) * 0.12s / var(--speed)) linear infinite;
-}
-
-@keyframes tail {
-  0% {
-    opacity: 1;
-  }
-  100% {
-    opacity: var(--dim);
-  }
-}
-
-/* Pulse: a core with rings rolling outward. */
-.core {
+/* ── Helix: y and size out of phase, so the strands read as turning. ─── */
+.bead {
   transform-box: fill-box;
   transform-origin: center;
-  animation: core calc(1.6s / var(--speed)) ease-in-out infinite;
+  animation: bead calc(2s / var(--speed)) calc(var(--i) * -0.18s / var(--speed)) var(--ease-sine) infinite;
 }
 
-@keyframes core {
+.beadB {
+  animation-delay: calc((var(--i) * -0.18s - 1s) / var(--speed));
+}
+
+@keyframes bead {
+  0%,
+  100% {
+    transform: translateY(-6px) scale(0.8);
+    opacity: 0.6;
+  }
+  25% {
+    transform: translateY(0) scale(1.15);
+    opacity: 1;
+  }
+  50% {
+    transform: translateY(6px) scale(0.8);
+    opacity: 0.6;
+  }
+  75% {
+    transform: translateY(0) scale(0.5);
+    opacity: 0.22;
+  }
+}
+
+/* ── Atom: dots riding three orbits at different speeds. ──────────────── */
+.shell {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+  opacity: 0.22;
+}
+
+.electron {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-dasharray: 0 100;
+  animation: lap calc(var(--d) / var(--speed)) linear infinite;
+}
+
+.nucleus {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: throb calc(1.6s / var(--speed)) var(--ease-sine) infinite;
+}
+
+@keyframes throb {
   0%,
   100% {
     transform: scale(0.85);
   }
   50% {
-    transform: scale(1.1);
+    transform: scale(1.15);
   }
 }
 
-.ring {
+/* ── Signal: a trace enters on the left and leaves on the right. ──────── */
+.trace {
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.4;
-  transform-box: fill-box;
-  transform-origin: center;
-  opacity: 0;
-  animation: ring calc(1.6s / var(--speed)) calc(var(--i) * 0.8s / var(--speed)) cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.16;
 }
 
-@keyframes ring {
-  0% {
-    transform: scale(0.9);
-    opacity: 0.8;
+.pulse {
+  opacity: 1;
+  stroke-dasharray: 32 200;
+  stroke-dashoffset: -34;
+  animation: trace calc(1.8s / var(--speed)) var(--ease-sine) infinite;
+}
+
+@keyframes trace {
+  from {
+    stroke-dashoffset: 32;
   }
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+/* ── Scribe: lines drawn in order, held, then lifted together. ────────── */
+.ink {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 0;
+  animation: calc(2.6s / var(--speed)) var(--ease-sine) infinite;
+}
+
+.ink1 {
+  animation-name: ink1;
+}
+
+.ink2 {
+  animation-name: ink2;
+}
+
+.ink3 {
+  animation-name: ink3;
+}
+
+@keyframes ink1 {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 1;
+  }
+  24%,
+  78% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  92%,
   100% {
-    transform: scale(3);
+    stroke-dashoffset: 0;
     opacity: 0;
   }
 }
 
-/* Bars: an uneven equaliser. */
-.bar {
-  transform-box: fill-box;
-  transform-origin: center;
-  opacity: 0.85;
-  animation: bar calc(1.1s / var(--speed)) calc(var(--i) * -0.27s / var(--speed)) ease-in-out infinite;
+@keyframes ink2 {
+  0%,
+  23% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  24% {
+    opacity: 1;
+  }
+  46%,
+  78% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  92%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
 }
 
-@keyframes bar {
+@keyframes ink3 {
+  0%,
+  45% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  46% {
+    opacity: 1;
+  }
+  62%,
+  78% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  92%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+/* ── Bloom: petals swell clockwise as the flower turns. ───────────────── */
+.turn {
+  transform-box: view-box;
+  transform-origin: 12px 12px;
+  animation: spin calc(9s / var(--speed)) linear infinite;
+}
+
+.petal {
+  transform-box: view-box;
+  transform-origin: 12px 12px;
+  opacity: 0.2;
+  animation: petal calc(1.8s / var(--speed)) calc((var(--i) - 6) * 0.3s / var(--speed)) var(--ease-sine) infinite;
+}
+
+@keyframes petal {
+  0%,
+  70%,
+  100% {
+    transform: scale(0.6);
+    opacity: 0.2;
+  }
+  35% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* ── Hourglass: sand runs, then the glass flips. ──────────────────────── */
+.glass {
+  transform-box: view-box;
+  transform-origin: 12px 12px;
+  animation: flip calc(2.6s / var(--speed)) var(--ease-in-out) infinite;
+}
+
+@keyframes flip {
+  0%,
+  72% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(180deg);
+  }
+}
+
+.frame {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  opacity: 0.45;
+}
+
+.sandTop,
+.sandBottom {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: calc(2.6s / var(--speed)) var(--ease-sine) infinite;
+}
+
+.sandTop {
+  transform: scale(0.6);
+  animation-name: drain;
+}
+
+.sandBottom {
+  transform: scale(0.6);
+  animation-name: fill;
+}
+
+@keyframes drain {
+  0%,
+  4% {
+    transform: scale(1);
+  }
+  68%,
+  100% {
+    transform: scale(0.04);
+  }
+}
+
+@keyframes fill {
+  0%,
+  4% {
+    transform: scale(0.04);
+  }
+  68%,
+  100% {
+    transform: scale(1);
+  }
+}
+
+.stream {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  stroke-dasharray: 1 1.4;
+  opacity: 0;
+  animation: stream calc(2.6s / var(--speed)) linear infinite;
+}
+
+@keyframes stream {
+  0%,
+  4% {
+    opacity: 0;
+    stroke-dashoffset: 0;
+  }
+  10%,
+  60% {
+    opacity: 0.8;
+  }
+  68%,
+  100% {
+    opacity: 0;
+    stroke-dashoffset: -14;
+  }
+}
+
+/* ── Cube: light walks top, right, left. ──────────────────────────────── */
+.face {
+  opacity: 0.2;
+  animation: face calc(1.5s / var(--speed)) calc(var(--i) * 0.5s / var(--speed) - 1.5s / var(--speed)) ease-in-out infinite;
+}
+
+@keyframes face {
   0%,
   100% {
-    transform: scaleY(0.3);
+    opacity: 1;
+  }
+  45% {
+    opacity: 0.16;
+  }
+  75% {
     opacity: 0.4;
   }
+}
+
+/* ── Divide: two daughter cells pull apart and fuse back. ─────────────── */
+.turnFast {
+  transform-box: view-box;
+  transform-origin: 12px 12px;
+  animation: spin calc(3.2s / var(--speed)) linear infinite;
+}
+
+.blob {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: split calc(1.6s / var(--speed)) var(--ease-in-out) infinite;
+}
+
+@keyframes split {
+  0%,
+  100% {
+    transform: translateX(0) scale(1);
+  }
   50% {
+    transform: translateX(7px) scale(0.8);
+  }
+}
+
+/* ── Tri: a third of a turn, a pause, again. ──────────────────────────── */
+.tri {
+  transform-box: view-box;
+  transform-origin: 12px 12px;
+  animation: tri calc(1.3s / var(--speed)) var(--ease-in-out) infinite;
+}
+
+@keyframes tri {
+  0% {
+    transform: rotate(0deg);
+  }
+  60%,
+  100% {
+    transform: rotate(120deg);
+  }
+}
+
+.triDot {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: shrink calc(1.3s / var(--speed)) var(--ease-sine) infinite;
+}
+
+@keyframes shrink {
+  0%,
+  60%,
+  100% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(0.55);
+  }
+}
+
+/* ── Constellation: lines draw, hold and slip off the far end. ────────── */
+.join {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 1;
+  opacity: 0.6;
+  animation: join calc(3s / var(--speed)) var(--ease-sine) infinite;
+}
+
+@keyframes join {
+  0% {
+    stroke-dashoffset: 1;
+  }
+  45%,
+  60% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -1;
+  }
+}
+
+.starDot {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: twinkle calc(1.5s / var(--speed)) calc(var(--i) * -0.37s / var(--speed)) ease-in-out infinite;
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    transform: scale(0.7);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+}
+
+/* ── Glance: quick saccades, a blink between them. ────────────────────── */
+.lid {
+  transform-box: view-box;
+  transform-origin: 12px 12px;
+  animation: blink calc(3.2s / var(--speed)) ease-in-out infinite;
+}
+
+@keyframes blink {
+  0%,
+  44%,
+  52%,
+  100% {
     transform: scaleY(1);
+  }
+  48% {
+    transform: scaleY(0.08);
+  }
+}
+
+.eye {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+.pupil {
+  animation: look calc(3.2s / var(--speed)) var(--ease-in-out) infinite;
+}
+
+@keyframes look {
+  0%,
+  12%,
+  86%,
+  100% {
+    transform: translateX(0);
+  }
+  20%,
+  40% {
+    transform: translateX(-3.6px);
+  }
+  58%,
+  76% {
+    transform: translateX(3.6px);
+  }
+}
+
+/* ── Radar: the sweep turns; contacts flare as it passes, then fade. ──── */
+.scope {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  opacity: 0.35;
+}
+
+.scopeInner {
+  opacity: 0.15;
+}
+
+.sweep {
+  transform-box: view-box;
+  transform-origin: 12px 12px;
+  animation: spin calc(2.4s / var(--speed)) linear infinite;
+}
+
+.wake {
+  opacity: 0.3;
+}
+
+.beam {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.blip {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0.2;
+  animation: blip calc(2.4s / var(--speed)) calc(var(--t) * 2.4s / var(--speed)) var(--ease-out) infinite;
+}
+
+@keyframes blip {
+  0% {
+    transform: scale(1.3);
+    opacity: 1;
+  }
+  70%,
+  100% {
+    transform: scale(0.8);
+    opacity: 0.2;
+  }
+}
+
+/* ── Layers: three planes breathe apart, the lower ones a beat behind. ── */
+.plane {
+  animation: spread calc(2.2s / var(--speed)) calc(var(--i) * 0.08s / var(--speed)) var(--ease-in-out) infinite;
+}
+
+.planeLine {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  opacity: 0.55;
+}
+
+@keyframes spread {
+  0%,
+  100% {
+    transform: translateY(calc(var(--y) * 0.3px));
+  }
+  50% {
+    transform: translateY(calc(var(--y) * 1px));
+  }
+}
+
+/* ── Clock: one hand laps twelve times for each turn of the other. ────── */
+.dial {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  opacity: 0.35;
+}
+
+.ticks {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  opacity: 0.35;
+}
+
+.hand {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  transform-box: view-box;
+  transform-origin: 12px 12px;
+  animation: spin linear infinite;
+}
+
+.minuteHand {
+  animation-duration: calc(1.5s / var(--speed));
+}
+
+.hourHand {
+  animation-duration: calc(18s / var(--speed));
+}
+
+/* ── Halftone: a ripple rolling out from the middle dot. ──────────────── */
+.dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0.4);
+  opacity: 0.25;
+  animation: ripple calc(1.8s / var(--speed)) calc(var(--d) * 0.16s / var(--speed)) var(--ease-sine) infinite;
+}
+
+@keyframes ripple {
+  0%,
+  55%,
+  100% {
+    transform: scale(0.4);
+    opacity: 0.25;
+  }
+  25% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* ── Tiles: each flips over and back, one after another. ──────────────── */
+.tile {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tile calc(2.4s / var(--speed)) calc(var(--i) * 0.15s / var(--speed)) var(--ease-sine) infinite;
+}
+
+@keyframes tile {
+  0%,
+  75%,
+  100% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  12% {
+    transform: scaleX(0.05);
+    opacity: 1;
+  }
+  13% {
+    transform: scaleX(0.05);
+    opacity: 0.3;
+  }
+  25%,
+  50% {
+    transform: scaleX(1);
+    opacity: 0.3;
+  }
+  62% {
+    transform: scaleX(0.05);
+    opacity: 0.3;
+  }
+  63% {
+    transform: scaleX(0.05);
     opacity: 1;
   }
 }
@@ -200,13 +753,13 @@
 
   .flicker,
   .wave,
-  .orbit,
-  .bar {
+  .face,
+  .dot {
     opacity: 0.55;
   }
 
-  .ring,
-  .spark {
+  .spark,
+  .blip {
     opacity: 0.35;
   }
 

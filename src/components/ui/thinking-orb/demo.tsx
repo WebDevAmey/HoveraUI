@@ -7,9 +7,9 @@ export default function Demo() {
     <div
       style={{
         display: "grid",
-        gridTemplateColumns: "repeat(auto-fit, minmax(64px, 1fr))",
-        gap: 12,
-        width: "min(100%, 520px)",
+        gridTemplateColumns: "repeat(5, 1fr)",
+        gap: 8,
+        width: "min(100%, 380px)",
         color: "var(--hv-ink-2)",
       }}
     >

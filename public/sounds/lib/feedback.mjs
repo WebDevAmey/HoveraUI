@@ -11,6 +11,15 @@ const wood = (freq, at, gain, decay) => ({
   type: 'modal', at, attack: 0.003,
   partials: [[freq, gain, decay], [freq * 3.93, gain * 0.1, decay * 0.14], [freq * 2, gain * 0.06, decay * 0.3]],
 });
+// Struck glass: inharmonic overtones (2.76x, 5.4x) for shimmer, plus a quiet
+// sub-octave body so the chime has weight instead of sounding thin.
+const glass = (freq, at, gain, decay) => ({
+  type: 'modal', at, attack: 0.003,
+  partials: [
+    [freq, gain, decay], [freq * 2.76, gain * 0.16, decay * 0.32],
+    [freq * 5.4, gain * 0.045, decay * 0.16], [freq / 2, gain * 0.1, decay * 0.55],
+  ],
+});
 
 export const feedback = [
   {
@@ -72,5 +81,17 @@ export const feedback = [
       { type: 'modal', at: 0.11, attack: 0.005, partials: [[369.99, 0.46, 0.32], [739.99, 0.05, 0.12], [185.0, 0.1, 0.2]] },
     ],
     master: { drive: 1.0, lowpass: 5200, room: 0.08, roomSize: 0.16 },
+  },
+  {
+    id: 'arrived', level: 0.29, name: 'Arrived', category: 'Feedback',
+    character: 'A glassy two-note chime (B5 → E6) over a warm low body, with a long, soft tail. Polite enough for every notification.',
+    use: 'New notification, new message, reminder',
+    layers: [
+      glass(987.77, 0, 0.36, 0.7),
+      glass(1318.51, 0.12, 0.38, 1.05),
+      // low body under the first note, felt more than heard
+      { type: 'tone', freq: 246.94, gain: 0.12, attack: 0.006, decay: 0.3 },
+    ],
+    master: { drive: 1.02, lowpass: 10500, room: 0.16, roomSize: 0.3 },
   },
 ];

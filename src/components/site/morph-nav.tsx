@@ -23,23 +23,14 @@ const arrow = (
   </svg>
 );
 
+/** The Hovera mark: three squares and a quarter ring, in Hovera's pale green. */
 function Mark() {
   return (
-    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
-      {[0, 1, 2].flatMap((row) =>
-        [0, 1, 2].map((col) => (
-          <rect
-            key={`${row}-${col}`}
-            x={col * 6 + 1}
-            y={row * 6 + 1}
-            width="4"
-            height="4"
-            rx="1"
-            fill={row === 0 && col === 2 ? "#8fa2ff" : "currentColor"}
-            opacity={row === 0 && col === 2 ? 1 : 0.9}
-          />
-        )),
-      )}
+    <svg width="18" height="18" viewBox="0 0 573 573" fill="#c6df9f" aria-hidden="true">
+      <rect width="191" height="191" />
+      <rect x="382" width="191" height="191" />
+      <rect y="382" width="191" height="191" />
+      <path d="M191 191a382 382 0 0 1 382 382H382a191 191 0 0 0-191-191Z" />
     </svg>
   );
 }

@@ -15,6 +15,12 @@ All notable changes to the Hovera UI registry and site.
 - `agent-trace` is now a card. The headline rolls to each new step, steps grow onto the rail instead of popping in, edit and run steps open to show a diff or terminal output, and an optional Stop button ends the run.
 - Command Menu, Stream Message, Onboarding Checklist and Agent Trace use [Motion](https://motion.dev) for springs and height animation. Their pages list it, and the CLI installs it for you.
 - The site's main calls to action use the Gloss Button.
+- `stream-message` paces bursty tokens into an even flow that speeds up when it falls behind and always cuts at the end of a word. Words fade in where they land instead of lifting out of a blur, a small dot replaces the glowing caret, and half-streamed bold and code are styled before they close.
+- `command-menu` no longer lags: one highlight moves with a transform, gliding under the pointer and jumping at once for arrow keys and typing. Pages swap with a short fade and the list height eases only when the page changes. Search now underlines the word you meant, so "pro" finds "profile", not the p in "Open".
+- `stream-message` reads more calmly: about 40 characters a second, leaning forward to at most 240 when it falls behind. Each word drifts in out of a soft blur with Motion, and words that land together cascade in.
+- `agent-trace` uses Thinking Orbs in place of the blue beacon and spinning ring: the header keeps the flickering matrix orb for the whole run, and the live step shows one for its own work: a radar while searching, an eye while reading, a scribe while editing, a signal while running and a sparkle while thinking. Component pages now list other HoveraUI components a component needs, and the CLI installs them with it.
+- The docs sidebar marks new components with the word New instead of a dot.
+- `composer` tool pills are flat line icons with a label instead of glass orbs. When on, a pill takes a light tint and grows a small cross.
 
 ## 2026-12-07 — Code Input, Toast Stack and Agent Trace
 

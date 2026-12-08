@@ -120,7 +120,9 @@ export function DocsSidebar({ groups, panel = false }: Props) {
                   >
                     <span className="truncate">{item.label}</span>
                     {item.badge && (
-                      <span className="size-1.5 shrink-0 rounded-full bg-accent" aria-label={item.badge} title={item.badge} />
+                      <span className="ml-auto shrink-0 rounded-full bg-accent/10 px-1.5 text-[10.5px] font-medium leading-[18px] text-accent">
+                        {item.badge}
+                      </span>
                     )}
                   </Link>
                 </li>

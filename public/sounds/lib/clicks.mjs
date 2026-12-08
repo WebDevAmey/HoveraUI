@@ -243,4 +243,16 @@ export const clicks = [
     ],
     master: { drive: 1.0, lowpass: 11000, room: 0.12, roomSize: 0.2 },
   },
+  {
+    id: 'coin', level: 0.441, name: 'Coin', category: 'Actions',
+    character: 'One coin set down on another: a clean B6 clink, then a tiny settling touch.',
+    use: 'Add to cart, redeem, save to wallet',
+    layers: [
+      { type: 'noise', filter: 'bandpass', freq: 6000, q: 2, gain: 0.12, attack: 0.001, decay: 0.003, lp: 10000 },
+      { type: 'modal', attack: 0.0012, partials: [[1975.53, 0.34, 0.11], [3417.7, 0.16, 0.06], [4603, 0.06, 0.035]] },
+      // the coin settles: same ring, much quieter, 22 ms later
+      { type: 'modal', at: 0.022, attack: 0.0012, partials: [[1975.53, 0.1, 0.08], [3417.7, 0.04, 0.04]] },
+    ],
+    master: { drive: 1.0, lowpass: 11500, room: 0.08, roomSize: 0.16 },
+  },
 ];

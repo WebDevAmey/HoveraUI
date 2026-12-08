@@ -106,6 +106,16 @@
   scrollbar-width: thin;
 }
 
+/* Height follows the content instantly while typing, and eases only when the page changes. */
+.list[data-paging] {
+  transition: height 220ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* The positioned ancestor every row measures its offset from. */
+.inner {
+  position: relative;
+}
+
 .page {
   padding: 6px 8px 8px;
 }
@@ -123,7 +133,7 @@
 
 .item {
   position: relative;
-  isolation: isolate;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -134,37 +144,43 @@
   font-size: 14px;
   cursor: pointer;
   user-select: none;
-  scroll-margin: 8px;
-  transition: color 120ms ease;
 }
 
 .item[data-active] {
   color: var(--hv-ink);
 }
 
-/* The glass pill that glides from row to row. */
+/*
+ * One highlight for the whole list, moved with a transform: it glides when the pointer moves
+ * and jumps at once for arrow keys and typing, which repeat too often to animate.
+ */
 .highlight {
   position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: linear-gradient(to bottom, var(--hv-raised), var(--hv-surface));
-  box-shadow:
-    0 0 0 1px var(--hv-line),
-    0 1px 2px color-mix(in oklab, black 6%, transparent),
-    0 4px 10px -6px color-mix(in oklab, black 14%, transparent);
+  top: 0;
+  left: 8px;
+  right: 8px;
+  z-index: 0;
+  height: 44px;
+  border-radius: 11px;
+  background: var(--hv-sunken);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform;
+  transition:
+    transform 170ms cubic-bezier(0.23, 1, 0.32, 1),
+    opacity 120ms ease;
 }
 
-.item[data-ran] .highlight {
-  animation: ran 520ms cubic-bezier(0.16, 1, 0.3, 1);
+.highlight[data-instant] {
+  transition: opacity 120ms ease;
 }
 
-@keyframes ran {
-  30% {
-    background: color-mix(in oklab, var(--hv-accent) 14%, var(--hv-raised));
-    box-shadow: 0 0 0 1px color-mix(in oklab, var(--hv-accent) 40%, transparent);
-    transform: scale(0.985);
-  }
+/* Running a command: a quick press of the highlight. */
+.highlight[data-ran] {
+  background: color-mix(in oklab, var(--hv-accent) 12%, var(--hv-sunken));
+  transition:
+    transform 170ms cubic-bezier(0.23, 1, 0.32, 1),
+    background-color 300ms ease;
 }
 
 .icon {
@@ -177,16 +193,11 @@
   background: var(--hv-surface);
   box-shadow: inset 0 0 0 1px var(--hv-line);
   color: var(--hv-ink-2);
-  transition:
-    color 160ms ease,
-    background-color 160ms ease,
-    box-shadow 160ms ease;
 }
 
 .item[data-active] .icon {
-  background: var(--hv-ink);
-  box-shadow: none;
-  color: var(--hv-canvas);
+  background: var(--hv-raised);
+  color: var(--hv-ink);
 }
 
 .icon svg {
@@ -264,7 +275,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .item[data-ran] .highlight {
-    animation: none;
+  .highlight,
+  .list[data-paging] {
+    transition: opacity 120ms ease;
   }
 }

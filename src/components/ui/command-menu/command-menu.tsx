@@ -45,28 +45,37 @@ export type CommandMenuProps = Omit<HTMLAttributes<HTMLDivElement>, "onSelect"> 
   autoFocus?: boolean;
 };
 
-const glide: Transition = { type: "spring", stiffness: 520, damping: 40, mass: 0.7 };
-const grow: Transition = { type: "spring", stiffness: 340, damping: 36, mass: 0.9 };
+const EASE_OUT = [0.23, 1, 0.32, 1] as const;
+/** Page swaps and the breadcrumb: short, decelerating, no bounce. */
+const swap: Transition = { duration: 0.18, ease: EASE_OUT };
 
 /** Scores a subsequence match: consecutive letters and word starts count most. Returns the matched indexes. */
-function match(text: string, query: string): { score: number; hits: number[] } | null {
+export function matchCommand(text: string, query: string): { score: number; hits: number[] } | null {
   if (!query) return { score: 0, hits: [] };
   const t = text.toLowerCase();
-  const q = query.toLowerCase();
+  const q = query.toLowerCase().replace(/\s+/g, "");
+  if (!q) return { score: 0, hits: [] };
+  // Try every place the first letter appears and keep the best run, so "pro" lands on "profile", not "Open".
+  let best: { score: number; hits: number[] } | null = null;
+  for (let start = t.indexOf(q[0]); start >= 0; start = t.indexOf(q[0], start + 1)) {
+    const run = walk(t, q, start);
+    if (run && (!best || run.score > best.score)) best = run;
+  }
+  return best && { score: best.score - t.length * 0.02, hits: best.hits };
+}
+
+function walk(t: string, q: string, start: number) {
   const hits: number[] = [];
   let score = 0;
-  let from = 0;
-  for (const ch of q) {
-    if (ch === " ") continue;
-    const at = t.indexOf(ch, from);
+  let at = start;
+  for (let i = 0; i < q.length; i++) {
+    if (i > 0) at = t.indexOf(q[i], at + 1);
     if (at < 0) return null;
-    const prev = hits[hits.length - 1];
-    score += prev === at - 1 ? 6 : 1;
+    score += hits[hits.length - 1] === at - 1 ? 6 : 1;
     if (at === 0 || t[at - 1] === " " || t[at - 1] === "-") score += 4;
     hits.push(at);
-    from = at + 1;
   }
-  return { score: score - t.length * 0.02, hits };
+  return { score, hits };
 }
 
 function Highlight({ text, hits }: { text: string; hits: number[] }) {
@@ -112,12 +121,16 @@ export function CommandMenu({
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
+  const highlightRef = useRef<HTMLSpanElement>(null);
   const [stack, setStack] = useState<Page[]>([{ placeholder, groups }]);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
-  const [height, setHeight] = useState<number | "auto">("auto");
   const [direction, setDirection] = useState(1);
   const [ran, setRan] = useState<string | null>(null);
+  // Only pointer moves glide the highlight; keys and typing move it at once.
+  const via = useRef<"key" | "pointer">("key");
+  // True for a moment after a page change, while the list eases to its new height.
+  const [paging, setPaging] = useState(false);
 
   const page = stack[stack.length - 1];
 
@@ -132,9 +145,9 @@ export function CommandMenu({
     for (const group of page.groups) {
       const items = group.items
         .map((item) => {
-          const own = match(item.label, query);
+          const own = matchCommand(item.label, query);
           if (own) return { item, hits: own.hits, score: own.score };
-          const extra = (item.keywords ?? []).map((k) => match(k, query)).find(Boolean);
+          const extra = (item.keywords ?? []).map((k) => matchCommand(k, query)).find(Boolean);
           return extra ? { item, hits: [], score: extra.score - 2 } : null;
         })
         .filter((r): r is { item: CommandItem; hits: number[]; score: number } => r !== null);
@@ -160,28 +173,56 @@ export function CommandMenu({
     depth.current = stack.length;
   }, [stack.length]);
 
-  // Ease the list to the height of what it now shows.
+  // The list takes the height of what it shows. Typing changes it at once; a page change eases it.
   useLayoutEffect(() => {
     const inner = innerRef.current;
-    if (!inner) return;
-    const measure = () => setHeight(Math.min(inner.offsetHeight, 340));
+    const list = listRef.current;
+    if (!inner || !list) return;
+    const measure = () => {
+      list.style.height = `${Math.min(inner.offsetHeight, 340)}px`;
+    };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(inner);
     return () => observer.disconnect();
   }, []);
 
-  // Keep the active row in view.
   useEffect(() => {
-    // Scroll only the list, never the page around it.
+    if (!paging) return;
+    const timer = setTimeout(() => setPaging(false), 240);
+    return () => clearTimeout(timer);
+  }, [paging]);
+
+  const activeIndex = Math.min(active, flat.length - 1);
+
+  // One highlight for the whole list, moved with a transform so it never triggers layout.
+  useLayoutEffect(() => {
     const list = listRef.current;
-    const row = list?.querySelector<HTMLElement>(`[data-index="${active}"]`);
-    if (!list || !row) return;
-    const top = row.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop;
+    const highlight = highlightRef.current;
+    if (!list || !highlight) return;
+    const row = list.querySelector<HTMLElement>(`[data-page="${stack.length}"] [data-index="${activeIndex}"]`);
+    if (via.current === "key" || paging) highlight.setAttribute("data-instant", "");
+    else highlight.removeAttribute("data-instant");
+    if (!row) {
+      highlight.style.opacity = "0";
+      return;
+    }
+    // While a page slides in, the highlight moves to its new row hidden, then fades in already in place.
+    highlight.style.transform = `translateY(${row.offsetTop}px)`;
+    highlight.style.height = `${row.offsetHeight}px`;
+    highlight.style.opacity = paging ? "0" : "1";
+    if (paging) {
+      list.scrollTop = 0;
+      return;
+    }
+
+    // Keep the row in view by scrolling the list only, never the page around it.
+    if (via.current !== "key") return;
+    const top = row.offsetTop;
     if (top < list.scrollTop + 8) list.scrollTop = top - 8;
     else if (top + row.offsetHeight > list.scrollTop + list.clientHeight - 8)
       list.scrollTop = top + row.offsetHeight - list.clientHeight + 8;
-  }, [active]);
+  }, [activeIndex, results, stack.length, paging]);
 
   useEffect(() => {
     if (!ran) return;
@@ -191,6 +232,7 @@ export function CommandMenu({
 
   const run = (item: CommandItem) => {
     if (item.page) {
+      setPaging(true);
       setDirection(1);
       setStack((s) => [...s, { label: item.label, ...item.page! }]);
       setQuery("");
@@ -203,12 +245,14 @@ export function CommandMenu({
 
   const back = () => {
     if (stack.length < 2) return;
+    setPaging(true);
     setDirection(-1);
     setStack((s) => s.slice(0, -1));
     setQuery("");
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    via.current = "key";
     const n = flat.length;
     if (event.key === "ArrowDown" || (event.ctrlKey && event.key === "n")) {
       event.preventDefault();
@@ -253,10 +297,10 @@ export function CommandMenu({
                 className={styles.crumb}
                 onClick={back}
                 aria-label={`Back from ${page.label}`}
-                initial={{ opacity: 0, scale: 0.85, x: -6 }}
+                initial={{ opacity: 0, scale: 0.92, x: -4 }}
                 animate={{ opacity: 1, scale: 1, x: 0 }}
-                exit={{ opacity: 0, scale: 0.85, x: -6 }}
-                transition={glide}
+                exit={{ opacity: 0, scale: 0.92, x: -4 }}
+                transition={swap}
               >
                 {page.label}
               </motion.button>
@@ -266,14 +310,17 @@ export function CommandMenu({
             ref={inputRef}
             className={styles.input}
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => {
+              via.current = "key";
+              setQuery(event.target.value);
+            }}
             onKeyDown={onKeyDown}
             placeholder={page.placeholder ?? placeholder}
             autoFocus={autoFocus}
             role="combobox"
             aria-expanded="true"
             aria-controls={`${id}-list`}
-            aria-activedescendant={current ? optionId(Math.min(active, flat.length - 1)) : undefined}
+            aria-activedescendant={current ? optionId(activeIndex) : undefined}
             aria-autocomplete="list"
             autoComplete="off"
             spellCheck={false}
@@ -281,41 +328,30 @@ export function CommandMenu({
           <kbd className={styles.esc}>esc</kbd>
         </div>
 
-        <motion.div
-          ref={listRef}
-          className={styles.list}
-          animate={{ height }}
-          transition={grow}
-          initial={false}
-        >
-          <div ref={innerRef}>
+        <div ref={listRef} className={styles.list} data-paging={paging || undefined}>
+          <div ref={innerRef} className={styles.inner}>
+            <span ref={highlightRef} className={styles.highlight} data-ran={ran ? "" : undefined} aria-hidden="true" />
             <AnimatePresence initial={false} mode="popLayout" custom={direction}>
               <motion.div
                 key={stack.length}
+                data-page={stack.length}
                 custom={direction}
                 variants={{
-                  enter: (d: number) => ({ opacity: 0, x: 24 * d, filter: "blur(4px)" }),
-                  center: { opacity: 1, x: 0, filter: "blur(0px)" },
-                  exit: (d: number) => ({ opacity: 0, x: -24 * d, filter: "blur(4px)" }),
+                  enter: (d: number) => ({ opacity: 0, x: 12 * d }),
+                  center: { opacity: 1, x: 0 },
+                  exit: (d: number) => ({ opacity: 0, x: -12 * d }),
                 }}
                 initial="enter"
                 animate="center"
                 exit="exit"
-                transition={glide}
+                transition={swap}
                 id={`${id}-list`}
                 role="listbox"
                 aria-label={page.label ?? "Commands"}
                 className={styles.page}
               >
                 {flat.length === 0 ? (
-                  <motion.p
-                    className={styles.empty}
-                    initial={{ opacity: 0, y: 4 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={glide}
-                  >
-                    {empty}
-                  </motion.p>
+                  <p className={styles.empty}>{empty}</p>
                 ) : (
                   results.map((group, g) => (
                     <div key={group.heading ?? g} role="group" aria-label={group.heading} className={styles.group}>
@@ -325,7 +361,7 @@ export function CommandMenu({
                         </div>
                       )}
                       {group.items.map(({ item, hits, index: i }) => {
-                        const isActive = i === Math.min(active, flat.length - 1);
+                        const isActive = i === activeIndex;
                         return (
                           <div
                             key={item.id}
@@ -335,20 +371,12 @@ export function CommandMenu({
                             data-index={i}
                             className={styles.item}
                             data-active={isActive || undefined}
-                            data-ran={ran === item.id || undefined}
                             onPointerMove={() => {
+                              via.current = "pointer";
                               if (!isActive) setActive(i);
                             }}
                             onClick={() => run(item)}
                           >
-                            {isActive && (
-                              <motion.span
-                                layoutId={`${id}-glide`}
-                                className={styles.highlight}
-                                transition={glide}
-                                aria-hidden="true"
-                              />
-                            )}
                             {item.icon && (
                               <span className={styles.icon} aria-hidden="true">
                                 {item.icon}
@@ -379,7 +407,7 @@ export function CommandMenu({
               </motion.div>
             </AnimatePresence>
           </div>
-        </motion.div>
+        </div>
 
         <div className={styles.footer} aria-hidden="true">
           <span>

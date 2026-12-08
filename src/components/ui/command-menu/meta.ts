@@ -3,7 +3,7 @@ import type { ComponentMeta } from "@/registry/types";
 const meta: ComponentMeta = {
   slug: "command-menu",
   name: "Command Menu",
-  description: "A command palette where matched letters light up as you type, a glass highlight glides between rows, items open nested pages that slide in, and the list eases to its new height",
+  description: "A command palette where matched letters light up as you type, the highlight glides under the pointer and keeps pace with the arrow keys, and items open nested pages that slide in",
   category: "navigation",
   material: "Glass",
   exports: ["CommandMenu"],
@@ -36,7 +36,7 @@ const meta: ComponentMeta = {
     "The field is a combobox that controls a listbox; the active row is announced through aria-activedescendant, so focus never leaves the field.",
     "Arrow keys (or Ctrl+N and Ctrl+P) move, Enter runs or opens, Backspace on an empty field goes back a page, and Escape clears, goes back, then closes.",
     "Groups are labelled groups of options, and shortcuts are read out with their keys.",
-    "Reduced motion turns the gliding highlight, page slides and height changes into instant swaps.",
+    "Arrow keys and typing move the highlight at once, never animated, so fast navigation never lags. Reduced motion also makes pointer moves, page slides and height changes instant.",
   ],
 };
 

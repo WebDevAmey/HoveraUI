@@ -29,10 +29,11 @@ export default function Demo() {
     let i = 0;
     let timer: ReturnType<typeof setTimeout>;
     const step = () => {
-      // Tokens arrive in uneven bursts, like a real stream.
-      i = Math.min(tokens.length, i + 1 + Math.floor(Math.random() * 3));
+      // Tokens arrive the way a network delivers them: uneven bursts with pauses between.
+      // The component smooths this into an even flow.
+      i = Math.min(tokens.length, i + 1 + Math.floor(Math.random() * 4));
       setCount(i);
-      if (i < tokens.length) timer = setTimeout(step, 40 + Math.random() * 90);
+      if (i < tokens.length) timer = setTimeout(step, 80 + Math.random() * 200);
     };
     const start = setTimeout(() => {
       setThinking(false);

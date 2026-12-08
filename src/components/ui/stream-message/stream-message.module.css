@@ -16,29 +16,25 @@
 .mark {
   display: grid;
   place-items: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 8px;
-  background:
-    radial-gradient(120% 90% at 30% 15%, color-mix(in oklab, white 40%, transparent), transparent 60%),
-    linear-gradient(145deg, color-mix(in oklab, var(--hv-accent) 70%, #b07cff), var(--hv-accent));
-  box-shadow:
-    inset 0 1px 0 color-mix(in oklab, white 45%, transparent),
-    0 2px 6px -2px color-mix(in oklab, var(--hv-accent) 60%, transparent);
-  color: #fff;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: var(--hv-ink);
+  color: var(--hv-canvas);
 }
 
 .mark path {
   fill: currentColor;
 }
 
+/* While writing, the mark turns slowly: alive, but not asking for attention. */
 .root[data-streaming] .mark svg {
-  animation: twinkle 1.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  animation: turn 2.4s cubic-bezier(0.77, 0, 0.175, 1) infinite;
 }
 
-@keyframes twinkle {
-  50% {
-    transform: rotate(45deg) scale(0.82);
+@keyframes turn {
+  to {
+    transform: rotate(180deg);
   }
 }
 
@@ -179,18 +175,12 @@
   font-weight: 600;
 }
 
-/* Each word fades up out of a soft blur the moment it arrives. */
+/*
+ * Each word is animated by Motion: it fades in out of a soft blur where it lands. Words stay
+ * inline so lines wrap and kern exactly as the finished text will.
+ */
 .word {
-  display: inline-block;
-  animation: wordIn 460ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
-}
-
-@keyframes wordIn {
-  from {
-    opacity: 0;
-    filter: blur(6px);
-    transform: translateY(3px);
-  }
+  display: inline;
 }
 
 .code {
@@ -227,23 +217,22 @@
   }
 }
 
-/* A soft bar of light riding the end of the text. */
+/* A small dot riding the end of the text while it is still being written. */
 .caret {
   display: inline-block;
-  width: 8px;
-  height: 1.05em;
-  margin-left: 3px;
-  border-radius: 3px;
-  background: linear-gradient(to bottom, var(--hv-accent), color-mix(in oklab, var(--hv-accent) 50%, #b07cff));
-  box-shadow: 0 0 12px color-mix(in oklab, var(--hv-accent) 60%, transparent);
-  vertical-align: -0.16em;
-  animation: breathe 1s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  width: 0.55em;
+  height: 0.55em;
+  margin-left: 4px;
+  border-radius: 50%;
+  background: var(--hv-ink);
+  vertical-align: 0.02em;
+  animation: breathe 1.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
 
 @keyframes breathe {
   50% {
-    opacity: 0.35;
-    transform: scaleY(0.82);
+    transform: scale(0.72);
+    opacity: 0.55;
   }
 }
 
@@ -385,10 +374,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .word {
-    animation-name: fadeOnly;
-  }
-
   .caret,
   .root[data-streaming] .mark svg {
     animation: none;
@@ -398,11 +383,5 @@
     animation: none;
     background: none;
     color: var(--hv-ink-2);
-  }
-}
-
-@keyframes fadeOnly {
-  from {
-    opacity: 0;
   }
 }

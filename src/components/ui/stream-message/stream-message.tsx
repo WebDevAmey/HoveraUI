@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from "react";
 import { AnimatePresence, MotionConfig, motion, type Transition } from "motion/react";
 import { cn } from "@/lib/cn";
 import styles from "./stream-message.module.css";
@@ -12,6 +12,8 @@ export type StreamMessageProps = Omit<HTMLAttributes<HTMLDivElement>, "onCopy"> 
   text: string;
   /** True while tokens are still arriving. */
   streaming?: boolean;
+  /** Buffers bursty tokens and reveals them at an even, catch-up pace. Turn off to show text as it lands. */
+  smooth?: boolean;
   /** Name and mark above the reply. */
   author?: { name: string; mark?: ReactNode };
   /** A reasoning fold above the reply. While `active`, it shimmers as "Thinking". */
@@ -22,8 +24,9 @@ export type StreamMessageProps = Omit<HTMLAttributes<HTMLDivElement>, "onCopy"> 
   onRate?: (rating: "up" | "down" | null) => void;
 };
 
-const settle: Transition = { type: "spring", stiffness: 420, damping: 32, mass: 0.7 };
-const grow: Transition = { type: "spring", stiffness: 280, damping: 34, mass: 0.9 };
+const EASE_OUT = [0.23, 1, 0.32, 1] as const;
+const settle: Transition = { type: "spring", duration: 0.35, bounce: 0 };
+const grow: Transition = { duration: 0.32, ease: EASE_OUT };
 
 type Inline =
   | { type: "text"; value: string }
@@ -34,25 +37,31 @@ type Block = { type: "p"; inline: Inline[] } | { type: "ul"; items: Inline[][] }
 
 function parseInline(line: string): Inline[] {
   const out: Inline[] = [];
-  const re = /(\*\*[^*]+\*\*|`[^`]+`|\[\d+\])/g;
+  // A run whose closer has not streamed in yet is styled already, so nothing changes when it closes.
+  const re = /(\*\*[^*]+(?:\*\*|$)|`[^`]+(?:`|$)|\[\d+\])/g;
   let last = 0;
   for (const m of line.matchAll(re)) {
     if (m.index > last) out.push({ type: "text", value: line.slice(last, m.index) });
     const token = m[0];
-    if (token.startsWith("**")) out.push({ type: "bold", value: token.slice(2, -2) });
-    else if (token.startsWith("`")) out.push({ type: "code", value: token.slice(1, -1) });
+    if (token.startsWith("**")) out.push({ type: "bold", value: token.slice(2).replace(/\*\*$/, "") });
+    else if (token.startsWith("`")) out.push({ type: "code", value: token.slice(1).replace(/`$/, "") });
     else out.push({ type: "cite", n: Number(token.slice(1, -1)) });
     last = m.index + token.length;
   }
-  // An opener whose closer has not streamed in yet is held back rather than shown raw.
-  if (last < line.length) out.push({ type: "text", value: line.slice(last).replace(/\*\*|`|\[\d*$/g, "") });
+  // A bare opener or half a citation at the very end is held back rather than shown raw.
+  if (last < line.length) {
+    const rest = line.slice(last).replace(/(\*{1,2}|`|\[\d*)$/, "");
+    if (rest) out.push({ type: "text", value: rest });
+  }
   return out;
 }
 
-function parse(text: string): Block[] {
+export function parseStream(text: string): Block[] {
   const blocks: Block[] = [];
   for (const chunk of text.split(/\n{2,}/)) {
     const lines = chunk.split("\n").filter((l) => l.length);
+    // A lone dash at the end is the start of the next list item; wait for its text.
+    if (lines.length > 1 && /^[-•]\s?$/.test(lines[lines.length - 1])) lines.pop();
     if (!lines.length) continue;
     if (lines.every((l) => /^[-•]\s/.test(l))) {
       blocks.push({ type: "ul", items: lines.map((l) => parseInline(l.replace(/^[-•]\s/, ""))) });
@@ -63,16 +72,86 @@ function parse(text: string): Block[] {
   return blocks;
 }
 
+/**
+ * Paces the reveal of streamed text. `cursor` is a fractional character position carried between
+ * frames; `visible` is where to cut the text this frame.
+ */
+export function nextReveal(text: string, cursor: number, dtMs: number): { cursor: number; visible: number } {
+  // A calm reading pace that leans forward as text piles up, capped so it never turns into a blur.
+  const backlog = text.length - cursor;
+  const perSecond = Math.min(240, Math.max(40, backlog * 1.2));
+  const next = Math.min(text.length, cursor + (perSecond * dtMs) / 1000);
+  // Once a word has started, show all of it: half a word reads as a glitch.
+  let visible = Math.ceil(next);
+  while (visible > 0 && visible < text.length && !/\s/.test(text[visible])) visible++;
+  return { cursor: next, visible };
+}
+
 const hue = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
 const siteOf = (src: StreamSource) => src.site ?? src.url.replace(/^https?:\/\/(www\.)?/, "").split("/")[0];
 
+/** How many animated words a run of blocks renders; matches the renderer's own count. */
+function countWords(blocks: Block[]) {
+  const inline = (tokens: Inline[]) =>
+    tokens.reduce((n, t) => n + (t.type === "cite" ? 1 : t.value.split(/\s+/).filter(Boolean).length), 0);
+  return blocks.reduce((n, b) => n + (b.type === "p" ? inline(b.inline) : b.items.reduce((m, item) => m + inline(item), 0)), 0);
+}
+
 /**
- * An AI reply as it streams: each word fades up out of a soft blur as it arrives, a caret rides the
- * end of the text, sources slide in once it settles, and a quiet action bar offers copy, retry and rating.
+ * Reveals `text` at an even pace however unevenly it arrives. Returns how many characters to show,
+ * and how many were showing the frame before, so the words that just landed can cascade.
+ */
+function useSmoothLength(text: string, enabled: boolean) {
+  const [state, setState] = useState({ shown: enabled ? 0 : text.length, from: 0 });
+  const cursor = useRef(0);
+  const latest = useRef(text);
+  const frame = useRef(0);
+
+  useEffect(() => {
+    latest.current = text;
+    if (!enabled) return;
+    if (text.length < cursor.current) {
+      // The text was replaced, such as on retry: start the reveal again.
+      cursor.current = 0;
+      setState({ shown: 0, from: 0 });
+    }
+    if (frame.current) return;
+    let last = performance.now();
+    const tick = (now: number) => {
+      const current = latest.current;
+      // Capped so a tab coming back from the background catches up briskly instead of all at once.
+      const step = nextReveal(current, cursor.current, Math.min(250, now - last));
+      last = now;
+      cursor.current = step.cursor;
+      setState((prev) => (prev.shown === step.visible ? prev : { shown: step.visible, from: prev.shown }));
+      frame.current = step.cursor < current.length ? requestAnimationFrame(tick) : 0;
+    };
+    frame.current = requestAnimationFrame(tick);
+  }, [text, enabled]);
+
+  // Clear the id too: React may unmount and remount the effect, and a stale id would stop the loop restarting.
+  useEffect(
+    () => () => {
+      cancelAnimationFrame(frame.current);
+      frame.current = 0;
+    },
+    [],
+  );
+
+  return enabled
+    ? { length: Math.min(state.shown, text.length), from: Math.min(state.from, text.length) }
+    : { length: text.length, from: text.length };
+}
+
+/**
+ * An AI reply as it streams: tokens are paced into an even flow, each word fades in as it lands,
+ * a small dot rides the end of the text, sources slide in once it settles, and a quiet action bar
+ * offers copy, retry and rating.
  */
 export function StreamMessage({
   text,
   streaming = false,
+  smooth = true,
   author,
   reasoning,
   sources = [],
@@ -82,7 +161,11 @@ export function StreamMessage({
   ...props
 }: StreamMessageProps) {
   const id = useId();
-  const blocks = parse(text);
+  const { length, from } = useSmoothLength(text, smooth);
+  const blocks = parseStream(text.slice(0, length));
+  // Words that landed this frame cascade in one after another rather than all at once.
+  const firstNew = countWords(parseStream(text.slice(0, from)));
+  const revealing = streaming || length < text.length;
   let word = 0;
 
   // Words are keyed by their position, so a word already shown is never animated again.
@@ -92,9 +175,15 @@ export function StreamMessage({
       if (/^\s+$/.test(part)) return part;
       const i = word++;
       return (
-        <span key={`w${i}`} className={styles.word}>
+        <motion.span
+          key={`w${i}`}
+          className={styles.word}
+          initial={{ opacity: 0, filter: "blur(5px)" }}
+          animate={{ opacity: 1, filter: "blur(0px)" }}
+          transition={{ duration: 0.7, ease: EASE_OUT, delay: Math.max(0, i - firstNew) * 0.04 }}
+        >
           {part}
-        </span>
+        </motion.span>
       );
     });
 
@@ -125,11 +214,11 @@ export function StreamMessage({
       ) : null;
     });
 
-  const done = !streaming && text.length > 0;
+  const done = !revealing && text.length > 0;
 
   return (
     <MotionConfig reducedMotion="user">
-      <div {...props} className={cn(styles.root, className)} data-streaming={streaming || undefined}>
+      <div {...props} className={cn(styles.root, className)} data-streaming={revealing || undefined}>
         {author && (
           <div className={styles.author}>
             <span className={styles.mark} aria-hidden="true">
@@ -145,10 +234,10 @@ export function StreamMessage({
 
         {reasoning && <Reasoning id={id} {...reasoning} />}
 
-        <div className={styles.body} aria-busy={streaming || undefined}>
+        <div className={styles.body} aria-busy={revealing || undefined}>
           {blocks.map((block, b) => {
             const lastBlock = b === blocks.length - 1;
-            const caret = streaming && lastBlock ? <span className={styles.caret} aria-hidden="true" /> : null;
+            const caret = revealing && lastBlock ? <span className={styles.caret} aria-hidden="true" /> : null;
             if (block.type === "p")
               return (
                 <p key={b}>
@@ -167,7 +256,7 @@ export function StreamMessage({
               </ul>
             );
           })}
-          {streaming && blocks.length === 0 && !reasoning?.active && (
+          {revealing && blocks.length === 0 && !reasoning?.active && (
             <p>
               <span className={styles.caret} aria-hidden="true" />
             </p>
@@ -190,9 +279,9 @@ export function StreamMessage({
                 return (
                   <motion.li
                     key={source.url}
-                    initial={{ opacity: 0, y: 8, scale: 0.96 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    transition={{ ...settle, delay: 0.08 + i * 0.06 }}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.32, ease: EASE_OUT, delay: 0.06 + i * 0.05 }}
                   >
                     <a href={source.url} target="_blank" rel="noreferrer" className={styles.source}>
                       <span className={styles.favicon} style={{ "--h": hue(site) } as CSSProperties} aria-hidden="true">
@@ -339,9 +428,9 @@ function Actions({
             width="16"
             height="16"
             viewBox="0 0 16 16"
-            initial={{ scale: 0.4, opacity: 0, filter: "blur(2px)" }}
+            initial={{ scale: 0.6, opacity: 0, filter: "blur(2px)" }}
             animate={{ scale: 1, opacity: 1, filter: "blur(0px)" }}
-            exit={{ scale: 0.4, opacity: 0, filter: "blur(2px)" }}
+            exit={{ scale: 0.6, opacity: 0, filter: "blur(2px)" }}
             transition={settle}
           >
             {copied ? <path d="M3.5 8.5l3 3 6-6.5" /> : <path d="M5.5 5.5V3.5h7v7h-2M3.5 5.5h7v7h-7z" />}

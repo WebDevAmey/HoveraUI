@@ -160,4 +160,15 @@ export const feedback = [
     ],
     master: { drive: 1.0, lowpass: 10000, room: 0.14, roomSize: 0.26 },
   },
+  {
+    id: 'tapped', level: 0.284, name: 'Tapped', category: 'Feedback',
+    character: 'Two quick celesta notes, A5 → D6. Short, sweet and certain, like a contactless tap going through.',
+    use: 'Tap to pay, card added, purchase confirmed',
+    layers: [
+      celesta(880.0, 0, 0.4, 0.2),
+      celesta(1174.66, 0.065, 0.42, 0.48),
+      { type: 'tone', freq: 440.0, at: 0.065, gain: 0.05, attack: 0.004, decay: 0.16 },
+    ],
+    master: { drive: 1.0, lowpass: 10000, room: 0.1, roomSize: 0.2 },
+  },
 ];

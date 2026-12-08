@@ -19,7 +19,17 @@ const runners: Record<Runner, string> = {
 const STORE = "hv-runner";
 
 /** Install a component: one CLI command per package manager, or the files to copy by hand. */
-export function InstallTabs({ slug, url, files }: { slug: string; url: string; files: SourceFile[] }) {
+export function InstallTabs({
+  slug,
+  url,
+  files,
+  dependencies = [],
+}: {
+  slug: string;
+  url: string;
+  files: SourceFile[];
+  dependencies?: string[];
+}) {
   const [method, setMethod] = useState<Method>("cli");
   const [runner, setRunner] = useState<Runner>("npm");
   const id = useId();
@@ -92,8 +102,20 @@ export function InstallTabs({ slug, url, files }: { slug: string; url: string; f
                 </p>
               </div>
             </li>
+            {dependencies.length > 0 && (
+              <li className="flex gap-3.5">
+                <Step n={2} />
+                <div className="min-w-0 flex-1 pt-0.5">
+                  <p className="mb-3 text-ink-2">Install its dependencies.</p>
+                  <div className="flex items-center justify-between gap-3 rounded-2xl bg-surface py-1.5 pl-[18px] pr-1.5 ring-1 ring-line">
+                    <code className="truncate font-mono text-[12.5px] text-ink">npm install {dependencies.join(" ")}</code>
+                    <CopyButton text={`npm install ${dependencies.join(" ")}`} label="Copy dependency install command" />
+                  </div>
+                </div>
+              </li>
+            )}
             <li className="flex gap-3.5">
-              <Step n={2} />
+              <Step n={dependencies.length > 0 ? 3 : 2} />
               <div className="min-w-0 flex-1 pt-0.5">
                 <p className="mb-3 text-ink-2">
                   Copy both files into <code className="font-mono text-[13px] text-ink">components/ui/{slug}/</code>.

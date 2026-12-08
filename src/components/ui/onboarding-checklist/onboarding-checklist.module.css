@@ -1,0 +1,353 @@
+.root {
+  --good: #1f9d5c;
+
+  position: relative;
+  width: min(100%, 400px);
+  padding: 6px;
+  border-radius: 20px;
+  background: var(--hv-raised);
+  box-shadow:
+    0 0 0 1px var(--hv-line),
+    0 1px 2px color-mix(in oklab, black 4%, transparent),
+    0 16px 36px -18px color-mix(in oklab, black 20%, transparent);
+  font-family: var(--hv-font-sans);
+  color: var(--hv-ink);
+}
+
+/* ── Header ──────────────────────────────────────────────────────────────── */
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 14px 14px 16px;
+}
+
+.headText {
+  flex: 1;
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+
+.sub {
+  margin: 3px 0 0;
+  color: var(--hv-ink-3);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ring {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+
+.ring > svg:first-child {
+  position: absolute;
+  inset: 0;
+}
+
+.track,
+.arc {
+  fill: none;
+  stroke-width: 3.5;
+}
+
+.track {
+  stroke: var(--hv-sunken);
+}
+
+.arc {
+  stroke: var(--hv-accent);
+  stroke-linecap: round;
+  transition: stroke 400ms ease;
+}
+
+.root[data-done] .arc {
+  stroke: var(--good);
+}
+
+.percent {
+  position: relative;
+  font: 600 10.5px / 1 var(--hv-font-sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--hv-ink-2);
+}
+
+.ringCheck {
+  position: relative;
+}
+
+.ringCheck path {
+  fill: none;
+  stroke: var(--good);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.burst {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  pointer-events: none;
+}
+
+.spark {
+  position: absolute;
+  top: -3px;
+  left: -3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+/* ── Steps ───────────────────────────────────────────────────────────────── */
+
+.steps {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+}
+
+.step {
+  border-radius: 14px;
+  transition:
+    background-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.step[data-open] {
+  background: var(--hv-surface);
+  box-shadow: inset 0 0 0 1px var(--hv-line);
+}
+
+.step + .step {
+  margin-top: 2px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 48px;
+  padding: 0 6px 0 8px;
+}
+
+.check {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+/* The empty ring, drawn as a pseudo element so the fill can grow over it. */
+.check::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--hv-line-strong);
+  transition: box-shadow 160ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .check:hover::before {
+    box-shadow: inset 0 0 0 1.5px var(--hv-ink-3);
+  }
+}
+
+.checkFill {
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  background: linear-gradient(to bottom, color-mix(in oklab, white 18%, var(--hv-accent)), var(--hv-accent));
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, white 35%, transparent),
+    0 2px 6px -2px color-mix(in oklab, var(--hv-accent) 70%, transparent);
+}
+
+.check svg {
+  position: relative;
+}
+
+.check path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.check:focus-visible,
+.stepTitle:focus-visible,
+.action:focus-visible,
+.dismiss:focus-visible {
+  outline: 2px solid var(--hv-accent);
+  outline-offset: 2px;
+}
+
+.stepTitle {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 36px;
+  padding: 0 8px 0 4px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--hv-ink);
+  font: 500 14px / 1.3 var(--hv-font-sans);
+  letter-spacing: -0.008em;
+  text-align: left;
+  cursor: pointer;
+}
+
+.stepTitle:disabled {
+  cursor: default;
+}
+
+.titleText {
+  position: relative;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  transition: color 260ms ease;
+}
+
+.step[data-done] .titleText {
+  color: var(--hv-ink-3);
+}
+
+/* A line drawn through a finished step, left to right. */
+.strike {
+  position: absolute;
+  top: 52%;
+  left: 0;
+  right: 0;
+  height: 1.5px;
+  border-radius: 1px;
+  background: var(--hv-ink-3);
+  transform-origin: left;
+}
+
+.chevron {
+  flex: none;
+  margin-left: auto;
+  color: var(--hv-ink-3);
+}
+
+.chevron path,
+.action path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.body {
+  overflow: hidden;
+}
+
+.bodyInner {
+  padding: 0 16px 16px 48px;
+}
+
+.description {
+  margin: 0;
+  color: var(--hv-ink-2);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  margin-top: 12px;
+  padding: 0 12px 0 13px;
+  border: 1px solid #0f0f0e;
+  border-radius: 9px;
+  background: linear-gradient(to bottom, #45443f, #1f1e1c);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, white 18%, transparent),
+    0 1px 2px color-mix(in oklab, black 25%, transparent);
+  color: #f6f5f1;
+  font: 500 13px / 1 var(--hv-font-sans);
+  cursor: pointer;
+}
+
+.action svg {
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .action:hover svg {
+    transform: translateX(2px);
+  }
+}
+
+.doneRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 14px 14px 16px;
+}
+
+.doneRow .description {
+  flex: 1;
+}
+
+.dismiss {
+  flex: none;
+  height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--hv-surface);
+  box-shadow: inset 0 0 0 1px var(--hv-line);
+  color: var(--hv-ink-2);
+  font: 500 12.5px / 1 var(--hv-font-sans);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dismiss:hover {
+    background: var(--hv-sunken);
+    color: var(--hv-ink);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arc,
+  .titleText,
+  .step {
+    transition: none;
+  }
+}

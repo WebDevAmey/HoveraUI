@@ -23,11 +23,13 @@ export const fresh = new Set([
   "bar-chart-card",
   "ring-chart-card",
   "kanban-board",
-  "lacquer-nav",
   "thinking-orb",
   "code-input",
   "toast-stack",
   "agent-trace",
+  "command-menu",
+  "stream-message",
+  "onboarding-checklist",
 ]);
 
 export const docsNav: SidebarGroup[] = [

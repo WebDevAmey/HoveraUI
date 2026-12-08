@@ -8,6 +8,12 @@ export type Release = {
 /** Newest first. Earlier entries summarise CHANGELOG.md. */
 export const releases: Release[] = [
   {
+    date: "2026-12-08",
+    title: "Command Menu, Stream Message and Onboarding Checklist",
+    body: "Command Menu is a palette whose matched letters light up, with a highlight that glides between rows and nested pages that slide in. Stream Message shows an AI reply word by word out of a soft blur, with a reasoning fold, source cards and copy, retry and rating. Onboarding Checklist fills a ring as steps are checked off and opens the next one by itself. Agent Trace is rebuilt as a card with a rolling headline, steps that grow in smoothly and tool output you can open. These four use Motion for their springs.",
+    tags: ["Release"],
+  },
+  {
     date: "2026-12-07",
     title: "Code Input, Toast Stack and Agent Trace",
     body: "Three pieces for apps and AI tools. Code Input is a one-time-code field whose characters rise into their slots, with a scanning light while it checks and a single shake when the code is wrong. Toast Stack stacks notifications like a deck, fans them out on hover, turns a promise into one live toast and lets you flick one away. Agent Trace shows an AI agent at work: a live headline, steps on a rail that fills as each finishes, and a fold into a quiet summary when the run is done.",

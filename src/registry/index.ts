@@ -63,10 +63,14 @@ import ringChartCardMeta from "@/components/ui/ring-chart-card/meta";
 import ringChartCardDemo from "@/components/ui/ring-chart-card/demo";
 import kanbanBoardMeta from "@/components/ui/kanban-board/meta";
 import kanbanBoardDemo from "@/components/ui/kanban-board/demo";
+import commandMenuMeta from "@/components/ui/command-menu/meta";
+import commandMenuDemo from "@/components/ui/command-menu/demo";
+import streamMessageMeta from "@/components/ui/stream-message/meta";
+import streamMessageDemo from "@/components/ui/stream-message/demo";
+import onboardingChecklistMeta from "@/components/ui/onboarding-checklist/meta";
+import onboardingChecklistDemo from "@/components/ui/onboarding-checklist/demo";
 import agentTraceMeta from "@/components/ui/agent-trace/meta";
 import agentTraceDemo from "@/components/ui/agent-trace/demo";
-import lacquerNavMeta from "@/components/ui/lacquer-nav/meta";
-import lacquerNavDemo from "@/components/ui/lacquer-nav/demo";
 import thinkingOrbMeta from "@/components/ui/thinking-orb/meta";
 import thinkingOrbDemo from "@/components/ui/thinking-orb/demo";
 import toastStackMeta from "@/components/ui/toast-stack/meta";
@@ -101,15 +105,17 @@ export const registry: Entry[] = [
   { meta: glossButtonMeta, Demo: glossButtonDemo },
   { meta: fanDeckMeta, Demo: fanDeckDemo },
   { meta: perforatedTicketMeta, Demo: perforatedTicketDemo },
+  { meta: onboardingChecklistMeta, Demo: onboardingChecklistDemo },
   { meta: pebbleTabsMeta, Demo: pebbleTabsDemo },
   { meta: hoverRevealMeta, Demo: hoverRevealDemo },
+  { meta: commandMenuMeta, Demo: commandMenuDemo },
   { meta: branchSidebarMeta, Demo: branchSidebarDemo },
   { meta: rulerSidebarMeta, Demo: rulerSidebarDemo },
   { meta: anchorPopoverMeta, Demo: anchorPopoverDemo },
   { meta: toastStackMeta, Demo: toastStackDemo },
   { meta: thinkingOrbMeta, Demo: thinkingOrbDemo },
-  { meta: lacquerNavMeta, Demo: lacquerNavDemo },
   { meta: agentTraceMeta, Demo: agentTraceDemo },
+  { meta: streamMessageMeta, Demo: streamMessageDemo },
   { meta: kanbanBoardMeta, Demo: kanbanBoardDemo },
 ];
 

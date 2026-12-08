@@ -52,6 +52,8 @@ export type ComponentMeta = {
   accessibility: string[];
   /** Optional notes on variants shown in the demo. */
   variants?: { name: string; description: string }[];
+  /** npm packages the component imports besides React, such as "motion". */
+  dependencies?: string[];
   /** Whether the demo needs a tall stage on its docs page. */
   tall?: boolean;
 };

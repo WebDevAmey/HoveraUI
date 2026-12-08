@@ -1,20 +1,28 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { AgentChips, AgentTrace, type AgentStep } from "./agent-trace";
+import { useEffect, useState, type ReactNode } from "react";
+import { AgentChips, AgentDiff, AgentTerminal, AgentTrace, type AgentStep } from "./agent-trace";
 
-type Scripted = Omit<AgentStep, "status"> & { at: number; takes: number };
+type Scripted = Omit<AgentStep, "status"> & { at: number; takes: number; doneLabel?: ReactNode };
 
 /** When each step starts and how long it runs, in ms from the start. */
 const script: Scripted[] = [
-  { id: "plan", kind: "think", label: "Planning the change", at: 0, takes: 1400, detail: "Map where toasts are raised, then swap the old banner for the stack." },
+  {
+    id: "plan",
+    kind: "think",
+    label: "Thinking",
+    doneLabel: "Thought for 2s",
+    at: 0,
+    takes: 1500,
+    detail: "The banner is raised in three places. Swap each for toast() and keep the retry action.",
+  },
   {
     id: "search",
     kind: "search",
-    label: "Searching the codebase",
+    label: "Searching for showBanner",
     meta: "14 results",
-    at: 1400,
-    takes: 1300,
+    at: 1500,
+    takes: 1200,
     detail: <AgentChips items={["showBanner(", "useNotice", "<Banner"]} />,
   },
   {
@@ -22,21 +30,58 @@ const script: Scripted[] = [
     kind: "read",
     label: "Reading 3 files",
     at: 2700,
-    takes: 1200,
+    takes: 1100,
     detail: <AgentChips items={["layout.tsx", "billing.tsx", "notice.ts"]} />,
   },
-  { id: "edit", kind: "edit", label: "Editing billing.tsx", meta: "+48 −12", at: 3900, takes: 1600 },
-  { id: "test", kind: "run", label: "Running the tests", meta: "32 passed", at: 5500, takes: 1500 },
-  { id: "sum", kind: "think", label: "Writing the summary", at: 7000, takes: 1100 },
+  {
+    id: "edit",
+    kind: "edit",
+    label: "Editing billing.tsx",
+    meta: "+3 −2",
+    at: 3800,
+    takes: 1700,
+    output: (
+      <AgentDiff
+        file="app/billing.tsx"
+        lines={[
+          " async function retry() {",
+          "-  showBanner(\"Payment failed\");",
+          "-  setNotice(null);",
+          "+  toast.error(\"Payment failed\", {",
+          "+    action: { label: \"Retry\", onClick: charge },",
+          "+  });",
+          " }",
+        ]}
+      />
+    ),
+  },
+  {
+    id: "test",
+    kind: "run",
+    label: "Running the tests",
+    meta: "32 passed",
+    at: 5500,
+    takes: 1600,
+    output: (
+      <AgentTerminal
+        command="npm test -- billing"
+        lines={["✓ billing › retries a failed charge (41ms)", "✓ billing › shows one toast per failure (12ms)", "", "Tests  32 passed (32)", "Time   1.84s"]}
+      />
+    ),
+  },
+  { id: "sum", kind: "think", label: "Writing the summary", at: 7100, takes: 1100 },
 ];
+
+const end = script[script.length - 1].at + script[script.length - 1].takes;
 
 export default function Demo() {
   const [t, setT] = useState(0);
   const [run, setRun] = useState(0);
-  const end = script[script.length - 1].at + script[script.length - 1].takes;
+  const [stoppedAt, setStoppedAt] = useState<number | null>(null);
 
   useEffect(() => {
-    const start = performance.now();
+    if (stoppedAt !== null) return;
+    const start = performance.now() - t;
     let frame = 0;
     const tick = () => {
       const now = performance.now() - start;
@@ -45,20 +90,38 @@ export default function Demo() {
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [run, end]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [run, stoppedAt]);
 
   const steps: AgentStep[] = script
     .filter((s) => t >= s.at)
-    .map(({ at, takes, ...step }) => ({ ...step, status: t >= at + takes ? "done" : "running" }));
+    .map(({ at, takes, doneLabel, ...step }) => {
+      const done = t >= at + takes;
+      return {
+        ...step,
+        label: done && doneLabel ? doneLabel : step.label,
+        status: done ? "done" : stoppedAt !== null ? "error" : "running",
+      };
+    });
+
+  const finished = t >= end || stoppedAt !== null;
 
   return (
-    <div style={{ display: "grid", justifyItems: "center", gap: 14, width: "min(100%, 440px)", minHeight: 330 }}>
-      <AgentTrace key={run} steps={steps} elapsed={t * 2.4} style={{ width: "100%" }} />
-      {t >= end && (
+    <div style={{ display: "grid", justifyItems: "center", alignContent: "start", gap: 14, width: "min(100%, 460px)", minHeight: 380 }}>
+      <AgentTrace
+        key={run}
+        steps={steps}
+        status={stoppedAt !== null ? "stopped" : undefined}
+        elapsed={t * 2.4}
+        onStop={() => setStoppedAt(t)}
+        style={{ width: "100%" }}
+      />
+      {finished && (
         <button
           type="button"
           onClick={() => {
             setT(0);
+            setStoppedAt(null);
             setRun((n) => n + 1);
           }}
           style={{

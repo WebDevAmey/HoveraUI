@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "src/components/ui/stream-message/stream-message.module.css"
+        ],
+        "createdAt": "2026-12-08T17:48:16.245Z",
+        "reason": "agent decision: the only gradient text is the moving shimmer on the live 'Thinking' label, a status indicator matching agent-trace's existing shimmer, not decoration"
+      }
+    ]
+  }
+}

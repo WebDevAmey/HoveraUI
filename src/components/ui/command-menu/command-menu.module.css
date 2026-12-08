@@ -1,0 +1,270 @@
+.root {
+  position: relative;
+  width: min(100%, 560px);
+  overflow: hidden;
+  border-radius: 18px;
+  background: color-mix(in oklab, var(--hv-raised) 92%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  backdrop-filter: blur(20px) saturate(1.4);
+  box-shadow:
+    0 0 0 1px var(--hv-line),
+    0 1px 0 0 color-mix(in oklab, white 60%, transparent) inset,
+    0 2px 4px color-mix(in oklab, black 4%, transparent),
+    0 24px 48px -16px color-mix(in oklab, black 22%, transparent);
+  font-family: var(--hv-font-sans);
+  color: var(--hv-ink);
+}
+
+/* ── Search ──────────────────────────────────────────────────────────────── */
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 56px;
+  padding: 0 14px 0 18px;
+  border-bottom: 1px solid var(--hv-line);
+}
+
+.searchIcon {
+  flex: none;
+  color: var(--hv-ink-3);
+}
+
+.searchIcon path,
+.chevron path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.crumb {
+  flex: none;
+  height: 26px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 8px;
+  background: color-mix(in oklab, var(--hv-accent) 10%, var(--hv-raised));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--hv-accent) 22%, transparent);
+  color: var(--hv-accent);
+  font: 500 12.5px / 1 var(--hv-font-sans);
+  cursor: pointer;
+}
+
+.crumb:focus-visible {
+  outline: 2px solid var(--hv-accent);
+  outline-offset: 2px;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--hv-ink);
+  font: 400 15.5px / 1 var(--hv-font-sans);
+  letter-spacing: -0.01em;
+}
+
+.input::placeholder {
+  color: var(--hv-ink-3);
+}
+
+.esc,
+.keys kbd,
+.footer kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 6px;
+  background: var(--hv-surface);
+  box-shadow:
+    inset 0 0 0 1px var(--hv-line),
+    0 1px 0 var(--hv-line);
+  color: var(--hv-ink-3);
+  font: 500 11px / 1 var(--hv-font-sans);
+}
+
+.esc {
+  flex: none;
+  padding: 0 6px;
+}
+
+/* ── List ────────────────────────────────────────────────────────────────── */
+
+.list {
+  position: relative;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.page {
+  padding: 6px 8px 8px;
+}
+
+.group + .group {
+  margin-top: 4px;
+}
+
+.heading {
+  padding: 10px 10px 6px;
+  color: var(--hv-ink-3);
+  font: 500 11.5px / 1 var(--hv-font-sans);
+  letter-spacing: 0.01em;
+}
+
+.item {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 44px;
+  padding: 0 10px;
+  border-radius: 11px;
+  color: var(--hv-ink-2);
+  font-size: 14px;
+  cursor: pointer;
+  user-select: none;
+  scroll-margin: 8px;
+  transition: color 120ms ease;
+}
+
+.item[data-active] {
+  color: var(--hv-ink);
+}
+
+/* The glass pill that glides from row to row. */
+.highlight {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(to bottom, var(--hv-raised), var(--hv-surface));
+  box-shadow:
+    0 0 0 1px var(--hv-line),
+    0 1px 2px color-mix(in oklab, black 6%, transparent),
+    0 4px 10px -6px color-mix(in oklab, black 14%, transparent);
+}
+
+.item[data-ran] .highlight {
+  animation: ran 520ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes ran {
+  30% {
+    background: color-mix(in oklab, var(--hv-accent) 14%, var(--hv-raised));
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--hv-accent) 40%, transparent);
+    transform: scale(0.985);
+  }
+}
+
+.icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--hv-surface);
+  box-shadow: inset 0 0 0 1px var(--hv-line);
+  color: var(--hv-ink-2);
+  transition:
+    color 160ms ease,
+    background-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.item[data-active] .icon {
+  background: var(--hv-ink);
+  box-shadow: none;
+  color: var(--hv-canvas);
+}
+
+.icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.label mark {
+  background: none;
+  color: var(--hv-ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--hv-accent) 55%, transparent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+
+.keys {
+  display: flex;
+  flex: none;
+  gap: 3px;
+}
+
+.hint {
+  flex: none;
+  color: var(--hv-ink-3);
+  font-size: 12.5px;
+}
+
+.chevron {
+  flex: none;
+  color: var(--hv-ink-3);
+}
+
+.empty {
+  margin: 0;
+  padding: 28px 12px 30px;
+  color: var(--hv-ink-3);
+  font-size: 14px;
+  text-align: center;
+}
+
+/* ── Footer ──────────────────────────────────────────────────────────────── */
+
+.footer {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 40px;
+  padding: 0 16px;
+  border-top: 1px solid var(--hv-line);
+  background: color-mix(in oklab, var(--hv-surface) 70%, transparent);
+  color: var(--hv-ink-3);
+  font-size: 12px;
+}
+
+.footer span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.footer kbd {
+  min-width: 18px;
+  height: 18px;
+  font-size: 10.5px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item[data-ran] .highlight {
+    animation: none;
+  }
+}

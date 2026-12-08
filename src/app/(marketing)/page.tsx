@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { GlossLink } from "@/components/site/gloss-link";
 import { CodeBlock } from "@/components/site/code-block";
 import { Faq } from "@/components/site/faq";
 import { Hero } from "@/components/site/hero";
@@ -55,21 +56,13 @@ export default function Home() {
             </h2>
             <p className="mt-5 max-w-md text-[16px] leading-relaxed text-ink-2">
               Each component is one React file and one CSS module. Pull it in with the shadcn CLI or paste the source,
-              then change anything you like. React is the only dependency.
+              then change anything you like. Most need only React; a few lean on Motion for springs and layout.
             </p>
             <div className="mt-8 flex gap-3">
-              <Link
-                href="/docs/installation"
-                className="press rounded-full bg-ink px-5 py-2.5 text-[14px] font-medium text-canvas transition-[opacity,transform] hover:opacity-90"
-              >
-                Installation guide
-              </Link>
-              <Link
-                href="/docs/tokens"
-                className="press rounded-full border border-line-strong px-5 py-2.5 text-[14px] text-ink transition-[background-color,transform] hover:bg-surface"
-              >
+              <GlossLink href="/docs/installation">Installation guide</GlossLink>
+              <GlossLink href="/docs/tokens" tone="neutral">
                 Design tokens
-              </Link>
+              </GlossLink>
             </div>
           </div>
           <CodeBlock title="toolbar.tsx" code={usage} />

@@ -28,7 +28,7 @@ export default function IntroductionPage() {
           <strong>Source in your project.</strong> Two files per component, a <code>.tsx</code> and a CSS module. Change anything.
         </li>
         <li>
-          <strong>No dependencies.</strong> React, a six-line <code>cn</code> helper and one tokens stylesheet. Nothing else.
+          <strong>Few dependencies.</strong> React, a six-line <code>cn</code> helper and one tokens stylesheet. A handful of components also use <code>motion</code> for springs and layout animation, and say so on their page.
         </li>
       </ul>
 

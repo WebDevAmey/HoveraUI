@@ -82,7 +82,7 @@ export default async function ComponentPage({ params }: Props) {
         <p className="mt-5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12.5px] text-ink-3">
           <span>{meta.material}</span>
           <span aria-hidden="true">·</span>
-          <span>React only</span>
+          <span>{meta.dependencies?.length ? `React + ${meta.dependencies.join(", ")}` : "React only"}</span>
           {size !== undefined && (
             <>
               <span aria-hidden="true">·</span>
@@ -101,7 +101,7 @@ export default async function ComponentPage({ params }: Props) {
         </section>
 
         <Section id="installation" title="Installation">
-          <InstallTabs slug={slug} url={`${siteUrl}/r/${slug}.json`} files={files} />
+          <InstallTabs slug={slug} url={`${siteUrl}/r/${slug}.json`} files={files} dependencies={meta.dependencies} />
         </Section>
 
         <Section id="usage" title="Usage">

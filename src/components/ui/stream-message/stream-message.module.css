@@ -1,0 +1,408 @@
+.root {
+  width: min(100%, 560px);
+  font-family: var(--hv-font-sans);
+  color: var(--hv-ink);
+}
+
+/* ── Author ──────────────────────────────────────────────────────────────── */
+
+.author {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 12px;
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background:
+    radial-gradient(120% 90% at 30% 15%, color-mix(in oklab, white 40%, transparent), transparent 60%),
+    linear-gradient(145deg, color-mix(in oklab, var(--hv-accent) 70%, #b07cff), var(--hv-accent));
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, white 45%, transparent),
+    0 2px 6px -2px color-mix(in oklab, var(--hv-accent) 60%, transparent);
+  color: #fff;
+}
+
+.mark path {
+  fill: currentColor;
+}
+
+.root[data-streaming] .mark svg {
+  animation: twinkle 1.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+@keyframes twinkle {
+  50% {
+    transform: rotate(45deg) scale(0.82);
+  }
+}
+
+.name {
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* ── Reasoning ───────────────────────────────────────────────────────────── */
+
+.reasoning {
+  margin-bottom: 10px;
+}
+
+.reasoningToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  margin-left: -8px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--hv-ink-2);
+  font: 500 13px / 1 var(--hv-font-sans);
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .reasoningToggle:hover {
+    background: var(--hv-surface);
+  }
+}
+
+.reasoningToggle:focus-visible,
+.action:focus-visible,
+.source:focus-visible,
+.cite:focus-visible {
+  outline: 2px solid var(--hv-accent);
+  outline-offset: 2px;
+}
+
+.reasoningLabel {
+  display: inline-block;
+}
+
+.caretIcon {
+  color: var(--hv-ink-3);
+}
+
+.caretIcon path,
+.action path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.reasoningFold {
+  overflow: hidden;
+}
+
+.reasoningBody {
+  margin: 6px 0 4px;
+  padding: 2px 0 2px 14px;
+  border-left: 2px solid var(--hv-line);
+  color: var(--hv-ink-3);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+.shimmer {
+  background: linear-gradient(100deg, var(--hv-ink-3) 0 38%, var(--hv-ink) 50%, var(--hv-ink-3) 62% 100%) 0 0 / 260% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shine 1.9s linear infinite;
+}
+
+@keyframes shine {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+/* ── Body ────────────────────────────────────────────────────────────────── */
+
+.body {
+  font-size: 15px;
+  line-height: 1.68;
+  letter-spacing: -0.003em;
+  color: var(--hv-ink);
+  text-wrap: pretty;
+}
+
+.body p,
+.body ul {
+  margin: 0;
+}
+
+.body > * + * {
+  margin-top: 12px;
+}
+
+.body ul {
+  padding-left: 0;
+  list-style: none;
+}
+
+.body li {
+  position: relative;
+  padding-left: 20px;
+}
+
+.body li + li {
+  margin-top: 4px;
+}
+
+.body li::before {
+  content: "";
+  position: absolute;
+  top: 0.78em;
+  left: 6px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--hv-ink-3);
+}
+
+.body strong {
+  font-weight: 600;
+}
+
+/* Each word fades up out of a soft blur the moment it arrives. */
+.word {
+  display: inline-block;
+  animation: wordIn 460ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+@keyframes wordIn {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(3px);
+  }
+}
+
+.code {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--hv-surface);
+  box-shadow: inset 0 0 0 1px var(--hv-line);
+  font: 0.88em / 1 var(--hv-font-mono);
+}
+
+.cite {
+  display: inline-grid;
+  place-items: center;
+  min-width: 17px;
+  height: 17px;
+  margin: 0 1px 0 3px;
+  padding: 0 4px;
+  border-radius: 5px;
+  background: var(--hv-surface);
+  box-shadow: inset 0 0 0 1px var(--hv-line);
+  color: var(--hv-ink-2);
+  font: 600 10.5px / 1 var(--hv-font-sans);
+  text-decoration: none;
+  vertical-align: 2px;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cite:hover {
+    background: var(--hv-ink);
+    color: var(--hv-canvas);
+  }
+}
+
+/* A soft bar of light riding the end of the text. */
+.caret {
+  display: inline-block;
+  width: 8px;
+  height: 1.05em;
+  margin-left: 3px;
+  border-radius: 3px;
+  background: linear-gradient(to bottom, var(--hv-accent), color-mix(in oklab, var(--hv-accent) 50%, #b07cff));
+  box-shadow: 0 0 12px color-mix(in oklab, var(--hv-accent) 60%, transparent);
+  vertical-align: -0.16em;
+  animation: breathe 1s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.35;
+    transform: scaleY(0.82);
+  }
+}
+
+/* ── Sources ─────────────────────────────────────────────────────────────── */
+
+.sources {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 16px 0 0;
+  list-style: none;
+  overflow: hidden;
+}
+
+.source {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 100%;
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: var(--hv-surface);
+  box-shadow: inset 0 0 0 1px var(--hv-line);
+  color: inherit;
+  text-decoration: none;
+  transition:
+    background-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .source:hover {
+    background: var(--hv-raised);
+    box-shadow:
+      inset 0 0 0 1px var(--hv-line-strong),
+      0 6px 16px -10px color-mix(in oklab, black 25%, transparent);
+    transform: translateY(-1px);
+  }
+}
+
+.favicon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: oklch(0.62 0.13 var(--h));
+  color: #fff;
+  font: 600 11px / 1 var(--hv-font-sans);
+}
+
+.sourceText {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.sourceTitle {
+  overflow: hidden;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.sourceSite {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow: hidden;
+  color: var(--hv-ink-3);
+  font-size: 11.5px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.sourceN {
+  font-weight: 600;
+  color: var(--hv-ink-2);
+}
+
+/* ── Actions ─────────────────────────────────────────────────────────────── */
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin: 12px 0 0 -7px;
+}
+
+.action {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--hv-ink-3);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .action:hover {
+    background: var(--hv-surface);
+    color: var(--hv-ink);
+  }
+}
+
+.action[data-on] {
+  color: var(--hv-accent);
+}
+
+.action[data-on] path {
+  fill: color-mix(in oklab, var(--hv-accent) 18%, transparent);
+}
+
+.divider {
+  width: 1px;
+  height: 16px;
+  margin: 0 4px;
+  background: var(--hv-line);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .word {
+    animation-name: fadeOnly;
+  }
+
+  .caret,
+  .root[data-streaming] .mark svg {
+    animation: none;
+  }
+
+  .shimmer {
+    animation: none;
+    background: none;
+    color: var(--hv-ink-2);
+  }
+}
+
+@keyframes fadeOnly {
+  from {
+    opacity: 0;
+  }
+}

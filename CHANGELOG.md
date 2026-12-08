@@ -2,6 +2,20 @@
 
 All notable changes to the Hovera UI registry and site.
 
+## 2026-12-08 — Command Menu, Stream Message and Onboarding Checklist
+
+### Added
+
+- `command-menu`: a command palette. Matched letters light up as you type, a glass highlight glides between rows, items can open nested pages that slide in with a breadcrumb, and the list eases to its new height.
+- `stream-message`: an AI reply as it streams. Each word fades up out of a soft blur, a glowing caret rides the end of the text, a reasoning fold reads "Thinking" then "Thought for 3s", sources slide in as cards once it settles, and a quiet bar offers copy, retry and rating.
+- `onboarding-checklist`: a get-started card. The ring fills as steps are checked off, a finished step strikes through and folds, the next one opens by itself, and the card throws a few sparks when everything is done.
+
+### Changed
+
+- `agent-trace` is now a card. The headline rolls to each new step, steps grow onto the rail instead of popping in, edit and run steps open to show a diff or terminal output, and an optional Stop button ends the run.
+- Command Menu, Stream Message, Onboarding Checklist and Agent Trace use [Motion](https://motion.dev) for springs and height animation. Their pages list it, and the CLI installs it for you.
+- The site's main calls to action use the Gloss Button.
+
 ## 2026-12-07 — Code Input, Toast Stack and Agent Trace
 
 ### Added

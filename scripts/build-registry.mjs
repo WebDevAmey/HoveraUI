@@ -37,7 +37,7 @@ async function loadMetas(slugs) {
   return (await import(`${outfile}?t=${Date.now()}`)).default;
 }
 
-async function measure(slug) {
+async function measure(slug, deps = []) {
   const result = await build({
     entryPoints: [path.join(uiDir, slug, `${slug}.tsx`)],
     bundle: true,
@@ -45,7 +45,7 @@ async function measure(slug) {
     write: false,
     format: "esm",
     outdir: path.join(tmpDir, slug),
-    external: ["react", "react-dom", "react/jsx-runtime"],
+    external: ["react", "react-dom", "react/jsx-runtime", ...deps, ...deps.map((d) => `${d}/*`)],
     loader: { ".module.css": "local-css" },
     alias: { "@": path.join(root, "src") },
     jsx: "automatic",
@@ -97,7 +97,7 @@ async function main() {
         content: await readFile(file, "utf8"),
       });
     }
-    generated[slug] = { size: await measure(slug), files: files.map((f) => ({ name: path.basename(f.path), code: f.content })) };
+    generated[slug] = { size: await measure(slug, meta.dependencies), files: files.map((f) => ({ name: path.basename(f.path), code: f.content })) };
     const item = {
       $schema: "https://ui.shadcn.com/schema/registry-item.json",
       name: slug,
@@ -105,6 +105,7 @@ async function main() {
       title: meta.name,
       description: meta.description,
       categories: [meta.category],
+      ...(meta.dependencies?.length ? { dependencies: meta.dependencies } : {}),
       registryDependencies: [`${host}/r/base.json`],
       files,
     };

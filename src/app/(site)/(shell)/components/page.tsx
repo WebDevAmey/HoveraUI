@@ -21,10 +21,12 @@ const zoom: Record<string, number> = {
   "hover-reveal": 0.6,
   "anchor-popover": 0.7,
   "kanban-board": 0.38,
-  "lacquer-nav": 0.62,
   "code-input": 0.86,
   "toast-stack": 0.72,
   "agent-trace": 0.64,
+  "command-menu": 0.6,
+  "stream-message": 0.6,
+  "onboarding-checklist": 0.72,
 };
 
 export default function ComponentsIndex() {

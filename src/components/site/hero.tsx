@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { registry } from "@/registry";
 import { CopyButton } from "./copy-button";
+import { GlossLink } from "./gloss-link";
 import { SearchTrigger } from "./search-trigger";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://hoveraui.vercel.app";
@@ -16,7 +17,7 @@ export function Hero() {
           className="rise press inline-flex items-center gap-2 rounded-full border border-line bg-surface py-1 pl-1.5 pr-3.5 text-[13px] text-ink-2 transition-[color,border-color,transform] hover:border-line-strong hover:text-ink"
         >
           <span className="rounded-full bg-ink px-2 py-0.5 text-[11.5px] font-medium text-canvas">New</span>
-          Four new accordions, {registry.length} components in all
+          Command Menu, Stream Message and more, {registry.length} components in all
         </Link>
         <h1
           id="hero-title"
@@ -33,13 +34,10 @@ export function Hero() {
           behaviour, and ships as source you own.
         </p>
         <div style={{ "--i": 3 } as React.CSSProperties} className="rise mt-10 flex flex-wrap items-center justify-center gap-3">
-          <Link
-            href="/components"
-            className="press rounded-full bg-ink px-6 py-3 text-[14.5px] font-medium text-canvas transition-[opacity,transform] hover:opacity-90"
-          >
+          <GlossLink href="/components" size="lg">
             Browse components
-          </Link>
-          <SearchTrigger label="Search components" className="h-[46px] w-[260px] rounded-full pl-5 pr-3 text-[14.5px]" />
+          </GlossLink>
+          <SearchTrigger label="Search components" className="h-[48px] w-[260px] rounded-full pl-5 pr-3 text-[14.5px]" />
         </div>
         <div
           style={{ "--i": 4 } as React.CSSProperties}

@@ -27,12 +27,6 @@ const pizz = (freq, at, gain, decay) => ({
   type: 'modal', at, attack: 0.0015,
   partials: [[freq, gain, decay], [freq * 2, gain * 0.45, decay * 0.55], [freq * 3, gain * 0.2, decay * 0.35], [freq * 4, gain * 0.08, decay * 0.2], [freq * 0.5, gain * 0.12, decay * 0.4]],
 });
-// Vibraphone bar: overtones at 4x and 10x, plus a twin fundamental 5 Hz apart
-// so the note gently pulses like a vibraphone's motor tremolo.
-const vibes = (freq, at, gain, decay) => ({
-  type: 'modal', at, attack: 0.004,
-  partials: [[freq, gain * 0.6, decay], [freq + 5, gain * 0.45, decay * 0.95], [freq * 4, gain * 0.1, decay * 0.35], [freq * 10, gain * 0.02, decay * 0.1]],
-});
 // Celesta: hammered steel plate over a wooden resonator, almost a pure tone.
 const celesta = (freq, at, gain, decay) => ({
   type: 'modal', at, attack: 0.002,
@@ -126,17 +120,19 @@ export const feedback = [
     master: { drive: 1.02, lowpass: 9500, room: 0.1, roomSize: 0.18 },
   },
   {
-    id: 'received', level: 0.273, name: 'Received', category: 'Feedback',
-    character: 'Vibraphone pickup on A4 into a warm, pulsing D major chord (D5 · F♯5 · A5) over a soft low D.',
+    id: 'received', level: 0.291, name: 'Received', category: 'Feedback',
+    character: 'A soft shaker swish, then two steel pan notes (D5 → A5) that bend in warmly. Sunny and generous.',
     use: 'Money received, cashback, refund issued',
     layers: [
-      vibes(440.0, 0, 0.34, 0.4),
-      vibes(587.33, 0.13, 0.3, 1.0),
-      vibes(739.99, 0.135, 0.24, 0.95),
-      vibes(880.0, 0.14, 0.2, 0.9),
-      { type: 'tone', freq: 146.83, at: 0.13, gain: 0.08, attack: 0.008, decay: 0.32 },
+      // shaker: bright noise that swells and fades
+      { type: 'noise', filter: 'bandpass', freq: 6500, q: 1.4, lp: 10000, gain: 0.1, attack: 0.03, decay: 0.06 },
+      { type: 'tone', at: 0.07, freq: 600, to: 587.33, glide: 0.03, gain: 0.36, attack: 0.003, decay: 0.42 },
+      { type: 'modal', at: 0.07, attack: 0.003, partials: [[1174.66, 0.12, 0.2], [1771, 0.05, 0.09]] },
+      { type: 'tone', at: 0.19, freq: 898, to: 880, glide: 0.03, gain: 0.38, attack: 0.003, decay: 0.62 },
+      { type: 'modal', at: 0.19, attack: 0.003, partials: [[1760, 0.13, 0.26], [2650, 0.05, 0.11]] },
+      { type: 'tone', at: 0.07, freq: 146.83, gain: 0.08, attack: 0.008, decay: 0.28 },
     ],
-    master: { drive: 1.0, lowpass: 9000, room: 0.14, roomSize: 0.26 },
+    master: { drive: 1.04, lowpass: 9000, room: 0.12, roomSize: 0.22 },
   },
   {
     id: 'tapped', level: 0.284, name: 'Tapped', category: 'Feedback',

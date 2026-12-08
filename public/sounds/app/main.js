@@ -16,7 +16,7 @@ const NOTES = {
   carbon: 'F♯4 · thock', obsidian: 'B5 · glass, F♯2 weight', paid: 'E5 → B5', landed: 'D5 → A5 → F♯6',
   sent: 'D6 · after a swoosh', done: 'A4 → D5 · wood', declined: 'B4 → F♯4 · soft fall', arrived: 'B5 → E6 · glass, B3 body',
   teaspoon: 'F♯6 · cup, F♯5 hum', cheers: 'E6 · two glasses', coin: 'B6 · clink and settle',
-  nailed: 'F♯5 → A5 → D6 · pizzicato', received: 'A4 → D major · vibraphone', tapped: 'A5 → D6 · celesta',
+  nailed: 'F♯5 → A5 → D6 · pizzicato', received: 'D5 → A5 · steel pan', tapped: 'A5 → D6 · celesta',
 };
 // Keycap colour per material: [colour, lift, light key?, glow].
 // The keycap art is near-black; a `color` blend layer gives it the hue and a

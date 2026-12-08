@@ -87,13 +87,10 @@ svg { display: block; }
   background: linear-gradient(var(--bg) 70%, transparent);
 }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-weight: 600; letter-spacing: -0.01em; }
-.brand-mark {
-  width: 28px; height: 28px; border-radius: 9px;
-  background: linear-gradient(#f2f2f4, #c9c9ce);
-  box-shadow: 0 2px 0 #7d7d84, inset 0 1px 0 #fff;
-  display: grid; grid-auto-flow: column; place-content: center; gap: 4px;
-}
-.brand-mark i { width: 3px; height: 7px; border-radius: 2px; background: #121214; }
+/* the HoveraUI mark: a 3x3 grid of keys, one lit */
+.brand-mark { width: 18px; height: 18px; margin: 0 2px; fill: currentColor; opacity: 0.92; }
+.brand-mark .accent { fill: #8fa2ff; }
+.brand:hover .brand-mark { opacity: 1; }
 .search {
   margin-left: auto;
   display: flex; align-items: center; gap: 8px;

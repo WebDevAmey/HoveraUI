@@ -32,11 +32,6 @@ const vibes = (freq, at, gain, decay) => ({
   type: 'modal', at, attack: 0.004,
   partials: [[freq, gain * 0.6, decay], [freq + 5, gain * 0.45, decay * 0.95], [freq * 4, gain * 0.1, decay * 0.35], [freq * 10, gain * 0.02, decay * 0.1]],
 });
-// Harp string: harmonic overtones that fade faster the higher they are.
-const harp = (freq, at, gain, decay) => ({
-  type: 'modal', at, attack: 0.0025,
-  partials: [[freq, gain, decay], [freq * 2, gain * 0.32, decay * 0.6], [freq * 3, gain * 0.1, decay * 0.35], [freq * 4, gain * 0.04, decay * 0.2]],
-});
 // Celesta: hammered steel plate over a wooden resonator, almost a pure tone.
 const celesta = (freq, at, gain, decay) => ({
   type: 'modal', at, attack: 0.002,
@@ -143,22 +138,6 @@ export const feedback = [
       { type: 'tone', freq: 146.83, at: 0.13, gain: 0.08, attack: 0.008, decay: 0.32 },
     ],
     master: { drive: 1.0, lowpass: 9000, room: 0.14, roomSize: 0.26 },
-  },
-  {
-    id: 'unlocked', level: 0.286, name: 'Unlocked', category: 'Feedback',
-    character: 'A harp glissando up the scale (D5 → B5), landing on a held D6 with a celesta sparkle on top.',
-    use: 'Achievement, reward unlocked, upgrade complete',
-    layers: [
-      harp(587.33, 0, 0.24, 0.42),
-      harp(659.25, 0.028, 0.24, 0.42),
-      harp(739.99, 0.056, 0.25, 0.42),
-      harp(880.0, 0.084, 0.26, 0.45),
-      harp(987.77, 0.112, 0.27, 0.48),
-      harp(1174.66, 0.15, 0.34, 0.95),
-      celesta(2349.32, 0.155, 0.07, 0.4),
-      { type: 'tone', freq: 293.66, at: 0.15, gain: 0.07, attack: 0.006, decay: 0.3 },
-    ],
-    master: { drive: 1.0, lowpass: 10000, room: 0.14, roomSize: 0.26 },
   },
   {
     id: 'tapped', level: 0.284, name: 'Tapped', category: 'Feedback',

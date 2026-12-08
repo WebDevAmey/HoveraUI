@@ -3,11 +3,12 @@ import type { ComponentMeta } from "@/registry/types";
 const meta: ComponentMeta = {
   slug: "agent-trace",
   name: "Agent Trace",
-  description: "The working view of an AI agent: a headline that rolls to each new step, steps that grow onto a rail as they start, tool output you can open, and a fold into a quiet summary when the run is done",
+  description: "The working view of an AI agent: a steady matrix orb in the header and an orb for each kind of work on its step, a headline that rolls to each new step, steps that grow onto a rail as they start, tool output you can open, and a fold into a quiet summary when the run is done",
   category: "blocks",
   material: "Essential",
   exports: ["AgentTrace", "AgentChips", "AgentDiff", "AgentTerminal"],
   dependencies: ["motion"],
+  requires: ["thinking-orb"],
   props: [
     { name: "steps", type: "AgentStep[]", description: "{ id, kind?, label, meta?, detail?, output?, status }. kind is think, search, read, edit, run or tool; status is pending, running, done or error. A step with output opens to show it." },
     { name: "status", type: '"running" | "done" | "error" | "stopped"', description: "Overall state. Worked out from the steps when left out." },
@@ -47,6 +48,7 @@ const meta: ComponentMeta = {
     "The header is a button with aria-expanded that shows and hides the steps; folded steps are inert, so they leave the tab order.",
     "A step with output has a button row with aria-expanded that opens the diff or terminal; added and removed diff lines are labelled for screen readers.",
     "Steps are an ordered list. The live step carries aria-current=\"step\", and every step has its state in visually hidden text.",
+    "The Thinking Orbs are decoration and hidden from screen readers; the step text and states carry the meaning.",
     "Finishing or failing is announced once through a polite live region; the ticking clock is not.",
     "Reduced motion stops the light running through live text and turns slides, springs and height changes into plain fades.",
   ],

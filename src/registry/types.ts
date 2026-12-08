@@ -54,6 +54,8 @@ export type ComponentMeta = {
   variants?: { name: string; description: string }[];
   /** npm packages the component imports besides React, such as "motion". */
   dependencies?: string[];
+  /** Other HoveraUI components it imports, by slug. The CLI installs them too. */
+  requires?: string[];
   /** Whether the demo needs a tall stage on its docs page. */
   tall?: boolean;
 };

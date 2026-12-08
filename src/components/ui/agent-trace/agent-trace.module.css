@@ -71,36 +71,6 @@
   place-items: center;
 }
 
-/* A small glowing orb with a ring breathing out of it. */
-.orb {
-  position: relative;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, color-mix(in oklab, white 55%, var(--hv-accent)), var(--hv-accent) 70%);
-  box-shadow: 0 0 10px color-mix(in oklab, var(--hv-accent) 55%, transparent);
-}
-
-.orb::after {
-  content: "";
-  position: absolute;
-  inset: -4px;
-  border-radius: 50%;
-  border: 1.5px solid var(--hv-accent);
-  animation: beacon 1.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
-}
-
-@keyframes beacon {
-  from {
-    opacity: 0.6;
-    transform: scale(0.55);
-  }
-  to {
-    opacity: 0;
-    transform: scale(1.55);
-  }
-}
-
 .stateBg {
   fill: var(--good);
 }
@@ -239,7 +209,7 @@
   list-style: none;
 }
 
-/* Clipped so the row can grow from nothing; the inner padding keeps the running ring inside. */
+/* Clipped so the row can grow from nothing; the inner padding keeps the node's edge inside. */
 .step {
   overflow: hidden;
 }
@@ -276,7 +246,9 @@
 
 .step[data-status="running"] .node {
   background: var(--hv-raised);
-  box-shadow: inset 0 0 0 1px transparent;
+  box-shadow:
+    inset 0 0 0 1px var(--hv-line-strong),
+    0 1px 3px color-mix(in oklab, black 8%, transparent);
   color: var(--hv-ink);
 }
 
@@ -290,21 +262,9 @@
   color: var(--bad);
 }
 
-/* A comet of accent light circling the live step. */
-.ring {
-  position: absolute;
-  inset: -2px;
-  border-radius: 50%;
-  background: conic-gradient(from 0deg, transparent 0 55%, var(--hv-accent));
-  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 1.75px), #000 calc(100% - 1.5px));
-  mask: radial-gradient(farthest-side, transparent calc(100% - 1.75px), #000 calc(100% - 1.5px));
-  animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
+.nodeGlyph {
+  display: grid;
+  place-items: center;
 }
 
 .kind {
@@ -564,10 +524,5 @@
     animation: none;
     background: none;
     color: var(--hv-ink-2);
-  }
-
-  .orb::after,
-  .ring {
-    animation-duration: 2.6s;
   }
 }

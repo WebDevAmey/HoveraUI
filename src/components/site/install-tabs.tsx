@@ -24,11 +24,13 @@ export function InstallTabs({
   url,
   files,
   dependencies = [],
+  requires = [],
 }: {
   slug: string;
   url: string;
   files: SourceFile[];
   dependencies?: string[];
+  requires?: string[];
 }) {
   const [method, setMethod] = useState<Method>("cli");
   const [runner, setRunner] = useState<Runner>("npm");
@@ -99,6 +101,23 @@ export function InstallTabs({
                     tokens and cn helper
                   </Link>{" "}
                   once, if your project does not have them yet.
+                  {requires.length > 0 && (
+                    <>
+                      {" "}It also uses{" "}
+                      {requires.map((r, i) => (
+                        <span key={r}>
+                          {i > 0 && ", "}
+                          <Link
+                            href={`/components/${r}`}
+                            className="text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink"
+                          >
+                            {r}
+                          </Link>
+                        </span>
+                      ))}
+                      , so copy that too.
+                    </>
+                  )}
                 </p>
               </div>
             </li>

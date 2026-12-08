@@ -106,7 +106,7 @@ async function main() {
       description: meta.description,
       categories: [meta.category],
       ...(meta.dependencies?.length ? { dependencies: meta.dependencies } : {}),
-      registryDependencies: [`${host}/r/base.json`],
+      registryDependencies: [`${host}/r/base.json`, ...(meta.requires ?? []).map((s) => `${host}/r/${s}.json`)],
       files,
     };
     items.push({ name: slug, type: item.type, title: item.title, description: item.description });

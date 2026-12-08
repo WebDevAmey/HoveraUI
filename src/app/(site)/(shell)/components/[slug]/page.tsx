@@ -101,7 +101,7 @@ export default async function ComponentPage({ params }: Props) {
         </section>
 
         <Section id="installation" title="Installation">
-          <InstallTabs slug={slug} url={`${siteUrl}/r/${slug}.json`} files={files} dependencies={meta.dependencies} />
+          <InstallTabs slug={slug} url={`${siteUrl}/r/${slug}.json`} files={files} dependencies={meta.dependencies} requires={meta.requires} />
         </Section>
 
         <Section id="usage" title="Usage">

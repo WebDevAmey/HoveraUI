@@ -11,6 +11,7 @@ import {
 } from "react";
 import { AnimatePresence, MotionConfig, motion, type Transition } from "motion/react";
 import { cn } from "@/lib/cn";
+import { ThinkingOrb, type ThinkingOrbVariant } from "@/components/ui/thinking-orb/thinking-orb";
 import styles from "./agent-trace.module.css";
 
 export type AgentStepKind = "think" | "search" | "read" | "edit" | "run" | "tool";
@@ -51,6 +52,19 @@ const kindIcon: Record<AgentStepKind, ReactNode> = {
   edit: <path d="M10.5 3l2.5 2.5L6.5 12H4V9.5zM9 4.5l2.5 2.5" />,
   run: <path d="M3 4.5l3 3-3 3M7.5 11.5H13" />,
   tool: <path d="M10.6 2.6a3 3 0 0 0-3.8 3.8L3 10.2 5.8 13l3.8-3.8a3 3 0 0 0 3.8-3.8L11.6 7.2 9.6 6.4 8.8 4.4z" />,
+};
+
+/**
+ * The header always shows the matrix orb, so the run reads as one steady process. Each step shows
+ * an orb for its own kind of work, so the live step says what it is doing at a glance.
+ */
+const kindOrb: Record<AgentStepKind, ThinkingOrbVariant> = {
+  think: "sparkle",
+  search: "radar",
+  read: "glance",
+  edit: "scribe",
+  run: "signal",
+  tool: "atom",
 };
 
 /** Size changes: soft, no overshoot. */
@@ -149,13 +163,18 @@ export function AgentTrace({
                 <motion.span
                   key={status}
                   className={styles.stateInner}
-                  initial={{ scale: 0.4, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  exit={{ scale: 0.4, opacity: 0 }}
+                  initial={{ scale: 0.6, opacity: 0, filter: "blur(2px)" }}
+                  animate={{ scale: 1, opacity: 1, filter: "blur(0px)" }}
+                  exit={{ scale: 0.6, opacity: 0, filter: "blur(2px)" }}
                   transition={settle}
                 >
                   {running ? (
-                    <span className={styles.orb} />
+                    <ThinkingOrb
+                      variant="matrix"
+                      size={18}
+                      aria-hidden="true"
+                      role="presentation"
+                    />
                   ) : (
                     <svg width="18" height="18" viewBox="0 0 18 18" className={styles.stateIcon}>
                       <circle cx="9" cy="9" r="9" className={styles.stateBg} />
@@ -321,10 +340,33 @@ function StepRow({ step, last }: { step: AgentStep; last: boolean }) {
       <div className={styles.stepInner}>
         <span className={styles.rail} aria-hidden="true">
           <span className={styles.node}>
-            {live && <span className={styles.ring} />}
-            <svg width="16" height="16" viewBox="0 0 16 16" className={styles.kind}>
-              {kindIcon[kind]}
-            </svg>
+            <AnimatePresence mode="popLayout" initial={false}>
+              {live ? (
+                <motion.span
+                  key="orb"
+                  className={styles.nodeGlyph}
+                  initial={{ scale: 0.6, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 0.6, opacity: 0, filter: "blur(2px)" }}
+                  transition={settle}
+                >
+                  <ThinkingOrb variant={kindOrb[kind]} size={14} aria-hidden="true" role="presentation" />
+                </motion.span>
+              ) : (
+                <motion.span
+                  key="icon"
+                  className={styles.nodeGlyph}
+                  initial={{ scale: 0.6, opacity: 0, filter: "blur(2px)" }}
+                  animate={{ scale: 1, opacity: 1, filter: "blur(0px)" }}
+                  exit={{ scale: 0.6, opacity: 0 }}
+                  transition={settle}
+                >
+                  <svg width="16" height="16" viewBox="0 0 16 16" className={styles.kind}>
+                    {kindIcon[kind]}
+                  </svg>
+                </motion.span>
+              )}
+            </AnimatePresence>
           </span>
           {!last && (
             <span className={styles.line}>

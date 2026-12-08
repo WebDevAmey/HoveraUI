@@ -231,4 +231,16 @@ export const clicks = [
     ],
     master: { drive: 1.0, lowpass: 11000, room: 0.1, roomSize: 0.16 },
   },
+  {
+    id: 'cheers', level: 0.241, name: 'Cheers', category: 'Actions',
+    character: 'Two glasses touching. A pure E6 ring with a slow shimmer from the two glasses being a hair apart in pitch.',
+    use: 'Confirm, like, add to favourites',
+    layers: [
+      { type: 'noise', filter: 'highpass', freq: 4200, q: 0.7, gain: 0.1, attack: 0.001, decay: 0.003, lp: 10000 },
+      // two glasses ~6 Hz apart: the beating gives the clink its shimmer
+      { type: 'modal', attack: 0.0015, partials: [[1318.51, 0.3, 0.3], [3639.1, 0.08, 0.11], [7120, 0.02, 0.05]] },
+      { type: 'modal', attack: 0.0015, partials: [[1324.6, 0.24, 0.26], [3655.8, 0.06, 0.09]] },
+    ],
+    master: { drive: 1.0, lowpass: 11000, room: 0.12, roomSize: 0.2 },
+  },
 ];

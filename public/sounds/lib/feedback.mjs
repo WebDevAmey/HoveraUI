@@ -21,16 +21,12 @@ const glass = (freq, at, gain, decay) => ({
   ],
 });
 
+
 // Pizzicato string: a plucked violin note. Bright harmonics that die almost at
 // once, plus a short wooden body resonance: bouncy and dry, no ringing tail.
 const pizz = (freq, at, gain, decay) => ({
   type: 'modal', at, attack: 0.0015,
   partials: [[freq, gain, decay], [freq * 2, gain * 0.45, decay * 0.55], [freq * 3, gain * 0.2, decay * 0.35], [freq * 4, gain * 0.08, decay * 0.2], [freq * 0.5, gain * 0.12, decay * 0.4]],
-});
-// Celesta: hammered steel plate over a wooden resonator, almost a pure tone.
-const celesta = (freq, at, gain, decay) => ({
-  type: 'modal', at, attack: 0.002,
-  partials: [[freq, gain, decay], [freq * 4, gain * 0.08, decay * 0.18], [freq * 2, gain * 0.05, decay * 0.3]],
 });
 
 export const feedback = [
@@ -135,14 +131,15 @@ export const feedback = [
     master: { drive: 1.04, lowpass: 9000, room: 0.12, roomSize: 0.22 },
   },
   {
-    id: 'tapped', level: 0.284, name: 'Tapped', category: 'Feedback',
-    character: 'Two quick celesta notes, A5 → D6. Short, sweet and certain, like a contactless tap going through.',
+    id: 'tapped', level: 0.338, name: 'Tapped', category: 'Feedback',
+    character: 'A quick synth sweep that locks onto a pure D6, over a soft low thump. Modern, precise, done.',
     use: 'Tap to pay, card added, purchase confirmed',
     layers: [
-      celesta(880.0, 0, 0.4, 0.2),
-      celesta(1174.66, 0.065, 0.42, 0.48),
-      { type: 'tone', freq: 440.0, at: 0.065, gain: 0.05, attack: 0.004, decay: 0.16 },
+      { type: 'tone', freq: 110, to: 70, glide: 0.05, gain: 0.3, attack: 0.002, decay: 0.07 },
+      { type: 'tone', freq: 587.33, to: 1174.66, glide: 0.045, gain: 0.16, attack: 0.004, decay: 0.05 },
+      { type: 'tone', at: 0.045, freq: 1174.66, gain: 0.36, attack: 0.004, decay: 0.34 },
+      { type: 'tone', at: 0.045, freq: 1761.0, gain: 0.05, attack: 0.004, decay: 0.16 },
     ],
-    master: { drive: 1.0, lowpass: 10000, room: 0.1, roomSize: 0.2 },
+    master: { drive: 1.0, lowpass: 9000, room: 0.08, roomSize: 0.18 },
   },
 ];

@@ -21,6 +21,12 @@ const glass = (freq, at, gain, decay) => ({
   ],
 });
 
+// Kalimba tine: strong fundamental, a short buzzy overtone near 5.6x and a thumb "tick".
+const kalimba = (freq, at, gain, decay) => ({
+  type: 'modal', at, attack: 0.002,
+  partials: [[freq, gain, decay], [freq * 5.62, gain * 0.1, decay * 0.12], [freq * 2, gain * 0.05, decay * 0.3]],
+});
+
 export const feedback = [
   {
     id: 'paid', level: 0.27, name: 'Paid', category: 'Feedback',
@@ -93,5 +99,20 @@ export const feedback = [
       { type: 'tone', freq: 246.94, gain: 0.12, attack: 0.006, decay: 0.3 },
     ],
     master: { drive: 1.02, lowpass: 10500, room: 0.16, roomSize: 0.3 },
+  },
+  {
+    id: 'nailed', level: 0.297, name: 'Nailed', category: 'Feedback',
+    character: 'Kalimba arpeggio climbing D5 → F♯5 → A5 → D6, the last note left to ring. Quick, happy and rewarding.',
+    use: 'Correct answer, streak kept, lesson done',
+    layers: [
+      { type: 'noise', filter: 'bandpass', freq: 3000, q: 1.2, gain: 0.04, attack: 0.0008, decay: 0.006, lp: 8000 },
+      kalimba(587.33, 0, 0.34, 0.28),
+      kalimba(739.99, 0.055, 0.34, 0.3),
+      kalimba(880.0, 0.11, 0.34, 0.34),
+      kalimba(1174.66, 0.165, 0.38, 0.72),
+      { type: 'tone', freq: 293.66, gain: 0.08, attack: 0.004, decay: 0.2 },
+      { type: 'modal', at: 0.17, attack: 0.002, partials: [[3520.0, 0.03, 0.22]] },
+    ],
+    master: { drive: 1.02, lowpass: 10500, room: 0.12, roomSize: 0.22 },
   },
 ];

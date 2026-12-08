@@ -1,4 +1,4 @@
-// Premium Clicks — starter collection (20).
+// Premium Clicks — starter collection (20) + everyday clinks (3).
 // Each click is named after a material or object, and its sound comes from that
 // material: wood = fast low partials, glass = high, long, inharmonic ring,
 // felt = lowpassed noise with no ring, metal = bright inharmonic partials.
@@ -219,5 +219,16 @@ export const clicks = [
       { type: 'tone', freq: 92.5, gain: 0.3, decay: 0.09 },
     ],
     master: { drive: 1.2, room: 0.14, roomSize: 0.25 },
+  },
+  {
+    id: 'teaspoon', level: 0.35, name: 'Teaspoon', category: 'Selection',
+    character: 'A spoon tapped once on a porcelain cup. Small, round and bright, with a soft cup hum underneath.',
+    use: 'Checkboxes, toggles, picking an option',
+    layers: [
+      // metal-on-ceramic contact, rounded off so it never ticks hard
+      { type: 'noise', filter: 'bandpass', freq: 5200, q: 1.8, gain: 0.12, attack: 0.0012, decay: 0.004, lp: 9000 },
+      { type: 'modal', attack: 0.0015, partials: [[1479.98, 0.4, 0.16], [3433.6, 0.12, 0.07], [6290, 0.035, 0.035], [739.99, 0.06, 0.09]] },
+    ],
+    master: { drive: 1.0, lowpass: 11000, room: 0.1, roomSize: 0.16 },
   },
 ];

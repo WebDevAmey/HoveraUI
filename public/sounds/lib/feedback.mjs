@@ -21,10 +21,11 @@ const glass = (freq, at, gain, decay) => ({
   ],
 });
 
-// Kalimba tine: strong fundamental, a short buzzy overtone near 5.6x and a thumb "tick".
-const kalimba = (freq, at, gain, decay) => ({
-  type: 'modal', at, attack: 0.002,
-  partials: [[freq, gain, decay], [freq * 5.62, gain * 0.1, decay * 0.12], [freq * 2, gain * 0.05, decay * 0.3]],
+// Pizzicato string: a plucked violin note. Bright harmonics that die almost at
+// once, plus a short wooden body resonance: bouncy and dry, no ringing tail.
+const pizz = (freq, at, gain, decay) => ({
+  type: 'modal', at, attack: 0.0015,
+  partials: [[freq, gain, decay], [freq * 2, gain * 0.45, decay * 0.55], [freq * 3, gain * 0.2, decay * 0.35], [freq * 4, gain * 0.08, decay * 0.2], [freq * 0.5, gain * 0.12, decay * 0.4]],
 });
 // Vibraphone bar: overtones at 4x and 10x, plus a twin fundamental 5 Hz apart
 // so the note gently pulses like a vibraphone's motor tremolo.
@@ -112,19 +113,17 @@ export const feedback = [
     master: { drive: 1.02, lowpass: 10500, room: 0.16, roomSize: 0.3 },
   },
   {
-    id: 'nailed', level: 0.297, name: 'Nailed', category: 'Feedback',
-    character: 'Kalimba arpeggio climbing D5 → F♯5 → A5 → D6, the last note left to ring. Quick, happy and rewarding.',
+    id: 'nailed', level: 0.291, name: 'Nailed', category: 'Feedback',
+    character: 'Three quick pizzicato plucks (F♯5 → A5 → D6) flicked upward, finished with a tiny bubble pop. Bouncy and dry.',
     use: 'Correct answer, streak kept, lesson done',
     layers: [
-      { type: 'noise', filter: 'bandpass', freq: 3000, q: 1.2, gain: 0.04, attack: 0.0008, decay: 0.006, lp: 8000 },
-      kalimba(587.33, 0, 0.34, 0.28),
-      kalimba(739.99, 0.055, 0.34, 0.3),
-      kalimba(880.0, 0.11, 0.34, 0.34),
-      kalimba(1174.66, 0.165, 0.38, 0.72),
-      { type: 'tone', freq: 293.66, gain: 0.08, attack: 0.004, decay: 0.2 },
-      { type: 'modal', at: 0.17, attack: 0.002, partials: [[3520.0, 0.03, 0.22]] },
+      pizz(739.99, 0, 0.36, 0.12),
+      pizz(880.0, 0.05, 0.36, 0.12),
+      pizz(1174.66, 0.1, 0.42, 0.22),
+      // bubble pop: a sine that leaps up an octave in 25 ms
+      { type: 'tone', at: 0.19, freq: 1174.66, to: 2349.32, glide: 0.025, gain: 0.1, attack: 0.002, decay: 0.05 },
     ],
-    master: { drive: 1.02, lowpass: 10500, room: 0.12, roomSize: 0.22 },
+    master: { drive: 1.02, lowpass: 9500, room: 0.1, roomSize: 0.18 },
   },
   {
     id: 'received', level: 0.273, name: 'Received', category: 'Feedback',

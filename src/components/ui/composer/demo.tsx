@@ -31,8 +31,27 @@ async function pickFolder() {
 }
 
 const tools = [
-  { id: "search", label: "Search", hue: "sky" as const },
-  { id: "think", label: "Think", hue: "amber" as const },
+  {
+    id: "search",
+    label: "Search",
+    hue: "sky" as const,
+    icon: (
+      <svg viewBox="0 0 16 16">
+        <circle cx="8" cy="8" r="5.5" />
+        <path d="M2.5 8h11M8 2.5c1.6 1.6 2.4 3.4 2.4 5.5S9.6 11.9 8 13.5M8 2.5C6.4 4.1 5.6 5.9 5.6 8s.8 3.9 2.4 5.5" />
+      </svg>
+    ),
+  },
+  {
+    id: "think",
+    label: "Think",
+    hue: "amber" as const,
+    icon: (
+      <svg viewBox="0 0 16 16">
+        <path d="M8 2.5a4 4 0 0 0-2.3 7.3c.4.3.6.7.6 1.2v.5h3.4V11c0-.5.2-.9.6-1.2A4 4 0 0 0 8 2.5ZM6.6 13.5h2.8" />
+      </svg>
+    ),
+  },
 ];
 
 export default function Demo() {

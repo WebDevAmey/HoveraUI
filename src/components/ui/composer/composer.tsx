@@ -92,16 +92,12 @@ function formatBytes(bytes: number) {
 
 const ext = (name: string) => (name.includes(".") ? name.split(".").pop()!.slice(0, 4).toUpperCase() : "FILE");
 
-/** A small glass sphere: a coloured body, a soft rim, a specular highlight and a contact shadow. */
-function Orb({ hue = "blue", on }: { hue?: ComposerHue; on: boolean }) {
-  const [hi, mid, lo] = HUES[hue];
+/** Fallback glyph for a tool with no icon: a small ring that fills when the tool is on. */
+function ToolDot() {
   return (
-    <span
-      className={styles.orb}
-      data-on={on || undefined}
-      aria-hidden="true"
-      style={{ "--o-hi": hi, "--o-mid": mid, "--o-lo": lo } as CSSProperties}
-    />
+    <svg viewBox="0 0 16 16" aria-hidden="true" className={styles.toolDot}>
+      <circle cx="8" cy="8" r="3.25" />
+    </svg>
   );
 }
 
@@ -582,8 +578,15 @@ export function Composer({
                 style={{ "--t-hi": hi, "--t-mid": mid, "--t-lo": lo } as CSSProperties}
                 onClick={() => setActive((list) => (on ? list.filter((t) => t !== tool.id) : [...list, tool.id]))}
               >
-                {tool.icon ?? <Orb hue={tool.hue} on={on} />}
+                <span className={styles.toolIcon} aria-hidden="true">
+                  {tool.icon ?? <ToolDot />}
+                </span>
                 {tool.label}
+                <span className={styles.toolClose} aria-hidden="true">
+                  <svg viewBox="0 0 16 16">
+                    <path d="M5 5l6 6M11 5l-6 6" />
+                  </svg>
+                </span>
               </button>
             );
           })}

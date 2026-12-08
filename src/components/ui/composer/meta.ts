@@ -3,7 +3,7 @@ import type { ComponentMeta } from "@/registry/types";
 const meta: ComponentMeta = {
   slug: "composer",
   name: "Composer",
-  description: "A message box with glass-orb tool pills, a send button that turns into Stop, and a quiet footer for branch, project folder, usage and model",
+  description: "A message box with icon tool pills that tint and grow a cross when on, a send button that turns into Stop, and a quiet footer for branch, project folder, usage and model",
   category: "essentials",
   material: "Essential",
   exports: ["Composer"],
@@ -11,7 +11,7 @@ const meta: ComponentMeta = {
     { name: "onSend", type: "(message, signal) => Promise<void> | void", description: "Gets { text, files, tools }. Return a promise to show Stop until it settles; signal aborts when Stop is pressed." },
     { name: "onStop", type: "() => void", description: "Called when Stop is pressed or Escape is hit while sending." },
     { name: "placeholder", type: "string", default: '"Write a message…"', description: "Hint in the empty box." },
-    { name: "tools", type: "{ id, label, hue?, icon? }[]", description: "Toggle pills in the toolbar. Their ids are sent with the message." },
+    { name: "tools", type: "{ id, label, hue?, icon? }[]", description: "Toggle pills in the toolbar: a line icon (a small ring when none is given) and a label, tinted with hue when on. Their ids are sent with the message." },
     { name: "defaultTools", type: "string[]", description: "Tool ids switched on at first." },
     { name: "commands", type: "{ id, label, hint?, insert? }[]", description: "Typing / at the start opens these. insert fills the box; otherwise onCommand runs." },
     { name: "onCommand", type: "(id: string) => void", description: "Runs a command that has no insert text." },
@@ -43,7 +43,7 @@ const meta: ComponentMeta = {
   accessibility: [
     "Enter sends and Shift+Enter adds a line; Escape stops a reply in progress. Text being composed with an input method is never sent early.",
     "With commands, the box is a combobox: arrows move through the list, Enter or Tab picks, Escape closes it.",
-    "Tool pills are toggle buttons with aria-pressed; the orb is decoration and hidden from screen readers. Attach, Remove, Send and Stop all have names.",
+    "Tool pills are toggle buttons with aria-pressed; their icon and cross are decoration and hidden from screen readers. Attach, Remove, Send and Stop all have names.",
     "The branch and model menus are listboxes opened by a button: arrows move, Enter picks, Escape closes, and focus returns to the button. Usage is a meter with its percentage and limit.",
     "Typing and growing never animate. Only state changes do: the send button filling, Stop arriving, attachments and the command menu.",
     "Reduced motion drops the scaling, the orbiting ring and the icon blur.",

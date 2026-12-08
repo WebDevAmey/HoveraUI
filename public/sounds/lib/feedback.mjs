@@ -26,6 +26,12 @@ const kalimba = (freq, at, gain, decay) => ({
   type: 'modal', at, attack: 0.002,
   partials: [[freq, gain, decay], [freq * 5.62, gain * 0.1, decay * 0.12], [freq * 2, gain * 0.05, decay * 0.3]],
 });
+// Vibraphone bar: overtones at 4x and 10x, plus a twin fundamental 5 Hz apart
+// so the note gently pulses like a vibraphone's motor tremolo.
+const vibes = (freq, at, gain, decay) => ({
+  type: 'modal', at, attack: 0.004,
+  partials: [[freq, gain * 0.6, decay], [freq + 5, gain * 0.45, decay * 0.95], [freq * 4, gain * 0.1, decay * 0.35], [freq * 10, gain * 0.02, decay * 0.1]],
+});
 
 export const feedback = [
   {
@@ -114,5 +120,18 @@ export const feedback = [
       { type: 'modal', at: 0.17, attack: 0.002, partials: [[3520.0, 0.03, 0.22]] },
     ],
     master: { drive: 1.02, lowpass: 10500, room: 0.12, roomSize: 0.22 },
+  },
+  {
+    id: 'received', level: 0.273, name: 'Received', category: 'Feedback',
+    character: 'Vibraphone pickup on A4 into a warm, pulsing D major chord (D5 · F♯5 · A5) over a soft low D.',
+    use: 'Money received, cashback, refund issued',
+    layers: [
+      vibes(440.0, 0, 0.34, 0.4),
+      vibes(587.33, 0.13, 0.3, 1.0),
+      vibes(739.99, 0.135, 0.24, 0.95),
+      vibes(880.0, 0.14, 0.2, 0.9),
+      { type: 'tone', freq: 146.83, at: 0.13, gain: 0.08, attack: 0.008, decay: 0.32 },
+    ],
+    master: { drive: 1.0, lowpass: 9000, room: 0.14, roomSize: 0.26 },
   },
 ];

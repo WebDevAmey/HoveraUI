@@ -29,6 +29,7 @@ const zoom: Record<string, number> = {
   "onboarding-checklist": 0.72,
   "glaze-nav": 0.42,
   "pricing-table": 0.46,
+  "newsletter-signup": 0.84,
 };
 
 export default function ComponentsIndex() {

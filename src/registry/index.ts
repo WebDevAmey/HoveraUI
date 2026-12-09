@@ -47,6 +47,8 @@ import rulerSidebarMeta from "@/components/ui/ruler-sidebar/meta";
 import rulerSidebarDemo from "@/components/ui/ruler-sidebar/demo";
 import anchorPopoverMeta from "@/components/ui/anchor-popover/meta";
 import anchorPopoverDemo from "@/components/ui/anchor-popover/demo";
+import newsletterSignupMeta from "@/components/ui/newsletter-signup/meta";
+import newsletterSignupDemo from "@/components/ui/newsletter-signup/demo";
 import dateCalendarMeta from "@/components/ui/date-calendar/meta";
 import dateCalendarDemo from "@/components/ui/date-calendar/demo";
 import fileUploadMeta from "@/components/ui/file-upload/meta";
@@ -89,6 +91,7 @@ export const registry: Entry[] = [
   { meta: softSwitchMeta, Demo: softSwitchDemo },
   { meta: copyFieldMeta, Demo: copyFieldDemo },
   { meta: codeInputMeta, Demo: codeInputDemo },
+  { meta: newsletterSignupMeta, Demo: newsletterSignupDemo },
   { meta: dateCalendarMeta, Demo: dateCalendarDemo },
   { meta: fileUploadMeta, Demo: fileUploadDemo },
   { meta: authCardMeta, Demo: authCardDemo },

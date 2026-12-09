@@ -1,0 +1,449 @@
+.root {
+  --ns-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --ns-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ns-green: #1f9d5a;
+  --ns-red: #d0473a;
+
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  max-width: 420px;
+  font-family: var(--hv-font-sans);
+  color: var(--hv-ink);
+}
+
+.form {
+  margin: 0;
+}
+
+.field {
+  position: relative;
+  height: 50px;
+  border-radius: 14px;
+  background: var(--hv-raised);
+  box-shadow:
+    inset 0 0 0 1px var(--hv-line-strong),
+    0 1px 2px rgb(20 20 30 / 0.04),
+    0 6px 16px -12px rgb(20 20 30 / 0.2);
+  transition: box-shadow 220ms var(--ns-ease);
+}
+
+.field:focus-within {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--hv-ink) 45%, transparent),
+    0 0 0 4px color-mix(in oklab, var(--hv-ink) 7%, transparent),
+    0 6px 16px -12px rgb(20 20 30 / 0.2);
+}
+
+.field[data-invalid] {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--ns-red) 60%, transparent),
+    0 0 0 4px color-mix(in oklab, var(--ns-red) 10%, transparent);
+}
+
+.root[data-status="done"] .field {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--ns-green) 40%, transparent),
+    0 0 0 4px color-mix(in oklab, var(--ns-green) 8%, transparent);
+  transition-duration: 420ms;
+}
+
+.entry,
+.success {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding: 5px 5px 5px 12px;
+}
+
+/* ---------- Envelope ---------- */
+
+.icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  color: var(--hv-ink-3);
+  cursor: text;
+  transition: color 200ms ease, transform 360ms var(--ns-pop);
+}
+
+.icon svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+
+.flap {
+  transform-origin: 10px 6px;
+  transition: transform 320ms var(--ns-ease);
+}
+
+.field:focus-within .icon {
+  color: var(--hv-ink);
+  transform: rotate(-6deg);
+}
+
+/* The flap lifts open while you type into the field. */
+.field:focus-within .flap {
+  transform: scaleY(-0.7) translateY(2px);
+}
+
+.field[data-valid] .icon {
+  color: var(--ns-green);
+  transform: rotate(0deg) scale(1.06);
+}
+
+.field[data-valid] .flap {
+  transform: none;
+}
+
+.field[data-invalid] .icon {
+  color: var(--ns-red);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 15px;
+  outline: none;
+}
+
+.input::placeholder {
+  color: var(--hv-ink-3);
+  transition: opacity 200ms ease, transform 260ms var(--ns-ease);
+}
+
+.input:focus::placeholder {
+  opacity: 0.55;
+}
+
+/* ---------- Button ---------- */
+
+.button {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--hv-sunken);
+  box-shadow: inset 0 0 0 1px var(--hv-line);
+  color: var(--hv-ink-2);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  outline: none;
+  transition: background-color 240ms ease, color 240ms ease, box-shadow 240ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.button[data-ready],
+.button[data-sending] {
+  background: linear-gradient(#3a3a40, #17171a);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), inset 0 0 0 1px #0d0d0f, 0 2px 6px -2px rgb(0 0 0 / 0.35);
+  color: #fafafa;
+}
+
+.button[data-sending] {
+  padding: 0;
+  width: 40px;
+  cursor: progress;
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--hv-accent);
+  outline-offset: 2px;
+}
+
+.buttonLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.arrow {
+  width: 12px;
+  height: 12px;
+  margin-right: -2px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  transform: translateX(-6px);
+  transition: opacity 200ms ease, transform 280ms var(--ns-ease);
+}
+
+.button[data-ready] .arrow {
+  opacity: 1;
+  transform: none;
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1.75px solid rgb(255 255 255 / 0.22);
+  border-top-color: #fff;
+  animation: spin 640ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+/* ---------- Success ---------- */
+
+.success {
+  gap: 10px;
+  padding-left: 10px;
+  padding-right: 6px;
+}
+
+.badge {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--ns-green);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25), 0 3px 8px -3px color-mix(in oklab, var(--ns-green) 70%, transparent);
+  animation: pop 520ms var(--ns-pop) 160ms both;
+}
+
+.badge svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.badge path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 360ms var(--ns-ease) 360ms forwards;
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.successText {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.undo {
+  height: 34px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--hv-ink-3);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: color 160ms ease, background-color 160ms ease;
+}
+
+.undo:focus-visible {
+  outline: 2px solid var(--hv-accent);
+  outline-offset: 1px;
+}
+
+.plane {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: var(--hv-ink);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.plane path:first-child {
+  fill: var(--hv-raised);
+}
+
+/* ---------- Footer ---------- */
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 24px;
+}
+
+.messageSlot {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.message {
+  margin: 0;
+  padding-left: 2px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--hv-ink-3);
+  text-wrap: pretty;
+}
+
+.message[data-tone="error"] {
+  color: var(--ns-red);
+}
+
+.message[data-tone="done"] {
+  color: var(--hv-ink-2);
+}
+
+.message strong {
+  font-weight: 600;
+  color: var(--hv-ink);
+}
+
+.social {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.avatars {
+  display: inline-flex;
+  padding-left: 6px;
+}
+
+.avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-left: -6px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--hv-sunken);
+  box-shadow: 0 0 0 2px var(--hv-raised);
+  color: var(--hv-ink-2);
+  font-size: 9.5px;
+  font-weight: 650;
+  transition: transform 260ms var(--ns-pop);
+}
+
+.avatar > :global(img) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.you {
+  z-index: 5;
+  background: var(--ns-green);
+  color: #fff;
+  font-size: 8px;
+}
+
+.count {
+  font-size: 12.5px;
+  color: var(--hv-ink-3);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.count > span {
+  color: var(--hv-ink-2);
+  font-weight: 600;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .button[data-ready]:hover .arrow {
+    transform: translateX(2px);
+  }
+
+  .undo:hover {
+    color: var(--hv-ink);
+    background: var(--hv-sunken);
+  }
+
+  .avatars:hover .avatar:nth-child(2) {
+    transform: translateX(3px);
+  }
+
+  .avatars:hover .avatar:nth-child(3) {
+    transform: translateX(6px);
+  }
+
+  .avatars:hover .avatar:nth-child(4),
+  .avatars:hover .avatar:nth-child(5) {
+    transform: translateX(9px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icon,
+  .flap,
+  .arrow,
+  .avatar {
+    transition-duration: 0ms;
+  }
+
+  .field:focus-within .icon,
+  .field:focus-within .flap {
+    transform: none;
+  }
+
+  .badge,
+  .badge path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+
+  .spinner {
+    animation-duration: 1.6s;
+  }
+}

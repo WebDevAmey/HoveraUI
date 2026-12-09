@@ -29,6 +29,13 @@ const pizz = (freq, at, gain, decay) => ({
   partials: [[freq, gain, decay], [freq * 2, gain * 0.45, decay * 0.55], [freq * 3, gain * 0.2, decay * 0.35], [freq * 4, gain * 0.08, decay * 0.2], [freq * 0.5, gain * 0.12, decay * 0.4]],
 });
 
+// Handpan note: a steel dome tuned so the octave and the fifth above ring with
+// the fundamental; struck softly with the hand, so it blooms rather than pings.
+const handpan = (freq, at, gain, decay) => ({
+  type: 'modal', at, attack: 0.008,
+  partials: [[freq, gain, decay], [freq * 2, gain * 0.3, decay * 0.7], [freq * 3, gain * 0.1, decay * 0.45]],
+});
+
 export const feedback = [
   {
     id: 'paid', level: 0.27, name: 'Paid', category: 'Feedback',
@@ -141,5 +148,18 @@ export const feedback = [
       { type: 'tone', at: 0.045, freq: 1761.0, gain: 0.05, attack: 0.004, decay: 0.16 },
     ],
     master: { drive: 1.0, lowpass: 9000, room: 0.08, roomSize: 0.18 },
+  },
+  {
+    id: 'welcome', level: 0.32, name: 'Welcome', category: 'Feedback',
+    character: 'A soft handpan: the low centre note (D3) under two warm notes, A4 then D5. Calm, open and friendly.',
+    use: 'Signed in, onboarding start, welcome back',
+    layers: [
+      // the hand: a soft, low skin-on-steel touch
+      { type: 'noise', filter: 'lowpass', freq: 900, q: 0.7, gain: 0.08, attack: 0.002, decay: 0.02 },
+      handpan(146.83, 0, 0.22, 0.6),
+      handpan(440.0, 0.02, 0.3, 0.6),
+      handpan(587.33, 0.2, 0.34, 0.85),
+    ],
+    master: { drive: 1.0, lowpass: 8000, room: 0.14, roomSize: 0.28 },
   },
 ];

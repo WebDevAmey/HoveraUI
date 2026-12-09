@@ -8,6 +8,12 @@ export type Release = {
 /** Newest first. Earlier entries summarise CHANGELOG.md. */
 export const releases: Release[] = [
   {
+    date: "2026-12-09",
+    title: "Glaze Nav, Pricing Table, Newsletter Signup and Page Feedback",
+    body: "Four pieces every website needs. Glaze Nav is a floating, glazed navigation bar with a highlight that glides under the pointer, menus that morph into one another, a ⌘K key and a bar that steps aside while you read. Pricing Table rolls its prices like an odometer when you switch to yearly and rings the plan you pick. Newsletter Signup opens its envelope as you type, turns into a spinner while sending and sends a paper plane off when you join. Page Feedback asks if a page helped, throws a few sparks when you vote, and opens quick reasons and a note.",
+    tags: ["Release"],
+  },
+  {
     date: "2026-12-08",
     title: "Command Menu, Stream Message and Onboarding Checklist",
     body: "Command Menu is a palette whose matched letters light up, with a highlight that glides between rows and nested pages that slide in. Stream Message shows an AI reply word by word out of a soft blur, with a reasoning fold, source cards and copy, retry and rating. Onboarding Checklist fills a ring as steps are checked off and opens the next one by itself. Agent Trace is rebuilt as a card with a rolling headline, steps that grow in smoothly and tool output you can open. These four use Motion for their springs.",

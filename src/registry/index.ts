@@ -79,6 +79,8 @@ import agentTraceMeta from "@/components/ui/agent-trace/meta";
 import agentTraceDemo from "@/components/ui/agent-trace/demo";
 import thinkingOrbMeta from "@/components/ui/thinking-orb/meta";
 import thinkingOrbDemo from "@/components/ui/thinking-orb/demo";
+import pageFeedbackMeta from "@/components/ui/page-feedback/meta";
+import pageFeedbackDemo from "@/components/ui/page-feedback/demo";
 import toastStackMeta from "@/components/ui/toast-stack/meta";
 import toastStackDemo from "@/components/ui/toast-stack/demo";
 
@@ -122,6 +124,7 @@ export const registry: Entry[] = [
   { meta: rulerSidebarMeta, Demo: rulerSidebarDemo },
   { meta: anchorPopoverMeta, Demo: anchorPopoverDemo },
   { meta: toastStackMeta, Demo: toastStackDemo },
+  { meta: pageFeedbackMeta, Demo: pageFeedbackDemo },
   { meta: thinkingOrbMeta, Demo: thinkingOrbDemo },
   { meta: agentTraceMeta, Demo: agentTraceDemo },
   { meta: streamMessageMeta, Demo: streamMessageDemo },

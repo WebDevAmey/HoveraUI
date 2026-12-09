@@ -2,6 +2,15 @@
 
 All notable changes to the Hovera UI registry and site.
 
+## 2026-12-09 — Glaze Nav, Pricing Table, Newsletter Signup and Page Feedback
+
+### Added
+
+- `glaze-nav`: a floating, glazed site navigation bar. A highlight glides under the pointer, menus morph from one to the next with their content sliding the way you moved, the current page carries a lit dot, ⌘K dips the search keys, the bar steps aside while you read down and returns on the way up, a hairline fills with reading progress, and on narrow screens the links fold into a sheet.
+- `pricing-table`: pricing cards with a billing switch. The thumb glides, the saving tag pops with a glint, prices roll digit by digit like an odometer, the old price is struck through, and the chosen plan wears a ring that glides from card to card.
+- `newsletter-signup`: an email signup. The envelope opens on focus, the button wakes once the address looks right and shrinks into a spinner while sending, a mistake shakes the field, and joining sends a paper plane off while the reader count ticks up by one.
+- `page-feedback`: "Was this helpful?" for docs pages. Thumbs lean the way they vote, a picked thumb throws a few sparks, a fold opens with quick reasons and a note whose ring fills as you write, and the thank-you settles in with a heartbeat.
+
 ## 2026-12-08 — Command Menu, Stream Message and Onboarding Checklist
 
 ### Added

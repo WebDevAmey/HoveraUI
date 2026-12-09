@@ -1,0 +1,482 @@
+.root {
+  --pf-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --pf-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --pf-green: #1f9d5a;
+  --pf-red: #d0473a;
+  --pf-amber: #c98a12;
+  --pf-tint: var(--hv-ink);
+
+  width: 100%;
+  max-width: 460px;
+  padding: 12px 12px 12px 16px;
+  overflow: hidden;
+  background: var(--hv-raised);
+  box-shadow: inset 0 0 0 1px var(--hv-line), 0 1px 2px rgb(20 20 30 / 0.04), 0 10px 24px -18px rgb(20 20 30 / 0.22);
+  font-family: var(--hv-font-sans);
+  color: var(--hv-ink);
+}
+
+.root[data-vote="up"] {
+  --pf-tint: var(--pf-green);
+}
+
+.root[data-vote="down"] {
+  --pf-tint: var(--pf-red);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.question {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 550;
+}
+
+.thumbs {
+  display: flex;
+  gap: 6px;
+}
+
+/* ---------- Thumbs ---------- */
+
+.thumb {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px 0 10px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--hv-sunken);
+  box-shadow: inset 0 0 0 1px var(--hv-line);
+  color: var(--hv-ink-2);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 550;
+  cursor: pointer;
+  outline: none;
+  transition:
+    background-color 220ms ease,
+    color 220ms ease,
+    box-shadow 220ms ease,
+    opacity 220ms ease,
+    transform 140ms var(--pf-ease);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.thumb:active {
+  transform: scale(0.95);
+}
+
+.thumb:focus-visible {
+  outline: 2px solid var(--hv-accent);
+  outline-offset: 2px;
+}
+
+.thumb[data-on] {
+  background: color-mix(in oklab, var(--pf-tint) 12%, var(--hv-raised));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--pf-tint) 40%, transparent);
+  color: var(--pf-tint);
+}
+
+.thumb[data-dim] {
+  opacity: 0.55;
+}
+
+.thumbIcon {
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+}
+
+.thumbIcon svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  transition: transform 360ms var(--pf-pop), fill 200ms ease;
+}
+
+.thumb[data-kind="down"] .thumbIcon svg {
+  transform: scaleY(-1);
+}
+
+.thumb[data-on] .thumbIcon svg {
+  fill: color-mix(in oklab, currentColor 22%, transparent);
+}
+
+.burst {
+  position: absolute;
+  left: 18px;
+  top: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.spark {
+  position: absolute;
+  left: -2px;
+  top: -2px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--pf-tint);
+}
+
+/* ---------- Fold ---------- */
+
+.fold {
+  overflow: hidden;
+}
+
+.foldInner {
+  display: grid;
+  gap: 10px;
+  padding-top: 12px;
+}
+
+.reasons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--hv-sunken);
+  box-shadow: inset 0 0 0 1px var(--hv-line);
+  color: var(--hv-ink-2);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  outline: none;
+  transition: background-color 200ms ease, color 200ms ease, box-shadow 200ms ease, padding 260ms var(--pf-ease), transform 140ms var(--pf-ease);
+}
+
+.chip:active {
+  transform: scale(0.96);
+}
+
+.chip:focus-visible {
+  outline: 2px solid var(--hv-accent);
+  outline-offset: 2px;
+}
+
+.chipTick {
+  display: grid;
+  place-items: center;
+  width: 0;
+  height: 14px;
+  overflow: hidden;
+  transition: width 260ms var(--pf-ease), margin 260ms var(--pf-ease);
+}
+
+.chipTick svg {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.chipTick path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 260ms var(--pf-ease) 60ms;
+}
+
+.chip[data-on] {
+  padding-left: 9px;
+  background: var(--hv-ink);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
+  color: #fafafa;
+}
+
+.chip[data-on] .chipTick {
+  width: 14px;
+  margin-right: 4px;
+}
+
+.chip[data-on] .chipTick path {
+  stroke-dashoffset: 0;
+}
+
+.noteWrap {
+  position: relative;
+}
+
+.note {
+  display: block;
+  width: 100%;
+  min-height: 64px;
+  padding: 10px 36px 10px 12px;
+  resize: none;
+  field-sizing: content;
+  max-height: 160px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--hv-sunken);
+  box-shadow: inset 0 0 0 1px var(--hv-line);
+  color: inherit;
+  font: inherit;
+  font-size: 13.5px;
+  line-height: 1.5;
+  outline: none;
+  transition: box-shadow 200ms var(--pf-ease), background-color 200ms ease;
+}
+
+.note::placeholder {
+  color: var(--hv-ink-3);
+}
+
+.note:focus {
+  background: var(--hv-raised);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--hv-ink) 40%, transparent), 0 0 0 4px color-mix(in oklab, var(--hv-ink) 6%, transparent);
+}
+
+/* ---------- Character ring ---------- */
+
+.meter {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  opacity: 0;
+  transform: scale(0.7);
+  transition: opacity 200ms ease, transform 260ms var(--pf-pop);
+}
+
+.meter[data-show] {
+  opacity: 1;
+  transform: none;
+}
+
+.meter svg {
+  position: absolute;
+  inset: 0;
+  rotate: -90deg;
+  fill: none;
+  stroke-width: 2;
+}
+
+.meterTrack {
+  stroke: var(--hv-line-strong);
+}
+
+.meterFill {
+  stroke: var(--hv-ink-2);
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--used));
+  transition: stroke-dashoffset 200ms var(--pf-ease), stroke 200ms ease;
+}
+
+.meter[data-near] {
+  transform: scale(1.25);
+}
+
+.meter[data-near] .meterFill {
+  stroke: var(--pf-amber);
+}
+
+.meterCount {
+  position: relative;
+  font-size: 7.5px;
+  font-weight: 650;
+  color: var(--pf-amber);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Actions ---------- */
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.hint,
+.error {
+  font-size: 12px;
+  color: var(--hv-ink-3);
+}
+
+.hint kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 17px;
+  height: 18px;
+  margin-right: 2px;
+  padding: 0 3px;
+  border-radius: 5px;
+  background: var(--hv-sunken);
+  box-shadow: inset 0 0 0 1px var(--hv-line), inset 0 -1px 0 var(--hv-line-strong);
+  font-family: inherit;
+  font-size: 10.5px;
+}
+
+.error {
+  color: var(--pf-red);
+}
+
+.send {
+  display: grid;
+  place-items: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: linear-gradient(#3a3a40, #17171a);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), inset 0 0 0 1px #0d0d0f, 0 2px 6px -2px rgb(0 0 0 / 0.35);
+  color: #fafafa;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+}
+
+.send[data-sending] {
+  width: 34px;
+  padding: 0;
+  cursor: progress;
+}
+
+.send:focus-visible {
+  outline: 2px solid var(--hv-accent);
+  outline-offset: 2px;
+}
+
+.spinner {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1.75px solid rgb(255 255 255 / 0.22);
+  border-top-color: #fff;
+  animation: spin 640ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+/* ---------- Thanks ---------- */
+
+.thanks {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+  font-size: 14px;
+  color: var(--hv-ink-2);
+}
+
+.heart {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: color-mix(in oklab, #e5484d 12%, var(--hv-raised));
+  color: #e5484d;
+}
+
+.heart svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+  animation: beat 900ms var(--pf-ease) 220ms both;
+}
+
+@keyframes beat {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  35% {
+    transform: scale(1.18);
+    opacity: 1;
+  }
+  55% {
+    transform: scale(0.94);
+  }
+  75% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* ---------- Hover ---------- */
+
+@media (hover: hover) and (pointer: fine) {
+  .thumb:not([data-on]):hover {
+    background: var(--hv-raised);
+    color: var(--hv-ink);
+    box-shadow: inset 0 0 0 1px var(--hv-line-strong), 0 2px 6px -3px rgb(20 20 30 / 0.2);
+    opacity: 1;
+  }
+
+  /* Each thumb leans the way it votes. */
+  .thumb[data-kind="up"]:not([data-on]):hover .thumbIcon svg {
+    transform: rotate(-14deg) translateY(-1px);
+  }
+
+  .thumb[data-kind="down"]:not([data-on]):hover .thumbIcon svg {
+    transform: scaleY(-1) rotate(14deg) translateY(-1px);
+  }
+
+  .chip:not([data-on]):hover {
+    color: var(--hv-ink);
+    box-shadow: inset 0 0 0 1px var(--hv-line-strong);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thumbIcon svg,
+  .chip,
+  .chipTick,
+  .chipTick path,
+  .meter,
+  .meterFill {
+    transition-duration: 0ms;
+  }
+
+  .heart svg {
+    animation: none;
+  }
+
+  .spark {
+    display: none;
+  }
+}

@@ -17,7 +17,7 @@ export function Hero() {
           className="rise press inline-flex items-center gap-2 rounded-full border border-line bg-surface py-1 pl-1.5 pr-3.5 text-[13px] text-ink-2 transition-[color,border-color,transform] hover:border-line-strong hover:text-ink"
         >
           <span className="rounded-full bg-ink px-2 py-0.5 text-[11.5px] font-medium text-canvas">New</span>
-          Command Menu, Stream Message and more, {registry.length} components in all
+          Glaze Nav, Pricing Table and more, {registry.length} components in all
         </Link>
         <h1
           id="hero-title"

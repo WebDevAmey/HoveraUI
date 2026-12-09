@@ -22,13 +22,6 @@ const glass = (freq, at, gain, decay) => ({
 });
 
 
-// Pizzicato string: a plucked violin note. Bright harmonics that die almost at
-// once, plus a short wooden body resonance: bouncy and dry, no ringing tail.
-const pizz = (freq, at, gain, decay) => ({
-  type: 'modal', at, attack: 0.0015,
-  partials: [[freq, gain, decay], [freq * 2, gain * 0.45, decay * 0.55], [freq * 3, gain * 0.2, decay * 0.35], [freq * 4, gain * 0.08, decay * 0.2], [freq * 0.5, gain * 0.12, decay * 0.4]],
-});
-
 // Handpan note: a steel dome tuned so the octave and the fifth above ring with
 // the fundamental; struck softly with the hand, so it blooms rather than pings.
 const handpan = (freq, at, gain, decay) => ({
@@ -114,19 +107,6 @@ export const feedback = [
       { type: 'tone', freq: 246.94, gain: 0.12, attack: 0.006, decay: 0.3 },
     ],
     master: { drive: 1.02, lowpass: 10500, room: 0.16, roomSize: 0.3 },
-  },
-  {
-    id: 'nailed', level: 0.291, name: 'Nailed', category: 'Feedback',
-    character: 'Three quick pizzicato plucks (F♯5 → A5 → D6) flicked upward, finished with a tiny bubble pop. Bouncy and dry.',
-    use: 'Correct answer, streak kept, lesson done',
-    layers: [
-      pizz(739.99, 0, 0.36, 0.12),
-      pizz(880.0, 0.05, 0.36, 0.12),
-      pizz(1174.66, 0.1, 0.42, 0.22),
-      // bubble pop: a sine that leaps up an octave in 25 ms
-      { type: 'tone', at: 0.19, freq: 1174.66, to: 2349.32, glide: 0.025, gain: 0.1, attack: 0.002, decay: 0.05 },
-    ],
-    master: { drive: 1.02, lowpass: 9500, room: 0.1, roomSize: 0.18 },
   },
   {
     id: 'received', level: 0.291, name: 'Received', category: 'Feedback',

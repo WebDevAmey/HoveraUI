@@ -16,7 +16,7 @@ const NOTES = {
   carbon: 'F♯4 · thock', obsidian: 'B5 · glass, F♯2 weight', paid: 'E5 → B5', landed: 'D5 → A5 → F♯6',
   sent: 'D6 · after a swoosh', done: 'A4 → D5 · wood', declined: 'B4 → F♯4 · soft fall', arrived: 'B5 → E6 · glass, B3 body',
   teaspoon: 'F♯6 · cup, F♯5 hum', cheers: 'E6 · two glasses', coin: 'B6 · clink and settle',
-  nailed: 'F♯5 → A5 → D6 · pizzicato', received: 'D5 → A5 · steel pan', tapped: 'D6 · synth sweep, low thump', welcome: 'D3 · A4 → D5 · handpan', bookmarked: 'A6 → D6 · music box',
+  received: 'D5 → A5 · steel pan', tapped: 'D6 · synth sweep, low thump', welcome: 'D3 · A4 → D5 · handpan', bookmarked: 'A6 → D6 · music box',
 };
 // Keycap colour per material: [colour, lift, light key?, glow].
 // The keycap art is near-black; a `color` blend layer gives it the hue and a
@@ -51,7 +51,6 @@ const KEYS = {
   teaspoon: ['#e6ebf1', 0.74, 1, '#f2f6fb'],
   cheers: ['#f2b2a0', 0.5, 1, '#ffcdbf'],
   coin: ['#c98a4b', 0.3, 0, '#f0b47a'],
-  nailed: ['#84cc16', 0.2, 0, '#bef264'],
   received: ['#0d9488', 0.1, 0, '#5eead4'],
   tapped: ['#a7f3d0', 0.62, 1, '#bbf7d0'],
   welcome: ['#566a85', 0.1, 0, '#a9bcd6'],

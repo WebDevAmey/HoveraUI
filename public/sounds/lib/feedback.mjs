@@ -35,6 +35,12 @@ const handpan = (freq, at, gain, decay) => ({
   type: 'modal', at, attack: 0.008,
   partials: [[freq, gain, decay], [freq * 2, gain * 0.3, decay * 0.7], [freq * 3, gain * 0.1, decay * 0.45]],
 });
+// Music box tine: a near-pure comb note with a faint high overtone; a pair
+// tuned a hair apart gives the gentle shimmer of a real comb.
+const musicbox = (freq, at, gain, decay) => ({
+  type: 'modal', at, attack: 0.0015,
+  partials: [[freq, gain * 0.6, decay], [freq + 2.5, gain * 0.4, decay * 0.9], [freq * 5.9, gain * 0.05, decay * 0.12]],
+});
 
 export const feedback = [
   {
@@ -161,5 +167,19 @@ export const feedback = [
       handpan(587.33, 0.2, 0.34, 0.85),
     ],
     master: { drive: 1.0, lowpass: 8000, room: 0.14, roomSize: 0.28 },
+  },
+  {
+    id: 'bookmarked', level: 0.295, name: 'Bookmarked', category: 'Feedback',
+    character: 'Two music box notes stepping down (A6 → D6), delicate and shimmering, like setting something aside for later.',
+    use: 'Saved to wishlist, favourite, read later',
+    layers: [
+      // the pin plucking the comb: tiny and bright, kept soft
+      { type: 'noise', filter: 'highpass', freq: 5000, q: 0.7, gain: 0.05, attack: 0.0008, decay: 0.003, lp: 10000 },
+      musicbox(1760.0, 0, 0.36, 0.38),
+      { type: 'noise', filter: 'highpass', freq: 5000, q: 0.7, gain: 0.04, attack: 0.0008, decay: 0.003, lp: 10000, at: 0.11 },
+      musicbox(1174.66, 0.11, 0.4, 0.62),
+      { type: 'tone', at: 0.11, freq: 293.66, gain: 0.05, attack: 0.006, decay: 0.2 },
+    ],
+    master: { drive: 1.0, lowpass: 10000, room: 0.12, roomSize: 0.22 },
   },
 ];

@@ -1,0 +1,492 @@
+.root {
+  --pt-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --pt-roll: cubic-bezier(0.32, 0.72, 0, 1);
+  --pt-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --pt-green: #1f9d5a;
+
+  display: grid;
+  gap: 22px;
+  width: 100%;
+  container-type: inline-size;
+  font-family: var(--hv-font-sans);
+  color: var(--hv-ink);
+}
+
+/* ---------- Billing switch ---------- */
+
+.switchRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.switch {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--hv-sunken);
+  box-shadow: inset 0 0 0 1px var(--hv-line), inset 0 1px 2px rgb(0 0 0 / 0.04);
+}
+
+.option {
+  position: relative;
+  height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--hv-ink-3);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 550;
+  cursor: pointer;
+  outline: none;
+  transition: color 180ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.option[data-on] {
+  color: var(--hv-ink);
+}
+
+.option:focus-visible {
+  outline: 2px solid var(--hv-accent);
+  outline-offset: 1px;
+}
+
+.thumb {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--hv-raised);
+  box-shadow: 0 1px 2px rgb(20 20 30 / 0.08), 0 2px 6px -2px rgb(20 20 30 / 0.12), inset 0 0 0 0.5px rgb(20 20 30 / 0.06);
+}
+
+.optionLabel {
+  position: relative;
+}
+
+.save {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--pt-green) 12%, transparent);
+  color: var(--pt-green);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.save[data-on] {
+  background:
+    linear-gradient(105deg, transparent 30%, rgb(255 255 255 / 0.55) 50%, transparent 70%) 200% 0 / 250% 100% no-repeat,
+    color-mix(in oklab, var(--pt-green) 14%, transparent);
+  animation: glint 900ms var(--pt-ease) 120ms both;
+}
+
+@keyframes glint {
+  from {
+    background-position: 200% 0, 0 0;
+  }
+  to {
+    background-position: -100% 0, 0 0;
+  }
+}
+
+/* ---------- Cards ---------- */
+
+.plans {
+  display: grid;
+  grid-template-columns: repeat(var(--count, 3), minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plan {
+  --pt-surface: var(--hv-raised);
+  --pt-fg: var(--hv-ink);
+  --pt-fg-2: var(--hv-ink-2);
+  --pt-fg-3: var(--hv-ink-3);
+  --pt-rule: var(--hv-line);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 18px;
+  border-radius: 18px;
+  background: var(--pt-surface);
+  box-shadow: inset 0 0 0 1px var(--hv-line), 0 1px 2px rgb(20 20 30 / 0.04), 0 8px 20px -14px rgb(20 20 30 / 0.18);
+  color: var(--pt-fg);
+  transition: transform 300ms var(--pt-ease), box-shadow 300ms var(--pt-ease);
+}
+
+.plan[data-featured] {
+  --pt-surface: linear-gradient(rgb(255 255 255 / 0.08), rgb(255 255 255 / 0) 40%), linear-gradient(#2b2b33, #141418);
+  --pt-fg: #f6f6f8;
+  --pt-fg-2: rgb(246 246 248 / 0.72);
+  --pt-fg-3: rgb(246 246 248 / 0.52);
+  --pt-rule: rgb(255 255 255 / 0.1);
+  --pt-green: #7ee0a8;
+
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.5), inset 0 1px 0 rgb(255 255 255 / 0.08), 0 22px 44px -22px rgb(10 10 20 / 0.55), 0 4px 10px -4px rgb(10 10 20 / 0.25);
+}
+
+.ring {
+  position: absolute;
+  inset: -4px;
+  border-radius: 22px;
+  box-shadow: 0 0 0 2px var(--hv-ink);
+  pointer-events: none;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.name {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.badge {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.1);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+  color: var(--pt-fg);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.plan:not([data-featured]) .badge {
+  background: var(--hv-sunken);
+  box-shadow: inset 0 0 0 1px var(--hv-line);
+}
+
+.description {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--pt-fg-3);
+  text-wrap: pretty;
+}
+
+/* ---------- Price ---------- */
+
+.priceRow {
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+  margin-top: 16px;
+}
+
+.price {
+  display: inline-flex;
+  align-items: flex-start;
+  font-size: 38px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.currency {
+  margin-top: 4px;
+  margin-right: 1px;
+  font-size: 20px;
+  font-weight: 550;
+  color: var(--pt-fg-2);
+}
+
+.odometer {
+  display: inline-flex;
+}
+
+.column {
+  display: inline-block;
+  height: 1em;
+  max-width: 0.62em;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent);
+  mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent);
+  transition: max-width 420ms var(--pt-roll) var(--delay), opacity 260ms ease var(--delay);
+}
+
+.column[data-blank] {
+  max-width: 0;
+  opacity: 0;
+}
+
+.strip {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(calc(var(--d) * -1em));
+  transition: transform 640ms var(--pt-roll) var(--delay);
+}
+
+.strip > span {
+  display: block;
+  height: 1em;
+  line-height: 1;
+}
+
+.period {
+  font-size: 13.5px;
+  color: var(--pt-fg-3);
+}
+
+.was {
+  position: relative;
+  margin-left: 8px;
+  font-size: 14px;
+  color: var(--pt-fg-3);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 220ms ease, transform 300ms var(--pt-ease);
+}
+
+.was::after {
+  content: "";
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  top: 52%;
+  height: 1.5px;
+  border-radius: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 260ms var(--pt-ease);
+}
+
+.was[data-on] {
+  opacity: 1;
+  transform: none;
+  transition-delay: 160ms;
+}
+
+.was[data-on]::after {
+  transform: scaleX(1);
+  transition-delay: 380ms;
+}
+
+.billedSlot {
+  position: relative;
+  height: 18px;
+  margin-top: 6px;
+  overflow: hidden;
+}
+
+.billed {
+  display: block;
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--pt-fg-3);
+  white-space: nowrap;
+}
+
+/* ---------- Button ---------- */
+
+.cta {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 40px;
+  margin-top: 16px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 11px;
+  background: var(--hv-sunken);
+  box-shadow: inset 0 0 0 1px var(--hv-line-strong), inset 0 -1px 0 rgb(20 20 30 / 0.06);
+  color: var(--pt-fg);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.plan[data-featured] .cta {
+  background: linear-gradient(#fff, #e9e9ef);
+  box-shadow: inset 0 -1px 0 rgb(0 0 0 / 0.12), 0 2px 6px -2px rgb(0 0 0 / 0.4);
+  color: #131316;
+}
+
+.cta:focus-visible {
+  outline: 2px solid var(--hv-accent);
+  outline-offset: 2px;
+}
+
+/* A glint sweeps across the button once it is pressed. */
+.cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.6) 50%, transparent 65%);
+  transform: translateX(-100%);
+  pointer-events: none;
+}
+
+.cta[data-pressed]::after {
+  transform: translateX(100%);
+  transition: transform 560ms var(--pt-ease);
+}
+
+.ctaLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ctaArrow,
+.ctaCheck {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ctaArrow {
+  transition: transform 260ms var(--pt-ease);
+}
+
+.ctaCheck {
+  width: 14px;
+  height: 14px;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 340ms var(--pt-ease) 120ms forwards;
+}
+
+/* ---------- Features ---------- */
+
+.features {
+  display: grid;
+  gap: 9px;
+  margin: 18px 0 0;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--pt-rule);
+  list-style: none;
+}
+
+.feature {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--pt-fg-2);
+}
+
+.check {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  margin-top: 1px;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.check circle {
+  fill: color-mix(in oklab, var(--pt-green) 14%, transparent);
+  stroke: none;
+}
+
+.check path {
+  stroke: var(--pt-green);
+  stroke-width: 1.6;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 420ms var(--pt-ease) both;
+  animation-delay: calc(200ms + var(--i) * 50ms);
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Hover ---------- */
+
+@media (hover: hover) and (pointer: fine) {
+  .option:not([data-on]):hover {
+    color: var(--hv-ink-2);
+  }
+
+  .plan:hover {
+    transform: translateY(-3px);
+  }
+
+  .plan:not([data-featured]):hover {
+    box-shadow: inset 0 0 0 1px var(--hv-line-strong), 0 2px 4px rgb(20 20 30 / 0.05), 0 18px 32px -18px rgb(20 20 30 / 0.28);
+  }
+
+  .cta:hover .ctaArrow {
+    transform: translateX(3px);
+  }
+
+  .plan:hover .check circle {
+    fill: color-mix(in oklab, var(--pt-green) 22%, transparent);
+  }
+}
+
+.cta:active {
+  transition: none;
+}
+
+/* ---------- Narrow ---------- */
+
+@container (max-width: 560px) {
+  .plans {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .strip,
+  .column,
+  .was,
+  .was::after,
+  .plan {
+    transition-duration: 0ms;
+  }
+
+  .check path,
+  .ctaCheck,
+  .save[data-on] {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+
+  .cta[data-pressed]::after {
+    transition: none;
+    transform: translateX(-100%);
+  }
+
+  .plan:hover {
+    transform: none;
+  }
+}

@@ -31,6 +31,7 @@ export const fresh = new Set([
   "stream-message",
   "onboarding-checklist",
   "glaze-nav",
+  "pricing-table",
 ]);
 
 export const docsNav: SidebarGroup[] = [

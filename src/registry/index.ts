@@ -57,6 +57,8 @@ import foldSelectMeta from "@/components/ui/fold-select/meta";
 import foldSelectDemo from "@/components/ui/fold-select/demo";
 import composerMeta from "@/components/ui/composer/meta";
 import composerDemo from "@/components/ui/composer/demo";
+import pricingTableMeta from "@/components/ui/pricing-table/meta";
+import pricingTableDemo from "@/components/ui/pricing-table/demo";
 import areaChartCardMeta from "@/components/ui/area-chart-card/meta";
 import areaChartCardDemo from "@/components/ui/area-chart-card/demo";
 import barChartCardMeta from "@/components/ui/bar-chart-card/meta";
@@ -107,6 +109,7 @@ export const registry: Entry[] = [
   { meta: glossButtonMeta, Demo: glossButtonDemo },
   { meta: fanDeckMeta, Demo: fanDeckDemo },
   { meta: perforatedTicketMeta, Demo: perforatedTicketDemo },
+  { meta: pricingTableMeta, Demo: pricingTableDemo },
   { meta: onboardingChecklistMeta, Demo: onboardingChecklistDemo },
   { meta: glazeNavMeta, Demo: glazeNavDemo },
   { meta: pebbleTabsMeta, Demo: pebbleTabsDemo },

@@ -12,7 +12,7 @@ type GlossLinkProps = ComponentProps<typeof Link> & {
 
 /** The gloss button's glaze on a Next link, for site calls to action that navigate. */
 export function GlossLink({
-  tone = "blue",
+  tone = "ink",
   size = "md",
   shape = "pill",
   icon,

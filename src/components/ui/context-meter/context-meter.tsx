@@ -26,6 +26,7 @@ export type ContextMeterProps = Omit<
 };
 
 const ease = [0.23, 1, 0.32, 1] as const;
+const settle = { type: "spring", stiffness: 260, damping: 30, mass: 0.9 } as const;
 const palette = ["#8a8f98", "#d0713a", "#2f6fe4", "#8a4fd8", "#1f9d5a"];
 
 function short(n: number) {
@@ -34,19 +35,19 @@ function short(n: number) {
 }
 
 /** A number that rolls to its new value instead of jumping. */
-function Rolling({ value, format }: { value: number; format: (n: number) => string }) {
+function Rolling({ value, format, className }: { value: number; format: (n: number) => string; className?: string }) {
   const mv = useMotionValue(value);
   const text = useTransform(mv, format);
   useEffect(() => {
-    const controls = animate(mv, value, { duration: 0.6, ease });
+    const controls = animate(mv, value, { duration: 0.8, ease });
     return () => controls.stop();
   }, [mv, value]);
-  return <motion.span className={styles.rolling}>{text}</motion.span>;
+  return <motion.span className={cn(styles.rolling, className)}>{text}</motion.span>;
 }
 
 /**
  * How full an AI conversation's context window is. A ring in the pill fills segment
- * by segment; open it for a stacked bar and legend where hovering a row lights its
+ * by segment; open it for a stacked bar and legend where hovering a row lifts its
  * slice, and Compact squeezes the conversation back down.
  */
 export function ContextMeter({ segments, limit, onCompact, side = "top", className, ...props }: ContextMeterProps) {
@@ -54,12 +55,18 @@ export function ContextMeter({ segments, limit, onCompact, side = "top", classNa
   const [open, setOpen] = useState(false);
   const [focus, setFocus] = useState<string | null>(null);
   const [compacting, setCompacting] = useState(false);
+  const [freed, setFreed] = useState<number | null>(null);
   const root = useRef<HTMLDivElement>(null);
 
   const used = segments.reduce((sum, s) => sum + s.tokens, 0);
   const ratio = Math.min(1, used / limit);
   const level = ratio >= 0.9 ? "full" : ratio >= 0.7 ? "warm" : "ok";
   const colored = segments.map((s, n) => ({ ...s, color: s.color ?? palette[n % palette.length] }));
+  const usedRef = useRef(used);
+
+  useEffect(() => {
+    usedRef.current = used;
+  }, [used]);
 
   useEffect(() => {
     if (!open) return;
@@ -77,11 +84,24 @@ export function ContextMeter({ segments, limit, onCompact, side = "top", classNa
     };
   }, [open]);
 
+  useEffect(() => {
+    if (freed === null) return;
+    const t = setTimeout(() => setFreed(null), 2600);
+    return () => clearTimeout(t);
+  }, [freed]);
+
   async function compact() {
     if (!onCompact || compacting) return;
+    const before = used;
     setCompacting(true);
+    setFreed(null);
     try {
       await onCompact();
+      // Read after the parent has re-rendered with the new segments.
+      requestAnimationFrame(() => {
+        const gone = before - usedRef.current;
+        if (gone > 0) setFreed(gone);
+      });
     } finally {
       setCompacting(false);
     }
@@ -93,9 +113,24 @@ export function ContextMeter({ segments, limit, onCompact, side = "top", classNa
     return { ...s, start, len: Math.min(s.tokens / limit, 1 - start) };
   });
 
+  const note = freed
+    ? `Freed ${short(freed)} tokens`
+    : level === "full"
+      ? "Nearly full, compact soon"
+      : level === "warm"
+        ? "Auto-compacts at 95%"
+        : `${short(limit - used)} tokens left`;
+
   return (
     <MotionConfig reducedMotion="user">
-      <div ref={root} className={cn(styles.root, className)} data-side={side} data-level={level} {...props}>
+      <div
+        ref={root}
+        className={cn(styles.root, className)}
+        data-side={side}
+        data-level={level}
+        data-open={open || undefined}
+        {...props}
+      >
         <motion.button
           type="button"
           className={styles.pill}
@@ -103,24 +138,28 @@ export function ContextMeter({ segments, limit, onCompact, side = "top", classNa
           aria-controls={`${id}-panel`}
           aria-label={`Context ${Math.round(ratio * 100)}% used`}
           onClick={() => setOpen((o) => !o)}
-          whileTap={{ scale: 0.96 }}
+          whileTap={{ scale: 0.95 }}
+          transition={{ type: "spring", stiffness: 600, damping: 30 }}
         >
-          <svg viewBox="0 0 20 20" className={styles.ring} aria-hidden="true">
-            <circle cx="10" cy="10" r="7.5" className={styles.ringTrack} pathLength={1} />
-            {arcs.map((a) => (
-              <circle
+          <span className={styles.halo} aria-hidden="true" />
+          <svg viewBox="0 0 24 24" className={styles.ring} aria-hidden="true">
+            <circle cx="12" cy="12" r="9" className={styles.ringTrack} />
+            {arcs.map((a, n) => (
+              <motion.circle
                 key={a.id}
-                cx="10"
-                cy="10"
-                r="7.5"
+                cx="12"
+                cy="12"
+                r="9"
                 pathLength={1}
                 className={styles.ringArc}
                 data-dim={(focus && focus !== a.id) || undefined}
-                style={{
-                  stroke: a.color,
-                  strokeDasharray: `${Math.max(0, a.len - 0.012)} 1`,
+                style={{ stroke: a.color }}
+                initial={{ strokeDasharray: "0 1", strokeDashoffset: 0 }}
+                animate={{
+                  strokeDasharray: `${Math.max(0, a.len - 0.014)} 1`,
                   strokeDashoffset: -a.start,
                 }}
+                transition={{ ...settle, delay: 0.1 + n * 0.06 }}
               />
             ))}
           </svg>
@@ -136,68 +175,95 @@ export function ContextMeter({ segments, limit, onCompact, side = "top", classNa
               role="dialog"
               aria-label="Context window"
               className={styles.panel}
-              initial={{ opacity: 0, scale: 0.96, y: side === "top" ? 6 : -6 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.12, ease } }}
-              transition={{ duration: 0.2, ease }}
+              initial={{ opacity: 0, scale: 0.94, y: side === "top" ? 10 : -10, filter: "blur(4px)" }}
+              animate={{ opacity: 1, scale: 1, y: 0, filter: "blur(0px)" }}
+              exit={{ opacity: 0, scale: 0.97, y: side === "top" ? 4 : -4, filter: "blur(2px)", transition: { duration: 0.14, ease } }}
+              transition={{ type: "spring", stiffness: 420, damping: 32, mass: 0.8 }}
             >
               <div className={styles.head}>
-                <span className={styles.title}>Context window</span>
-                <span className={styles.total}>
-                  <Rolling value={used} format={short} /> / {short(limit)}
-                </span>
+                <div className={styles.big}>
+                  <Rolling value={ratio * 100} format={(n) => `${Math.round(n)}`} className={styles.bigNum} />
+                  <span className={styles.bigUnit}>%</span>
+                </div>
+                <div className={styles.headText}>
+                  <span className={styles.title}>Context used</span>
+                  <span className={styles.total}>
+                    <Rolling value={used} format={short} /> of {short(limit)} tokens
+                  </span>
+                </div>
               </div>
 
-              <div className={styles.bar} aria-hidden="true">
+              <motion.div
+                className={styles.bar}
+                data-busy={compacting || undefined}
+                aria-hidden="true"
+                initial={{ clipPath: "inset(0 100% 0 0 round 99px)" }}
+                animate={{ clipPath: "inset(0 0% 0 0 round 99px)" }}
+                transition={{ duration: 0.7, ease, delay: 0.06 }}
+              >
                 {colored.map((s) => (
                   <motion.span
                     key={s.id}
                     layout
                     className={styles.slice}
                     data-dim={(focus && focus !== s.id) || undefined}
-                    style={{ width: `${(s.tokens / limit) * 100}%`, background: s.color }}
-                    transition={{ layout: { duration: 0.5, ease } }}
+                    data-lift={focus === s.id || undefined}
+                    style={{ width: `${(s.tokens / limit) * 100}%`, "--cm-c": s.color } as CSSProperties}
+                    transition={{ layout: settle }}
                   />
                 ))}
                 <span className={styles.limit} style={{ left: "95%" }} />
-              </div>
+              </motion.div>
 
-              <ul className={styles.legend}>
-                {colored.map((s) => (
-                  <li
+              <ul className={styles.legend} onPointerLeave={() => setFocus(null)}>
+                {colored.map((s, n) => (
+                  <motion.li
                     key={s.id}
                     className={styles.row}
                     data-dim={(focus && focus !== s.id) || undefined}
                     onPointerEnter={() => setFocus(s.id)}
-                    onPointerLeave={() => setFocus(null)}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.36, ease, delay: 0.1 + n * 0.035 }}
                   >
+                    {focus === s.id ? (
+                      <motion.span
+                        layoutId={`${id}-row`}
+                        className={styles.rowPlate}
+                        transition={{ type: "spring", stiffness: 520, damping: 40 }}
+                      />
+                    ) : null}
                     <span className={styles.swatch} style={{ "--cm-c": s.color } as CSSProperties} />
                     <span className={styles.rowLabel}>{s.label}</span>
                     <span className={styles.rowValue}>
                       <Rolling value={s.tokens} format={short} />
                     </span>
                     <span className={styles.rowPct}>{((s.tokens / limit) * 100).toFixed(1)}%</span>
-                  </li>
+                  </motion.li>
                 ))}
               </ul>
 
               <div className={styles.foot}>
-                <AnimatePresence mode="popLayout" initial={false}>
-                  <motion.span
-                    key={level}
-                    className={styles.note}
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.2, ease }}
-                  >
-                    {level === "full"
-                      ? "Nearly full. Compact to keep going."
-                      : level === "warm"
-                        ? "Getting full. Auto-compacts at 95%."
-                        : `${short(limit - used)} left`}
-                  </motion.span>
-                </AnimatePresence>
+                <span className={styles.noteSlot}>
+                  <AnimatePresence mode="popLayout" initial={false}>
+                    <motion.span
+                      key={note}
+                      className={styles.note}
+                      data-freed={freed ? true : undefined}
+                      initial={{ opacity: 0, y: 8, filter: "blur(3px)" }}
+                      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                      exit={{ opacity: 0, y: -8, filter: "blur(3px)" }}
+                      transition={{ duration: 0.28, ease }}
+                    >
+                      {freed ? (
+                        <svg viewBox="0 0 16 16" aria-hidden="true">
+                          <path d="M3.5 8.5l3 3 6-7" pathLength={1} />
+                        </svg>
+                      ) : null}
+                      {note}
+                    </motion.span>
+                  </AnimatePresence>
+                </span>
                 {onCompact ? (
                   <motion.button
                     type="button"
@@ -205,12 +271,13 @@ export function ContextMeter({ segments, limit, onCompact, side = "top", classNa
                     onClick={compact}
                     disabled={compacting}
                     data-busy={compacting || undefined}
-                    whileTap={{ scale: 0.96 }}
+                    whileTap={{ scale: 0.95 }}
                   >
                     <svg viewBox="0 0 16 16" aria-hidden="true">
-                      <path d="M5 2.5L8 5.5l3-3M5 13.5l3-3 3 3" />
+                      <path className={styles.arrowTop} d="M5 2.5L8 5.5l3-3" />
+                      <path className={styles.arrowBottom} d="M5 13.5l3-3 3 3" />
                     </svg>
-                    {compacting ? "Compacting" : "Compact"}
+                    <span>{compacting ? "Compacting" : "Compact"}</span>
                   </motion.button>
                 ) : null}
               </div>

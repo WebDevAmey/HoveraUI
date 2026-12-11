@@ -33,6 +33,7 @@ const zoom: Record<string, number> = {
   "page-feedback": 0.84,
   "liquid-stepper": 0.72,
   "cookie-consent": 0.68,
+  "feature-spotlight": 0.4,
   "droplet-menu": 0.76,
 };
 

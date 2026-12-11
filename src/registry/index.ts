@@ -90,6 +90,8 @@ import toastStackDemo from "@/components/ui/toast-stack/demo";
 
 import cookieConsentMeta from "@/components/ui/cookie-consent/meta";
 import cookieConsentDemo from "@/components/ui/cookie-consent/demo";
+import featureSpotlightMeta from "@/components/ui/feature-spotlight/meta";
+import featureSpotlightDemo from "@/components/ui/feature-spotlight/demo";
 export type Entry = { meta: ComponentMeta; Demo: ComponentType };
 
 /** In sidebar order: grouped by category, then by how often each piece is reached for. */
@@ -103,6 +105,7 @@ export const registry: Entry[] = [
   { meta: dateCalendarMeta, Demo: dateCalendarDemo },
   { meta: fileUploadMeta, Demo: fileUploadDemo },
   { meta: authCardMeta, Demo: authCardDemo },
+  { meta: featureSpotlightMeta, Demo: featureSpotlightDemo },
   { meta: cookieConsentMeta, Demo: cookieConsentDemo },
   { meta: foldSelectMeta, Demo: foldSelectDemo },
   { meta: composerMeta, Demo: composerDemo },

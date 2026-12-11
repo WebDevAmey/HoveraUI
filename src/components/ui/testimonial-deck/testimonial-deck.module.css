@@ -1,0 +1,235 @@
+.root {
+  --td-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --td-star: #e0a526;
+
+  display: grid;
+  gap: 22px;
+  width: 100%;
+  max-width: 400px;
+  font-family: var(--hv-font-sans);
+  color: var(--hv-ink);
+}
+
+.stack {
+  position: relative;
+  display: grid;
+  min-height: 250px;
+  padding-bottom: 28px;
+  border-radius: 20px;
+  outline: none;
+}
+
+.stack:focus-visible {
+  outline: 2px solid var(--hv-accent);
+  outline-offset: 6px;
+}
+
+.card {
+  grid-area: 1 / 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 20px 20px 18px;
+  border-radius: 20px;
+  background: var(--hv-raised);
+  box-shadow:
+    inset 0 0 0 1px var(--hv-line),
+    0 1px 2px rgb(20 20 30 / 0.05),
+    0 24px 40px -28px rgb(20 20 30 / 0.4);
+  transform-origin: 50% 100%;
+  user-select: none;
+  touch-action: pan-y;
+  overflow: hidden;
+}
+
+.card[data-top] {
+  cursor: grab;
+}
+
+.sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, transparent 30%, color-mix(in oklab, var(--hv-ink) 5%, transparent) 50%, transparent 70%);
+  pointer-events: none;
+}
+
+.mark {
+  width: 26px;
+  height: 20px;
+  fill: var(--hv-line-strong);
+  transition: fill 300ms ease, transform 420ms var(--td-ease);
+}
+
+.card[data-top] .mark {
+  fill: var(--hv-ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card[data-top]:hover .mark {
+    transform: translateY(-2px) rotate(-6deg);
+  }
+}
+
+.stars {
+  position: absolute;
+  top: 22px;
+  right: 20px;
+  display: flex;
+  gap: 2px;
+}
+
+.stars svg {
+  width: 14px;
+  height: 14px;
+  fill: var(--hv-line-strong);
+}
+
+.stars svg[data-on] {
+  fill: var(--td-star);
+}
+
+.card[data-top] .stars svg[data-on] {
+  animation: td-star 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes td-star {
+  from {
+    transform: scale(0.6) rotate(-30deg);
+    opacity: 0.3;
+  }
+}
+
+.quote {
+  flex: 1;
+  margin: 0;
+  font-family: var(--hv-font-serif);
+  font-size: 17px;
+  line-height: 1.45;
+  letter-spacing: -0.005em;
+  text-wrap: pretty;
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--hv-ink);
+  color: var(--hv-raised);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.whoText {
+  display: grid;
+  line-height: 1.3;
+}
+
+.name {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.role {
+  font-size: 12.5px;
+  color: var(--hv-ink-3);
+}
+
+/* ---------- Controls ---------- */
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.arrow {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--hv-raised);
+  box-shadow: inset 0 0 0 1px var(--hv-line), 0 1px 2px rgb(20 20 30 / 0.06);
+  color: var(--hv-ink);
+  cursor: pointer;
+  transition: background-color 160ms ease, box-shadow 160ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .arrow:hover {
+    box-shadow: inset 0 0 0 1px var(--hv-line-strong), 0 4px 10px -4px rgb(20 20 30 / 0.2);
+  }
+}
+
+.arrow svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dots {
+  display: flex;
+  gap: 6px;
+  flex: 1;
+  justify-content: center;
+}
+
+.dot {
+  position: relative;
+  width: 6px;
+  height: 6px;
+  border-radius: 99px;
+  background: var(--hv-line-strong);
+}
+
+.dotOn {
+  position: absolute;
+  inset: -1px -6px;
+  border-radius: 99px;
+  background: var(--hv-ink);
+}
+
+.counter {
+  display: inline-flex;
+  font-family: var(--hv-font-mono);
+  font-size: 12px;
+  color: var(--hv-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.counterNum {
+  display: inline-flex;
+  overflow: hidden;
+  color: var(--hv-ink);
+}
+
+.counterNum > span {
+  display: inline-block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card[data-top] .stars svg[data-on] {
+    animation: none;
+  }
+
+  .mark {
+    transition-duration: 0ms;
+  }
+}

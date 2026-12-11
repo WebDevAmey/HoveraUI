@@ -92,6 +92,8 @@ import cookieConsentMeta from "@/components/ui/cookie-consent/meta";
 import cookieConsentDemo from "@/components/ui/cookie-consent/demo";
 import featureSpotlightMeta from "@/components/ui/feature-spotlight/meta";
 import featureSpotlightDemo from "@/components/ui/feature-spotlight/demo";
+import testimonialDeckMeta from "@/components/ui/testimonial-deck/meta";
+import testimonialDeckDemo from "@/components/ui/testimonial-deck/demo";
 export type Entry = { meta: ComponentMeta; Demo: ComponentType };
 
 /** In sidebar order: grouped by category, then by how often each piece is reached for. */
@@ -125,6 +127,7 @@ export const registry: Entry[] = [
   { meta: fanDeckMeta, Demo: fanDeckDemo },
   { meta: perforatedTicketMeta, Demo: perforatedTicketDemo },
   { meta: pricingTableMeta, Demo: pricingTableDemo },
+  { meta: testimonialDeckMeta, Demo: testimonialDeckDemo },
   { meta: onboardingChecklistMeta, Demo: onboardingChecklistDemo },
   { meta: glazeNavMeta, Demo: glazeNavDemo },
   { meta: liquidStepperMeta, Demo: liquidStepperDemo },

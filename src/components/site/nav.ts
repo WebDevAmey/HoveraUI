@@ -10,6 +10,7 @@ export type SidebarGroup = { title: string; items: SidebarItem[] };
 export const fresh = new Set([
   "cookie-consent",
   "feature-spotlight",
+  "testimonial-deck",
   "hairline-accordion",
   "tile-accordion",
   "layer-accordion",

@@ -1,0 +1,386 @@
+.root {
+  --cc-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --cc-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --cc-dough: #d9a362;
+  --cc-chip: #6b3f1d;
+  --cc-green: #1f9d5a;
+
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  width: 100%;
+  max-width: 420px;
+  min-height: 56px;
+  font-family: var(--hv-font-sans);
+  color: var(--hv-ink);
+}
+
+.card {
+  width: 100%;
+  padding: 16px;
+  overflow: hidden;
+  background: var(--hv-raised);
+  box-shadow:
+    inset 0 0 0 1px var(--hv-line),
+    0 1px 2px rgb(20 20 30 / 0.05),
+    0 22px 40px -26px rgb(20 20 30 / 0.35);
+}
+
+.head {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: color-mix(in oklab, var(--cc-dough) 18%, var(--hv-sunken));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--cc-dough) 30%, transparent);
+}
+
+.cookie {
+  width: 24px;
+  height: 24px;
+  transition: transform 420ms var(--cc-pop);
+}
+
+.dough {
+  fill: var(--cc-dough);
+}
+
+.chip {
+  fill: var(--cc-chip);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card:hover .cookie {
+    transform: rotate(-14deg);
+  }
+}
+
+.mark[data-deciding] .cookie {
+  transform: rotate(18deg) scale(1.08);
+}
+
+.copy {
+  min-width: 0;
+}
+
+.title {
+  margin: 1px 0 3px;
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--hv-ink-2);
+}
+
+.link {
+  color: var(--hv-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--hv-line-strong);
+  text-underline-offset: 2px;
+  transition: text-decoration-color 160ms ease;
+}
+
+.link:hover {
+  text-decoration-color: currentColor;
+}
+
+/* ---------- Preferences ---------- */
+
+.fold {
+  overflow: hidden;
+}
+
+.list {
+  display: grid;
+  gap: 2px;
+  margin: 14px 0 0;
+  padding: 4px;
+  list-style: none;
+  border-radius: 12px;
+  background: var(--hv-sunken);
+  box-shadow: inset 0 0 0 1px var(--hv-line);
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 10px;
+  border-radius: 9px;
+  transition: background-color 200ms ease;
+}
+
+.item[data-on] {
+  background: var(--hv-raised);
+}
+
+.itemCopy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.itemLabel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 550;
+}
+
+.always {
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: var(--hv-sunken);
+  box-shadow: inset 0 0 0 1px var(--hv-line);
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--hv-ink-3);
+}
+
+.itemText {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--hv-ink-3);
+}
+
+.toggle {
+  position: relative;
+  flex: none;
+  width: 34px;
+  height: 20px;
+  padding: 2px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--hv-line-strong);
+  cursor: pointer;
+  transition: background-color 200ms ease;
+}
+
+.toggle[data-on] {
+  background: var(--hv-ink);
+}
+
+.toggle[data-locked] {
+  background: color-mix(in oklab, var(--hv-ink) 55%, transparent);
+  cursor: not-allowed;
+}
+
+.toggle:active:not([data-locked]) .thumb {
+  width: 20px;
+}
+
+.toggle[data-on]:active:not([data-locked]) .thumb {
+  margin-left: -4px;
+}
+
+.thumb {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 99px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
+  transition: width 160ms var(--cc-ease), margin 160ms var(--cc-ease);
+}
+
+.thumb svg {
+  width: 9px;
+  height: 9px;
+  fill: none;
+  stroke: var(--hv-ink);
+  stroke-width: 1.4;
+}
+
+/* ---------- Actions ---------- */
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.ghost,
+.primary {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 550;
+  cursor: pointer;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: background-color 160ms ease, color 160ms ease, transform 160ms var(--cc-ease);
+}
+
+.ghost {
+  background: transparent;
+  color: var(--hv-ink-2);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ghost:hover:not(:disabled) {
+    background: var(--hv-sunken);
+    color: var(--hv-ink);
+  }
+}
+
+.ghost:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.ghost > span {
+  display: inline-flex;
+}
+
+.saveLabel {
+  gap: 6px;
+  align-items: center;
+}
+
+.count {
+  display: inline-flex;
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: var(--hv-sunken);
+  box-shadow: inset 0 0 0 1px var(--hv-line);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--hv-ink-2);
+  overflow: hidden;
+}
+
+.count > span {
+  display: inline-block;
+}
+
+.primary {
+  gap: 0;
+  padding: 0 14px;
+  background: var(--hv-ink);
+  color: var(--hv-raised);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 1px 2px rgb(0 0 0 / 0.2);
+}
+
+.primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / 0.22) 50%, transparent 70%);
+  transform: translateX(-110%);
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .primary:hover::after {
+    transform: translateX(110%);
+    transition: transform 700ms var(--cc-ease);
+  }
+}
+
+.primaryLabel {
+  transition: transform 260ms var(--cc-ease);
+}
+
+.tick {
+  width: 0;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: width 260ms var(--cc-ease), margin 260ms var(--cc-ease);
+}
+
+.tick path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 300ms var(--cc-ease) 120ms;
+}
+
+.primary[data-done] {
+  background: var(--cc-green);
+}
+
+.primary[data-done] .tick {
+  width: 16px;
+  margin-left: 6px;
+}
+
+.primary[data-done] .tick path {
+  stroke-dashoffset: 0;
+}
+
+.primary:disabled,
+.ghost:disabled {
+  cursor: default;
+}
+
+/* ---------- Closed ---------- */
+
+.pill {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  background: var(--hv-raised);
+  box-shadow:
+    inset 0 0 0 1px var(--hv-line),
+    0 12px 26px -16px rgb(20 20 30 / 0.4);
+  cursor: pointer;
+}
+
+.pillInner {
+  display: grid;
+  place-items: center;
+}
+
+.pill .cookie {
+  width: 26px;
+  height: 26px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pill:hover .cookie {
+    transform: rotate(-20deg) scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cookie,
+  .primaryLabel,
+  .tick,
+  .tick path,
+  .primary::after {
+    transition-duration: 0ms !important;
+  }
+}

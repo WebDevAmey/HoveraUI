@@ -35,11 +35,11 @@ const musicbox = (freq, at, gain, decay) => ({
   partials: [[freq, gain * 0.6, decay], [freq + 2.5, gain * 0.4, decay * 0.9], [freq * 5.9, gain * 0.05, decay * 0.12]],
 });
 
-// Electric piano (Rhodes): a round fundamental, a soft octave and the quick
-// metallic "tine" overtone that gives it its velvet bark.
+// Electric piano (Rhodes): a round fundamental, a soft octave and a quick
+// fifth-above overtone for the bark. Only whole-number harmonics, so it stays in tune.
 const rhodes = (freq, at, gain, decay) => ({
-  type: 'modal', at, attack: 0.004,
-  partials: [[freq, gain, decay], [freq * 2, gain * 0.22, decay * 0.5], [freq * 7, gain * 0.035, decay * 0.08]],
+  type: 'modal', at, attack: 0.005,
+  partials: [[freq, gain, decay], [freq * 2, gain * 0.2, decay * 0.5], [freq * 3, gain * 0.04, decay * 0.12]],
 });
 // Vibraphone bar: tuned so the 4th harmonic rings with the fundamental; long and mellow.
 const vibes = (freq, at, gain, decay) => ({
@@ -185,19 +185,22 @@ export const feedback = [
     master: { drive: 1.0, lowpass: 10000, room: 0.12, roomSize: 0.22 },
   },
   {
-    id: 'encore', level: 0.288, name: 'Encore', category: 'Feedback',
-    character: 'A little neo-soul lick on electric piano (F♯5, A5, B5 → D6), with vibraphone on the last note and a round bass D underneath.',
+    id: 'encore', level: 0.383, name: 'Encore', category: 'Feedback',
+    character: 'A short hook on electric piano, F♯5 → A5 → D6 with a soft A5 answer, over a round bass D and a vibraphone D5. Every note sits in one D major chord.',
     use: 'Milestone reached, streak kept, goal complete',
     layers: [
-      { type: 'tone', freq: 73.42, gain: 0.26, attack: 0.01, decay: 0.55 },
-      { type: 'tone', freq: 146.83, gain: 0.07, attack: 0.01, decay: 0.3 },
-      rhodes(739.99, 0, 0.3, 0.28),
-      rhodes(880.0, 0.11, 0.3, 0.28),
-      rhodes(987.77, 0.19, 0.3, 0.3),
-      rhodes(1174.66, 0.33, 0.32, 0.85),
-      vibes(587.33, 0.33, 0.16, 1.0),
+      // the chord root, felt underneath the whole phrase
+      { type: 'tone', freq: 73.42, gain: 0.24, attack: 0.012, decay: 0.7 },
+      { type: 'tone', freq: 146.83, gain: 0.06, attack: 0.012, decay: 0.35 },
+      // short pick-up notes so they never pile up, then a long landing note
+      rhodes(739.99, 0, 0.28, 0.22),
+      rhodes(880.0, 0.1, 0.3, 0.24),
+      rhodes(1174.66, 0.2, 0.34, 0.9),
+      vibes(587.33, 0.2, 0.14, 1.0),
+      // the answer: a quiet fifth below, ringing with the D6
+      rhodes(880.0, 0.42, 0.14, 0.5),
     ],
-    master: { drive: 1.02, lowpass: 9000, room: 0.16, roomSize: 0.3 },
+    master: { drive: 0.3, lowpass: 9000, room: 0.16, roomSize: 0.3 },
   },
   {
     id: 'upgraded', level: 0.278, name: 'Upgraded', category: 'Feedback',

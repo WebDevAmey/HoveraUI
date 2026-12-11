@@ -35,6 +35,17 @@ const musicbox = (freq, at, gain, decay) => ({
   partials: [[freq, gain * 0.6, decay], [freq + 2.5, gain * 0.4, decay * 0.9], [freq * 5.9, gain * 0.05, decay * 0.12]],
 });
 
+// Electric piano (Rhodes): a round fundamental, a soft octave and the quick
+// metallic "tine" overtone that gives it its velvet bark.
+const rhodes = (freq, at, gain, decay) => ({
+  type: 'modal', at, attack: 0.004,
+  partials: [[freq, gain, decay], [freq * 2, gain * 0.22, decay * 0.5], [freq * 7, gain * 0.035, decay * 0.08]],
+});
+// Vibraphone bar: tuned so the 4th harmonic rings with the fundamental; long and mellow.
+const vibes = (freq, at, gain, decay) => ({
+  type: 'modal', at, attack: 0.003,
+  partials: [[freq, gain, decay], [freq * 4, gain * 0.1, decay * 0.35]],
+});
 export const feedback = [
   {
     id: 'paid', level: 0.27, name: 'Paid', category: 'Feedback',
@@ -161,5 +172,20 @@ export const feedback = [
       { type: 'tone', at: 0.11, freq: 293.66, gain: 0.05, attack: 0.006, decay: 0.2 },
     ],
     master: { drive: 1.0, lowpass: 10000, room: 0.12, roomSize: 0.22 },
+  },
+  {
+    id: 'encore', level: 0.288, name: 'Encore', category: 'Feedback',
+    character: 'A little neo-soul lick on electric piano (F♯5, A5, B5 → D6), with vibraphone on the last note and a round bass D underneath.',
+    use: 'Milestone reached, streak kept, goal complete',
+    layers: [
+      { type: 'tone', freq: 73.42, gain: 0.26, attack: 0.01, decay: 0.55 },
+      { type: 'tone', freq: 146.83, gain: 0.07, attack: 0.01, decay: 0.3 },
+      rhodes(739.99, 0, 0.3, 0.28),
+      rhodes(880.0, 0.11, 0.3, 0.28),
+      rhodes(987.77, 0.19, 0.3, 0.3),
+      rhodes(1174.66, 0.33, 0.32, 0.85),
+      vibes(587.33, 0.33, 0.16, 1.0),
+    ],
+    master: { drive: 1.02, lowpass: 9000, room: 0.16, roomSize: 0.3 },
   },
 ];

@@ -32,6 +32,7 @@ const zoom: Record<string, number> = {
   "newsletter-signup": 0.84,
   "page-feedback": 0.84,
   "liquid-stepper": 0.72,
+  "droplet-menu": 0.76,
 };
 
 export default function ComponentsIndex() {

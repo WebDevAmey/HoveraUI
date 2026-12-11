@@ -8,6 +8,12 @@ export type Release = {
 /** Newest first. Earlier entries summarise CHANGELOG.md. */
 export const releases: Release[] = [
   {
+    date: "2026-12-11",
+    title: "Droplet Menu",
+    body: "A round button whose actions bead off it as liquid. Each droplet pulls out on a neck of liquid that stretches, snaps and wobbles into place, while the button recoils a little. Hovering a droplet swells it and lets it lean toward the pointer, picking one ripples and draws a tick for actions like Copy link, and closing drinks the droplets back in, last first, before the button gulps. It runs sideways as a share row or upward as a floating create button.",
+    tags: ["Release"],
+  },
+  {
     date: "2026-12-09",
     title: "Liquid Stepper",
     body: "A step indicator drawn in liquid. The current step winds up, pours along a channel to the next one and leaves a bead on every step it finishes. It lands with a jelly wobble and flicks a few droplets that are pulled straight back in. Going back drains it the other way, and finishing turns the last number into a tick with a ripple down the whole line. It is the first component built on GSAP timelines.",

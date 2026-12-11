@@ -37,6 +37,8 @@ import perforatedTicketMeta from "@/components/ui/perforated-ticket/meta";
 import perforatedTicketDemo from "@/components/ui/perforated-ticket/demo";
 import liquidStepperMeta from "@/components/ui/liquid-stepper/meta";
 import liquidStepperDemo from "@/components/ui/liquid-stepper/demo";
+import dropletMenuMeta from "@/components/ui/droplet-menu/meta";
+import dropletMenuDemo from "@/components/ui/droplet-menu/demo";
 import glazeNavMeta from "@/components/ui/glaze-nav/meta";
 import glazeNavDemo from "@/components/ui/glaze-nav/demo";
 import pebbleTabsMeta from "@/components/ui/pebble-tabs/meta";
@@ -120,6 +122,7 @@ export const registry: Entry[] = [
   { meta: onboardingChecklistMeta, Demo: onboardingChecklistDemo },
   { meta: glazeNavMeta, Demo: glazeNavDemo },
   { meta: liquidStepperMeta, Demo: liquidStepperDemo },
+  { meta: dropletMenuMeta, Demo: dropletMenuDemo },
   { meta: pebbleTabsMeta, Demo: pebbleTabsDemo },
   { meta: hoverRevealMeta, Demo: hoverRevealDemo },
   { meta: commandMenuMeta, Demo: commandMenuDemo },

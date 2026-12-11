@@ -2,6 +2,17 @@
 
 All notable changes to the Hovera UI registry and site.
 
+## 2026-12-11 — Cookie Consent, Feature Spotlight, Testimonial Deck, Model Picker, Context Meter and Edit Review
+
+### Added
+
+- `cookie-consent`: a cookie banner that grows into preferences in place. Accept or reject sweeps the switches in a wave, the cookie takes a bite, and the card folds into a small cookie button that opens it again.
+- `feature-spotlight`: a feature list beside a live preview. It walks through the features with a filling bar, a plate glides to the current one, its blurb unfolds, and the preview rises in out of a soft blur. Hovering holds it.
+- `testimonial-deck`: a stack of quote cards. Fling the top one either way and it tilts off the deck while the rest step forward out of a blur; the stars pop in and a pill and counter roll along.
+- `model-picker`: a model switcher for AI tools. A highlight glides through the menu, speed and smarts pips perk up on hover, the name rolls in the trigger, and a reasoning control slides between low, medium and high.
+- `context-meter`: how full an AI chat's context window is. A ring fills slice by slice and warms to amber and red, numbers roll, the legend lights its slice on hover, and Compact squeezes the chat back down.
+- `edit-review`: review an AI's proposed code edit hunk by hunk. Accepting folds the old lines away and settles the new ones, a stamp pops in with Undo, counts roll down, and Apply lights up once nothing is left.
+
 ## 2026-12-09 — Glaze Nav, Pricing Table, Newsletter Signup and Page Feedback
 
 ### Added

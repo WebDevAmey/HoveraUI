@@ -1,0 +1,467 @@
+.root {
+  --er-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --er-add: #1f9d5a;
+  --er-del: #d0473a;
+
+  width: 100%;
+  max-width: 560px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--hv-raised);
+  box-shadow:
+    inset 0 0 0 1px var(--hv-line),
+    0 1px 2px rgb(20 20 30 / 0.04),
+    0 18px 36px -26px rgb(20 20 30 / 0.35);
+  font-family: var(--hv-font-sans);
+  color: var(--hv-ink);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 14px;
+}
+
+.file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.file svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: var(--hv-ink-3);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+
+.fileName {
+  font-family: var(--hv-font-mono);
+  font-size: 12.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.counts {
+  display: flex;
+  gap: 8px;
+  font-family: var(--hv-font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.plus,
+.minus {
+  display: inline-flex;
+  overflow: hidden;
+}
+
+.plus > span,
+.minus > span {
+  display: inline-block;
+}
+
+.plus {
+  color: var(--er-add);
+}
+
+.minus {
+  color: var(--er-del);
+}
+
+.progress {
+  display: flex;
+  gap: 3px;
+  padding: 0 14px 10px;
+}
+
+.tick {
+  flex: 1;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--hv-line);
+  transform-origin: left;
+  transition: background-color 260ms ease, transform 360ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.tick[data-state="accepted"] {
+  background: var(--er-add);
+  transform: scaleY(1.5);
+}
+
+.tick[data-state="rejected"] {
+  background: var(--hv-ink-3);
+  transform: scaleY(1.5);
+}
+
+/* ---------- Hunks ---------- */
+
+.hunks {
+  display: grid;
+  border-top: 1px solid var(--hv-line);
+}
+
+.hunk + .hunk {
+  border-top: 1px solid var(--hv-line);
+}
+
+.hunkHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 40px;
+  padding: 6px 8px 6px 14px;
+  background: var(--hv-sunken);
+}
+
+.hunkMeta {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+
+.at {
+  flex: none;
+  font-family: var(--hv-font-mono);
+  font-size: 11px;
+  color: var(--hv-ink-3);
+}
+
+.note {
+  font-size: 12.5px;
+  color: var(--hv-ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.actions,
+.stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+.accept,
+.reject {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 9px 0 7px;
+  border: 0;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 550;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+}
+
+.accept svg,
+.reject svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.reject {
+  background: transparent;
+  color: var(--hv-ink-2);
+}
+
+.accept {
+  background: var(--hv-ink);
+  color: var(--hv-raised);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .reject:hover {
+    background: color-mix(in oklab, var(--er-del) 10%, transparent);
+    color: var(--er-del);
+  }
+
+  .reject:hover svg {
+    transform: rotate(90deg);
+  }
+
+  .accept:hover {
+    background: var(--er-add);
+  }
+
+  .accept:hover svg {
+    transform: scale(1.2);
+  }
+
+  .hunk[data-state="pending"]:has(.accept:hover) .line[data-type="del"],
+  .hunk[data-state="pending"]:has(.reject:hover) .line[data-type="add"] {
+    opacity: 0.35;
+  }
+}
+
+.stampLabel {
+  padding: 3px 8px;
+  border-radius: 99px;
+  font-size: 11.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.hunk[data-state="accepted"] .stampLabel {
+  background: color-mix(in oklab, var(--er-add) 14%, transparent);
+  color: var(--er-add);
+}
+
+.hunk[data-state="rejected"] .stampLabel {
+  background: var(--hv-raised);
+  box-shadow: inset 0 0 0 1px var(--hv-line);
+  color: var(--hv-ink-3);
+}
+
+.undo {
+  height: 24px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--hv-ink-3);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: color 140ms ease, background-color 140ms ease;
+}
+
+.undo:hover {
+  color: var(--hv-ink);
+  background: var(--hv-raised);
+}
+
+/* ---------- Code ---------- */
+
+.code {
+  padding: 6px 0;
+  font-family: var(--hv-font-mono);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.line {
+  display: grid;
+  grid-template-columns: 40px 16px 1fr;
+  overflow: hidden;
+  transition: background-color 360ms ease, opacity 160ms ease;
+}
+
+.line[data-type="add"] {
+  background: color-mix(in oklab, var(--er-add) 11%, transparent);
+}
+
+.line[data-type="del"] {
+  background: color-mix(in oklab, var(--er-del) 10%, transparent);
+}
+
+.line[data-type="del"] .text {
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in oklab, var(--er-del) 45%, transparent);
+}
+
+.hunk:not([data-state="pending"]) .line {
+  background: transparent;
+}
+
+.hunk:not([data-state="pending"]) .line .text {
+  text-decoration: none;
+}
+
+.hunk[data-state="accepted"] .line[data-type="add"] {
+  animation: er-settle 900ms var(--er-ease);
+}
+
+@keyframes er-settle {
+  from {
+    background: color-mix(in oklab, var(--er-add) 18%, transparent);
+  }
+}
+
+.no {
+  padding-right: 10px;
+  text-align: right;
+  color: var(--hv-ink-3);
+  opacity: 0.7;
+  user-select: none;
+}
+
+.sign {
+  user-select: none;
+}
+
+.line[data-type="add"] .sign {
+  color: var(--er-add);
+}
+
+.line[data-type="del"] .sign {
+  color: var(--er-del);
+}
+
+.text {
+  padding-right: 14px;
+  white-space: pre;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- Footer ---------- */
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  padding: 10px 10px 10px 14px;
+  border-top: 1px solid var(--hv-line);
+}
+
+.status {
+  font-size: 12.5px;
+  color: var(--hv-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.bulk {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.link {
+  height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--hv-ink-2);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 550;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.link:hover {
+  background: var(--hv-sunken);
+  color: var(--hv-ink);
+}
+
+.link:active {
+  transform: scale(0.97);
+}
+
+.apply {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--hv-ink);
+  color: var(--hv-raised);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 550;
+  cursor: pointer;
+  transition: background-color 260ms ease;
+}
+
+.apply[data-state="done"] {
+  background: var(--er-add);
+  cursor: default;
+}
+
+.apply[data-state="busy"] {
+  cursor: progress;
+}
+
+.spinner,
+.applyTick {
+  width: 0;
+  height: 14px;
+  transition: width 220ms var(--er-ease), margin 220ms var(--er-ease), opacity 160ms ease;
+  opacity: 0;
+}
+
+.spinner {
+  border-radius: 50%;
+  border: 1.6px solid rgb(255 255 255 / 0.3);
+  border-top-color: currentColor;
+  border-width: 0;
+}
+
+.apply[data-state="busy"] .spinner {
+  width: 14px;
+  margin-right: 7px;
+  border-width: 1.6px;
+  opacity: 1;
+  animation: er-spin 600ms linear infinite;
+}
+
+@keyframes er-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.applyTick {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.applyTick path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 320ms var(--er-ease) 100ms;
+}
+
+.apply[data-state="done"] .applyTick {
+  width: 14px;
+  margin-right: 6px;
+  opacity: 1;
+}
+
+.apply[data-state="done"] .applyTick path {
+  stroke-dashoffset: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tick,
+  .accept svg,
+  .reject svg,
+  .spinner,
+  .applyTick,
+  .applyTick path {
+    transition-duration: 0ms;
+  }
+
+  .hunk[data-state="accepted"] .line[data-type="add"] {
+    animation: none;
+  }
+}

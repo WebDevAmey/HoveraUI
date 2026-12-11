@@ -98,6 +98,8 @@ import testimonialDeckMeta from "@/components/ui/testimonial-deck/meta";
 import testimonialDeckDemo from "@/components/ui/testimonial-deck/demo";
 import contextMeterMeta from "@/components/ui/context-meter/meta";
 import contextMeterDemo from "@/components/ui/context-meter/demo";
+import editReviewMeta from "@/components/ui/edit-review/meta";
+import editReviewDemo from "@/components/ui/edit-review/demo";
 export type Entry = { meta: ComponentMeta; Demo: ComponentType };
 
 /** In sidebar order: grouped by category, then by how often each piece is reached for. */
@@ -148,6 +150,7 @@ export const registry: Entry[] = [
   { meta: pageFeedbackMeta, Demo: pageFeedbackDemo },
   { meta: thinkingOrbMeta, Demo: thinkingOrbDemo },
   { meta: agentTraceMeta, Demo: agentTraceDemo },
+  { meta: editReviewMeta, Demo: editReviewDemo },
   { meta: streamMessageMeta, Demo: streamMessageDemo },
   { meta: kanbanBoardMeta, Demo: kanbanBoardDemo },
 ];

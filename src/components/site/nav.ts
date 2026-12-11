@@ -13,6 +13,7 @@ export const fresh = new Set([
   "feature-spotlight",
   "testimonial-deck",
   "context-meter",
+  "edit-review",
   "hairline-accordion",
   "tile-accordion",
   "layer-accordion",

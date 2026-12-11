@@ -9,6 +9,12 @@ export type Release = {
 export const releases: Release[] = [
   {
     date: "2026-12-11",
+    title: "Three for websites, three for AI tools",
+    body: "Cookie Consent grows into preferences in place, sweeps its switches in a wave and folds into a bitten cookie. Feature Spotlight walks a landing page through its features beside a live preview. Testimonial Deck lets you fling quote cards off a stack. For AI tools, Model Picker glides through models with speed and smarts pips and a reasoning control, Context Meter shows how full the chat is and squeezes it down with Compact, and Edit Review lets you accept or reject an AI's code edit hunk by hunk.",
+    tags: ["Release"],
+  },
+  {
+    date: "2026-12-11",
     title: "Droplet Menu",
     body: "A round button whose actions bead off it as liquid. Each droplet pulls out on a neck of liquid that stretches, snaps and wobbles into place, while the button recoils a little. Hovering a droplet swells it and lets it lean toward the pointer, picking one ripples and draws a tick for actions like Copy link, and closing drinks the droplets back in, last first, before the button gulps. It runs sideways as a share row or upward as a floating create button.",
     tags: ["Release"],

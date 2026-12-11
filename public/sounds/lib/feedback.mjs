@@ -46,6 +46,17 @@ const vibes = (freq, at, gain, decay) => ({
   type: 'modal', at, attack: 0.003,
   partials: [[freq, gain, decay], [freq * 4, gain * 0.1, decay * 0.35]],
 });
+// Harp string: a pluck with a full ladder of harmonics that fade from the top down.
+const harp = (freq, at, gain, decay) => ({
+  type: 'modal', at, attack: 0.002,
+  partials: [[freq, gain, decay], [freq * 2, gain * 0.3, decay * 0.55], [freq * 3, gain * 0.1, decay * 0.35], [freq * 4, gain * 0.04, decay * 0.2]],
+});
+// Celesta: little hammers on steel plates in a wooden box; sweet, pure and short-lived on top.
+const celesta = (freq, at, gain, decay) => ({
+  type: 'modal', at, attack: 0.002,
+  partials: [[freq, gain, decay], [freq * 3, gain * 0.06, decay * 0.18], [freq / 2, gain * 0.06, decay * 0.4]],
+});
+
 export const feedback = [
   {
     id: 'paid', level: 0.27, name: 'Paid', category: 'Feedback',
@@ -187,5 +198,23 @@ export const feedback = [
       vibes(587.33, 0.33, 0.16, 1.0),
     ],
     master: { drive: 1.02, lowpass: 9000, room: 0.16, roomSize: 0.3 },
+  },
+  {
+    id: 'upgraded', level: 0.278, name: 'Upgraded', category: 'Feedback',
+    character: 'A quick harp run up the scale (D5 to B5) that blooms into a celesta D6 over a soft string pad. Lavish but light.',
+    use: 'Plan upgraded, premium unlocked, VIP access',
+    layers: [
+      // string pad: a slow-swelling open fifth (D4 + A4) under everything
+      { type: 'tone', wave: 'triangle', freq: 293.66, gain: 0.07, attack: 0.14, decay: 0.75 },
+      { type: 'tone', wave: 'triangle', freq: 440.0, gain: 0.05, attack: 0.16, decay: 0.7 },
+      harp(587.33, 0, 0.2, 0.3),
+      harp(659.25, 0.045, 0.2, 0.3),
+      harp(739.99, 0.09, 0.22, 0.32),
+      harp(880.0, 0.135, 0.22, 0.36),
+      harp(987.77, 0.18, 0.22, 0.4),
+      celesta(1174.66, 0.27, 0.34, 0.9),
+      harp(587.33, 0.27, 0.14, 0.7),
+    ],
+    master: { drive: 1.0, lowpass: 10000, room: 0.16, roomSize: 0.3 },
   },
 ];

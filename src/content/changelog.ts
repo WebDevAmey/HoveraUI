@@ -9,6 +9,12 @@ export type Release = {
 export const releases: Release[] = [
   {
     date: "2026-12-09",
+    title: "Liquid Stepper",
+    body: "A step indicator drawn in liquid. The current step winds up, pours along a channel to the next one and leaves a bead on every step it finishes. It lands with a jelly wobble and flicks a few droplets that are pulled straight back in. Going back drains it the other way, and finishing turns the last number into a tick with a ripple down the whole line. It is the first component built on GSAP timelines.",
+    tags: ["Release"],
+  },
+  {
+    date: "2026-12-09",
     title: "Glaze Nav, Pricing Table, Newsletter Signup and Page Feedback",
     body: "Four pieces every website needs. Glaze Nav is a floating, glazed navigation bar with a highlight that glides under the pointer, menus that morph into one another, a ⌘K key and a bar that steps aside while you read. Pricing Table rolls its prices like an odometer when you switch to yearly and rings the plan you pick. Newsletter Signup opens its envelope as you type, turns into a spinner while sending and sends a paper plane off when you join. Page Feedback asks if a page helped, throws a few sparks when you vote, and opens quick reasons and a note.",
     tags: ["Release"],

@@ -34,6 +34,7 @@ export const fresh = new Set([
   "pricing-table",
   "newsletter-signup",
   "page-feedback",
+  "liquid-stepper",
 ]);
 
 export const docsNav: SidebarGroup[] = [

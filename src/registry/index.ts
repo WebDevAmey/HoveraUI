@@ -35,6 +35,8 @@ import fanDeckMeta from "@/components/ui/fan-deck/meta";
 import fanDeckDemo from "@/components/ui/fan-deck/demo";
 import perforatedTicketMeta from "@/components/ui/perforated-ticket/meta";
 import perforatedTicketDemo from "@/components/ui/perforated-ticket/demo";
+import liquidStepperMeta from "@/components/ui/liquid-stepper/meta";
+import liquidStepperDemo from "@/components/ui/liquid-stepper/demo";
 import glazeNavMeta from "@/components/ui/glaze-nav/meta";
 import glazeNavDemo from "@/components/ui/glaze-nav/demo";
 import pebbleTabsMeta from "@/components/ui/pebble-tabs/meta";
@@ -117,6 +119,7 @@ export const registry: Entry[] = [
   { meta: pricingTableMeta, Demo: pricingTableDemo },
   { meta: onboardingChecklistMeta, Demo: onboardingChecklistDemo },
   { meta: glazeNavMeta, Demo: glazeNavDemo },
+  { meta: liquidStepperMeta, Demo: liquidStepperDemo },
   { meta: pebbleTabsMeta, Demo: pebbleTabsDemo },
   { meta: hoverRevealMeta, Demo: hoverRevealDemo },
   { meta: commandMenuMeta, Demo: commandMenuDemo },

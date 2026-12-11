@@ -1,0 +1,226 @@
+.root {
+  /* Everything in the liquid layer must be opaque: the goo filter sharpens alpha. */
+  --liquid: var(--hv-accent);
+  --cy: 24px;
+
+  position: relative;
+  width: 100%;
+  min-width: 260px;
+  font-family: var(--hv-font-sans);
+  color: var(--hv-ink);
+}
+
+.rail {
+  position: relative;
+  height: 96px;
+}
+
+/* ── The channel the liquid runs along ───────────────────────────────────── */
+
+.track {
+  position: absolute;
+  top: calc(var(--cy) - 2px);
+  height: 4px;
+  border-radius: 2px;
+  background: color-mix(in oklab, var(--hv-ink) 8%, var(--hv-raised));
+}
+
+/* ── Liquid layer ────────────────────────────────────────────────────────── */
+
+.goo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.fill {
+  position: absolute;
+  top: calc(var(--cy) - 3.5px);
+  height: 7px;
+  border-radius: 4px;
+  background: var(--liquid);
+  transform-origin: 0 50%;
+}
+
+/* Shapes are placed by their centre: left/top pull them back by half their size,
+   and GSAP owns the transform. */
+.shape,
+.blob {
+  position: absolute;
+  top: calc(var(--cy) - var(--s) / 2);
+  left: calc(var(--s) / -2);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+}
+
+.shape {
+  background: var(--liquid);
+}
+
+.core {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--liquid);
+}
+
+/* ── Crisp layer ─────────────────────────────────────────────────────────── */
+
+.dot {
+  position: absolute;
+  top: calc(var(--cy) - 5px);
+  left: -5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--hv-raised);
+  box-shadow: inset 0 0 0 2px var(--hv-line-strong);
+  pointer-events: none;
+}
+
+.tick {
+  position: absolute;
+  top: calc(var(--cy) - 6px);
+  left: -6px;
+  color: var(--hv-accent-ink);
+  pointer-events: none;
+}
+
+.tick path,
+.faceItem path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+}
+
+.face {
+  position: absolute;
+  top: var(--cy);
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.faceItem {
+  position: absolute;
+  top: -20px;
+  left: -20px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  font: 600 14px / 1 var(--hv-font-sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--hv-accent-ink);
+  opacity: 0;
+}
+
+/* ── Steps: hit targets and labels ───────────────────────────────────────── */
+
+.list {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  position: absolute;
+  top: 0;
+  width: 0;
+}
+
+.hit {
+  position: absolute;
+  top: calc(var(--cy) - 22px);
+  left: -22px;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: default;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.item[data-state="done"] .hit:not([aria-disabled]) {
+  cursor: pointer;
+}
+
+.hit:focus-visible {
+  outline: 2px solid var(--hv-accent);
+  outline-offset: -1px;
+}
+
+.label {
+  position: absolute;
+  top: calc(var(--cy) + 30px);
+  left: 0;
+  display: grid;
+  gap: 2px;
+  transform: translateX(-50%);
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* The end labels hug the rail's edges instead of hanging past them. */
+.item:first-child .label {
+  transform: translateX(calc(var(--blob) / -2 - 2px));
+  text-align: left;
+}
+
+.item:last-child .label {
+  transform: translateX(calc(-100% + var(--blob) / 2 + 2px));
+  text-align: right;
+}
+
+.title {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  color: var(--hv-ink-3);
+  transition:
+    color 320ms var(--hv-ease-out, ease-out),
+    translate 420ms var(--hv-ease-out, ease-out);
+}
+
+.caption {
+  font-size: 12px;
+  color: var(--hv-ink-3);
+  opacity: 0.8;
+}
+
+.item[data-state="done"] .title {
+  color: var(--hv-ink-2);
+}
+
+.item[data-state="current"] .title,
+.root[data-finished] .item:last-child .title {
+  color: var(--hv-ink);
+  translate: 0 -1px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .item[data-state="done"]:has(.hit:not([aria-disabled]):hover) .title {
+    color: var(--hv-ink);
+  }
+}
+
+.srOnly,
+.defs {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

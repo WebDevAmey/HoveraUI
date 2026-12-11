@@ -88,6 +88,8 @@ import pageFeedbackDemo from "@/components/ui/page-feedback/demo";
 import toastStackMeta from "@/components/ui/toast-stack/meta";
 import toastStackDemo from "@/components/ui/toast-stack/demo";
 
+import modelPickerMeta from "@/components/ui/model-picker/meta";
+import modelPickerDemo from "@/components/ui/model-picker/demo";
 import cookieConsentMeta from "@/components/ui/cookie-consent/meta";
 import cookieConsentDemo from "@/components/ui/cookie-consent/demo";
 import featureSpotlightMeta from "@/components/ui/feature-spotlight/meta";
@@ -111,6 +113,7 @@ export const registry: Entry[] = [
   { meta: cookieConsentMeta, Demo: cookieConsentDemo },
   { meta: foldSelectMeta, Demo: foldSelectDemo },
   { meta: composerMeta, Demo: composerDemo },
+  { meta: modelPickerMeta, Demo: modelPickerDemo },
   { meta: areaChartCardMeta, Demo: areaChartCardDemo },
   { meta: barChartCardMeta, Demo: barChartCardDemo },
   { meta: ringChartCardMeta, Demo: ringChartCardDemo },

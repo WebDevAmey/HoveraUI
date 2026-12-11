@@ -17,7 +17,7 @@ const NOTES = {
   sent: 'D6 · after a swoosh', done: 'A4 → D5 · wood', declined: 'B4 → F♯4 · soft fall', arrived: 'B5 → E6 · glass, B3 body',
   teaspoon: 'F♯6 · cup, F♯5 hum', cheers: 'E6 · two glasses', coin: 'B6 · clink and settle',
   received: 'D5 → A5 · steel pan', tapped: 'D6 · synth sweep, low thump', welcome: 'D3 · A4 → D5 · handpan', bookmarked: 'A6 → D6 · music box',
-  encore: 'F♯5 → A5 → D6 · electric piano, vibes, bass', upgraded: 'D5 → B5 · D6 · harp, celesta, strings',
+  encore: 'F♯5 → A5 → D6 · electric piano, vibes, bass', upgraded: 'D5 → F♯5 → A5 → D6 · harp, celesta, strings',
 };
 // Keycap colour per material: [colour, lift, light key?, glow].
 // The keycap art is near-black; a `color` blend layer gives it the hue and a

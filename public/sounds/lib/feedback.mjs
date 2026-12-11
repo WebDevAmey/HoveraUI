@@ -46,10 +46,11 @@ const vibes = (freq, at, gain, decay) => ({
   type: 'modal', at, attack: 0.003,
   partials: [[freq, gain, decay], [freq * 4, gain * 0.1, decay * 0.35]],
 });
-// Harp string: a pluck with a full ladder of harmonics that fade from the top down.
+// Harp string: a pluck with octave harmonics that fade from the top down; the
+// third harmonic is kept faint so a run of notes stays clean.
 const harp = (freq, at, gain, decay) => ({
   type: 'modal', at, attack: 0.002,
-  partials: [[freq, gain, decay], [freq * 2, gain * 0.3, decay * 0.55], [freq * 3, gain * 0.1, decay * 0.35], [freq * 4, gain * 0.04, decay * 0.2]],
+  partials: [[freq, gain, decay], [freq * 2, gain * 0.28, decay * 0.5], [freq * 3, gain * 0.04, decay * 0.25], [freq * 4, gain * 0.04, decay * 0.18]],
 });
 // Celesta: little hammers on steel plates in a wooden box; sweet, pure and short-lived on top.
 const celesta = (freq, at, gain, decay) => ({
@@ -203,21 +204,21 @@ export const feedback = [
     master: { drive: 0.3, lowpass: 9000, room: 0.16, roomSize: 0.3 },
   },
   {
-    id: 'upgraded', level: 0.278, name: 'Upgraded', category: 'Feedback',
-    character: 'A quick harp run up the scale (D5 to B5) that blooms into a celesta D6 over a soft string pad. Lavish but light.',
+    id: 'upgraded', level: 0.335, name: 'Upgraded', category: 'Feedback',
+    character: 'A harp arpeggio up the D major chord (D5, F♯5, A5) that blooms into a celesta D6 over a soft string pad. Lavish but light.',
     use: 'Plan upgraded, premium unlocked, VIP access',
     layers: [
-      // string pad: a slow-swelling open fifth (D4 + A4) under everything
-      { type: 'tone', wave: 'triangle', freq: 293.66, gain: 0.07, attack: 0.14, decay: 0.75 },
-      { type: 'tone', wave: 'triangle', freq: 440.0, gain: 0.05, attack: 0.16, decay: 0.7 },
-      harp(587.33, 0, 0.2, 0.3),
-      harp(659.25, 0.045, 0.2, 0.3),
-      harp(739.99, 0.09, 0.22, 0.32),
-      harp(880.0, 0.135, 0.22, 0.36),
-      harp(987.77, 0.18, 0.22, 0.4),
-      celesta(1174.66, 0.27, 0.34, 0.9),
-      harp(587.33, 0.27, 0.14, 0.7),
+      // string pad: a slow-swelling open fifth (D4 + A4), pure sines so it adds no stray overtones
+      { type: 'tone', freq: 293.66, gain: 0.08, attack: 0.16, decay: 0.8 },
+      { type: 'tone', freq: 440.0, gain: 0.05, attack: 0.18, decay: 0.75 },
+      // the run: chord tones only, so every overlap is consonant
+      harp(587.33, 0, 0.22, 0.4),
+      harp(739.99, 0.06, 0.22, 0.4),
+      harp(880.0, 0.12, 0.24, 0.45),
+      // the landing: celesta on the octave, a harp D5 underneath for body
+      celesta(1174.66, 0.2, 0.36, 0.95),
+      harp(587.33, 0.2, 0.12, 0.7),
     ],
-    master: { drive: 1.0, lowpass: 10000, room: 0.16, roomSize: 0.3 },
+    master: { drive: 0.3, lowpass: 10000, room: 0.16, roomSize: 0.3 },
   },
 ];

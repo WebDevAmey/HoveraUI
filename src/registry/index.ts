@@ -96,6 +96,8 @@ import featureSpotlightMeta from "@/components/ui/feature-spotlight/meta";
 import featureSpotlightDemo from "@/components/ui/feature-spotlight/demo";
 import testimonialDeckMeta from "@/components/ui/testimonial-deck/meta";
 import testimonialDeckDemo from "@/components/ui/testimonial-deck/demo";
+import contextMeterMeta from "@/components/ui/context-meter/meta";
+import contextMeterDemo from "@/components/ui/context-meter/demo";
 export type Entry = { meta: ComponentMeta; Demo: ComponentType };
 
 /** In sidebar order: grouped by category, then by how often each piece is reached for. */
@@ -142,6 +144,7 @@ export const registry: Entry[] = [
   { meta: rulerSidebarMeta, Demo: rulerSidebarDemo },
   { meta: anchorPopoverMeta, Demo: anchorPopoverDemo },
   { meta: toastStackMeta, Demo: toastStackDemo },
+  { meta: contextMeterMeta, Demo: contextMeterDemo },
   { meta: pageFeedbackMeta, Demo: pageFeedbackDemo },
   { meta: thinkingOrbMeta, Demo: thinkingOrbDemo },
   { meta: agentTraceMeta, Demo: agentTraceDemo },

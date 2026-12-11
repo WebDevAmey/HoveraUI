@@ -12,6 +12,7 @@ export const fresh = new Set([
   "cookie-consent",
   "feature-spotlight",
   "testimonial-deck",
+  "context-meter",
   "hairline-accordion",
   "tile-accordion",
   "layer-accordion",

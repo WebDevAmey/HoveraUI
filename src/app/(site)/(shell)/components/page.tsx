@@ -36,6 +36,7 @@ const zoom: Record<string, number> = {
   "feature-spotlight": 0.4,
   "testimonial-deck": 0.72,
   "model-picker": 0.8,
+  "context-meter": 0.8,
   "droplet-menu": 0.76,
 };
 

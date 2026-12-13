@@ -9,6 +9,7 @@ export type SidebarGroup = { title: string; items: SidebarItem[] };
 /** Components shipped in the latest release; the sidebar marks them "New". */
 export const fresh = new Set([
   "variant-picker",
+  "compare-slider",
   "model-picker",
   "cookie-consent",
   "feature-spotlight",

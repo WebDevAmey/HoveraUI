@@ -39,6 +39,7 @@ const zoom: Record<string, number> = {
   "context-meter": 0.8,
   "edit-review": 0.6,
   "variant-picker": 0.62,
+  "compare-slider": 0.6,
   "droplet-menu": 0.76,
 };
 

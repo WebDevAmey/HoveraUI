@@ -102,6 +102,8 @@ import editReviewMeta from "@/components/ui/edit-review/meta";
 import editReviewDemo from "@/components/ui/edit-review/demo";
 import variantPickerMeta from "@/components/ui/variant-picker/meta";
 import variantPickerDemo from "@/components/ui/variant-picker/demo";
+import compareSliderMeta from "@/components/ui/compare-slider/meta";
+import compareSliderDemo from "@/components/ui/compare-slider/demo";
 export type Entry = { meta: ComponentMeta; Demo: ComponentType };
 
 /** In sidebar order: grouped by category, then by how often each piece is reached for. */
@@ -154,6 +156,7 @@ export const registry: Entry[] = [
   { meta: thinkingOrbMeta, Demo: thinkingOrbDemo },
   { meta: agentTraceMeta, Demo: agentTraceDemo },
   { meta: editReviewMeta, Demo: editReviewDemo },
+  { meta: compareSliderMeta, Demo: compareSliderDemo },
   { meta: streamMessageMeta, Demo: streamMessageDemo },
   { meta: kanbanBoardMeta, Demo: kanbanBoardDemo },
 ];

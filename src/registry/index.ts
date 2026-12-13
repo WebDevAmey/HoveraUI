@@ -104,6 +104,8 @@ import variantPickerMeta from "@/components/ui/variant-picker/meta";
 import variantPickerDemo from "@/components/ui/variant-picker/demo";
 import compareSliderMeta from "@/components/ui/compare-slider/meta";
 import compareSliderDemo from "@/components/ui/compare-slider/demo";
+import avatarStackMeta from "@/components/ui/avatar-stack/meta";
+import avatarStackDemo from "@/components/ui/avatar-stack/demo";
 export type Entry = { meta: ComponentMeta; Demo: ComponentType };
 
 /** In sidebar order: grouped by category, then by how often each piece is reached for. */
@@ -122,6 +124,7 @@ export const registry: Entry[] = [
   { meta: foldSelectMeta, Demo: foldSelectDemo },
   { meta: composerMeta, Demo: composerDemo },
   { meta: modelPickerMeta, Demo: modelPickerDemo },
+  { meta: avatarStackMeta, Demo: avatarStackDemo },
   { meta: areaChartCardMeta, Demo: areaChartCardDemo },
   { meta: barChartCardMeta, Demo: barChartCardDemo },
   { meta: ringChartCardMeta, Demo: ringChartCardDemo },

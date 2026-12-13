@@ -10,6 +10,7 @@ export type SidebarGroup = { title: string; items: SidebarItem[] };
 export const fresh = new Set([
   "variant-picker",
   "compare-slider",
+  "avatar-stack",
   "model-picker",
   "cookie-consent",
   "feature-spotlight",

@@ -11,6 +11,7 @@ export const fresh = new Set([
   "variant-picker",
   "compare-slider",
   "avatar-stack",
+  "voice-dictation",
   "model-picker",
   "cookie-consent",
   "feature-spotlight",

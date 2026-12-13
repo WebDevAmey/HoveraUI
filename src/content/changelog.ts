@@ -8,6 +8,12 @@ export type Release = {
 /** Newest first. Earlier entries summarise CHANGELOG.md. */
 export const releases: Release[] = [
   {
+    date: "2026-12-13",
+    title: "Variant Picker, Compare Slider, Avatar Stack and three for AI",
+    body: "Variant Picker swings a product round to each colour, throws your pick into the bag and opens a bag you can edit and check out. Compare Slider springs a before and after divider to your pointer across real landscape photos. Avatar Stack fans a row of faces open on hover with a name tag that glides between them. For AI tools, Voice Dictation stretches the mic into a recording bar with a flowing waveform, Response Variants keeps every take of a reply and slides between them, and Prompt Enhance rewrites a prompt with a glow and lights up what it added.",
+    tags: ["Release"],
+  },
+  {
     date: "2026-12-11",
     title: "Three for websites, three for AI tools",
     body: "Cookie Consent grows into preferences in place, sweeps its switches in a wave and folds into a bitten cookie. Feature Spotlight walks a landing page through its features beside a live preview. Testimonial Deck lets you fling quote cards off a stack. For AI tools, Model Picker glides through models with speed and smarts pips and a reasoning control, Context Meter shows how full the chat is and squeezes it down with Compact, and Edit Review lets you accept or reject an AI's code edit hunk by hunk.",

@@ -2,6 +2,17 @@
 
 All notable changes to the Hovera UI registry and site.
 
+## 2026-12-13 — Variant Picker, Compare Slider, Avatar Stack, Voice Dictation, Response Variants and Prompt Enhance
+
+### Added
+
+- `variant-picker`: product options with a working bag. Swatches swing the product round to the new colour while the stage retints, a plate slides between sizes and a sold-out one shakes its head, low stock is called out, and Add to bag throws the colour into the bag. The bag opens as a sheet where lines merge, step up or down, bin at one and check out.
+- `compare-slider`: a before and after comparison. The divider springs to wherever you click or drag, the grip widens and its arrows part while held, each label slides aside as the divider reaches it, a new pair fades in out of a blur, and it sweeps once on first view. The demo grades four real landscape photos.
+- `avatar-stack`: who's here, as overlapping faces. Pointing at the row fans it open on one spring, the face under the pointer rises while its neighbours lean away and a single name tag glides between faces, online dots ping, and +N deals the rest of the group out of the chip.
+- `voice-dictation`: dictation for an AI composer. The mic you press stretches into a recording bar and becomes its stop button, the waveform flows in from the right and the dot swells with your voice; stopping eases the wave into a slow ripple while it transcribes, then a tick lands and it folds back into the mic.
+- `response-variants`: an AI reply that keeps every take. Regenerate pours in a shimmering draft, the arrows slide between takes the way you moved, the card eases to each height, and the counter rolls.
+- `prompt-enhance`: a prompt box that rewrites itself. A coloured glow runs around the field while a sheen crosses the text, then the better prompt writes itself in with the added words lit up; Keep it or Undo.
+
 ## 2026-12-11 — Cookie Consent, Feature Spotlight, Testimonial Deck, Model Picker, Context Meter and Edit Review
 
 ### Added

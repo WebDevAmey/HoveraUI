@@ -108,6 +108,8 @@ import avatarStackMeta from "@/components/ui/avatar-stack/meta";
 import avatarStackDemo from "@/components/ui/avatar-stack/demo";
 import voiceDictationMeta from "@/components/ui/voice-dictation/meta";
 import voiceDictationDemo from "@/components/ui/voice-dictation/demo";
+import responseVariantsMeta from "@/components/ui/response-variants/meta";
+import responseVariantsDemo from "@/components/ui/response-variants/demo";
 export type Entry = { meta: ComponentMeta; Demo: ComponentType };
 
 /** In sidebar order: grouped by category, then by how often each piece is reached for. */
@@ -162,6 +164,7 @@ export const registry: Entry[] = [
   { meta: thinkingOrbMeta, Demo: thinkingOrbDemo },
   { meta: agentTraceMeta, Demo: agentTraceDemo },
   { meta: editReviewMeta, Demo: editReviewDemo },
+  { meta: responseVariantsMeta, Demo: responseVariantsDemo },
   { meta: compareSliderMeta, Demo: compareSliderDemo },
   { meta: streamMessageMeta, Demo: streamMessageDemo },
   { meta: kanbanBoardMeta, Demo: kanbanBoardDemo },

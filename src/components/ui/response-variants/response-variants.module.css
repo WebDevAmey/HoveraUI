@@ -1,0 +1,267 @@
+.root {
+  --rv-ease: cubic-bezier(0.23, 1, 0.32, 1);
+
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  max-width: 420px;
+  padding: 16px 16px 10px;
+  border-radius: 20px;
+  background: var(--hv-raised);
+  box-shadow:
+    inset 0 0 0 1px var(--hv-line),
+    inset 0 1px 0 rgb(255 255 255 / 0.5),
+    0 1px 2px rgb(20 20 30 / 0.05),
+    0 14px 32px -16px rgb(20 20 30 / 0.24);
+  font-family: var(--hv-font-sans);
+  color: var(--hv-ink);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  background: linear-gradient(140deg, #f0a46b, #d0603a);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 2px 6px -2px rgb(208 96 58 / 0.6);
+}
+
+.mark svg {
+  width: 13px;
+  height: 13px;
+  fill: #fff;
+  transition: transform 400ms var(--rv-ease);
+}
+
+.mark[data-busy] svg {
+  animation: twinkle 1.2s ease-in-out infinite;
+}
+
+@keyframes twinkle {
+  50% {
+    transform: rotate(45deg) scale(0.8);
+  }
+}
+
+.label {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.draft {
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: var(--hv-sunken);
+  box-shadow: inset 0 0 0 1px var(--hv-line);
+  color: var(--hv-ink-3);
+  font-size: 11.5px;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+
+.viewport {
+  overflow: hidden;
+  margin: 0 -4px;
+}
+
+.inner {
+  position: relative;
+  padding: 0 4px 2px;
+}
+
+.body {
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--hv-ink);
+}
+
+.body p {
+  margin: 0 0 8px;
+}
+
+.body p:last-child {
+  margin-bottom: 0;
+}
+
+.body ul {
+  margin: 0;
+  padding-left: 18px;
+  list-style: disc;
+}
+
+.body li::marker {
+  color: var(--hv-ink-3);
+}
+
+.body li + li {
+  margin-top: 4px;
+}
+
+.skeleton {
+  display: grid;
+  gap: 10px;
+  padding: 5px 0 6px;
+}
+
+.skeleton span {
+  height: 11px;
+  border-radius: 6px;
+  background:
+    linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--hv-raised) 80%, transparent) 50%, transparent 100%) no-repeat,
+    var(--hv-sunken);
+  background-size: 45% 100%, auto;
+  transform-origin: left;
+  animation: sheen 1.2s linear infinite;
+}
+
+@keyframes sheen {
+  from {
+    background-position: -50% 0, 0 0;
+  }
+  to {
+    background-position: 150% 0, 0 0;
+  }
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--hv-line);
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  transition: opacity 200ms ease;
+}
+
+.pager[data-hidden] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pager button,
+.tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 30px;
+  min-width: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--hv-ink-2);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 550;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease, transform 140ms var(--rv-ease), opacity 160ms ease;
+}
+
+.pager button:disabled,
+.tool:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.regen:disabled {
+  opacity: 1;
+  color: var(--hv-ink-3);
+}
+
+.pager button:active:not(:disabled),
+.tool:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pager button:hover:not(:disabled),
+  .tool:hover:not(:disabled) {
+    background: var(--hv-sunken);
+    color: var(--hv-ink);
+  }
+}
+
+.pager svg,
+.tool svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tool {
+  display: inline-grid;
+  grid-auto-flow: column;
+}
+
+.tool > svg {
+  grid-area: 1 / 1;
+}
+
+.regen {
+  display: inline-flex;
+  padding: 0 10px 0 8px;
+}
+
+.count {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  min-width: 34px;
+  justify-content: center;
+  color: var(--hv-ink-2);
+  font-size: 12.5px;
+  font-weight: 560;
+  font-variant-numeric: tabular-nums;
+}
+
+.roll {
+  display: inline-grid;
+  overflow: hidden;
+  color: var(--hv-ink);
+}
+
+.roll > span {
+  grid-area: 1 / 1;
+}
+
+.of {
+  color: var(--hv-ink-3);
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.pager button:focus-visible,
+.tool:focus-visible {
+  outline: 2px solid var(--hv-accent);
+  outline-offset: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton span,
+  .mark[data-busy] svg {
+    animation: none;
+  }
+}

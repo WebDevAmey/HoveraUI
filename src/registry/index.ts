@@ -110,6 +110,8 @@ import voiceDictationMeta from "@/components/ui/voice-dictation/meta";
 import voiceDictationDemo from "@/components/ui/voice-dictation/demo";
 import responseVariantsMeta from "@/components/ui/response-variants/meta";
 import responseVariantsDemo from "@/components/ui/response-variants/demo";
+import promptEnhanceMeta from "@/components/ui/prompt-enhance/meta";
+import promptEnhanceDemo from "@/components/ui/prompt-enhance/demo";
 export type Entry = { meta: ComponentMeta; Demo: ComponentType };
 
 /** In sidebar order: grouped by category, then by how often each piece is reached for. */
@@ -164,6 +166,7 @@ export const registry: Entry[] = [
   { meta: thinkingOrbMeta, Demo: thinkingOrbDemo },
   { meta: agentTraceMeta, Demo: agentTraceDemo },
   { meta: editReviewMeta, Demo: editReviewDemo },
+  { meta: promptEnhanceMeta, Demo: promptEnhanceDemo },
   { meta: responseVariantsMeta, Demo: responseVariantsDemo },
   { meta: compareSliderMeta, Demo: compareSliderDemo },
   { meta: streamMessageMeta, Demo: streamMessageDemo },

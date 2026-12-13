@@ -42,6 +42,7 @@ const zoom: Record<string, number> = {
   "compare-slider": 0.6,
   "voice-dictation": 0.8,
   "response-variants": 0.66,
+  "prompt-enhance": 0.68,
   "droplet-menu": 0.76,
 };
 

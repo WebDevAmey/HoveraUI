@@ -13,6 +13,7 @@ export const fresh = new Set([
   "avatar-stack",
   "voice-dictation",
   "response-variants",
+  "prompt-enhance",
   "model-picker",
   "cookie-consent",
   "feature-spotlight",

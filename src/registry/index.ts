@@ -100,6 +100,8 @@ import contextMeterMeta from "@/components/ui/context-meter/meta";
 import contextMeterDemo from "@/components/ui/context-meter/demo";
 import editReviewMeta from "@/components/ui/edit-review/meta";
 import editReviewDemo from "@/components/ui/edit-review/demo";
+import variantPickerMeta from "@/components/ui/variant-picker/meta";
+import variantPickerDemo from "@/components/ui/variant-picker/demo";
 export type Entry = { meta: ComponentMeta; Demo: ComponentType };
 
 /** In sidebar order: grouped by category, then by how often each piece is reached for. */
@@ -135,6 +137,7 @@ export const registry: Entry[] = [
   { meta: perforatedTicketMeta, Demo: perforatedTicketDemo },
   { meta: pricingTableMeta, Demo: pricingTableDemo },
   { meta: testimonialDeckMeta, Demo: testimonialDeckDemo },
+  { meta: variantPickerMeta, Demo: variantPickerDemo },
   { meta: onboardingChecklistMeta, Demo: onboardingChecklistDemo },
   { meta: glazeNavMeta, Demo: glazeNavDemo },
   { meta: liquidStepperMeta, Demo: liquidStepperDemo },

@@ -71,7 +71,7 @@ export function SiteHeader() {
     .filter((c) => c.count > 0);
   return (
     <header className={styles.header}>
-      <MorphNav categories={cats} guides={guides} github={github} search={<SiteSearch groups={searchGroups()} className={styles.iconButton} />} />
+      <MorphNav categories={cats} guides={guides} github={github} search={<SiteSearch key="search" groups={searchGroups()} className={styles.iconButton} />} />
     </header>
   );
 }

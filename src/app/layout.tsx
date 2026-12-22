@@ -32,8 +32,9 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     // One theme for the whole library: every page and every preview is set in the light palette.
-    <html lang="en" data-theme="light" className={`${sans.variable} ${mono.variable} ${serif.variable}`}>
-      <body>
+    // Browser extensions add attributes to these two tags before React loads; that is not our mismatch to report.
+    <html lang="en" data-theme="light" className={`${sans.variable} ${mono.variable} ${serif.variable}`} suppressHydrationWarning>
+      <body suppressHydrationWarning>
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:rounded-md focus:bg-ink focus:px-3 focus:py-2 focus:text-canvas"

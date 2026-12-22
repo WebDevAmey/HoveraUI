@@ -1,0 +1,461 @@
+.root {
+  --wp-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --wp-slow: #f0a04b;
+
+  width: 100%;
+  max-width: 460px;
+  font-family: var(--hv-font-sans);
+  color: var(--hv-ink);
+}
+
+.head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.eta {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 48px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.eta small {
+  color: var(--hv-ink-2);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.side {
+  display: grid;
+  justify-items: end;
+  min-width: 0;
+}
+
+.headline {
+  display: grid;
+  justify-items: end;
+  color: var(--hv-ink-2);
+  font-size: 14px;
+  line-height: 1.35;
+  text-align: right;
+}
+
+.headline > span {
+  grid-area: 1 / 1;
+}
+
+/* A status while live; a way back once you have wandered off. */
+.live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  margin: 2px 0 -2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--hv-ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 550;
+  cursor: default;
+}
+
+.live[data-on] {
+  cursor: pointer;
+}
+
+.live i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--hv-accent);
+  transition: background-color 220ms ease;
+}
+
+.live[data-on] i {
+  background: var(--hv-ink-3);
+}
+
+.live svg {
+  width: 13px;
+  height: 13px;
+  margin-left: -19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.4;
+  opacity: 0;
+  transform: rotate(-120deg);
+  transition:
+    margin 280ms var(--wp-ease),
+    transform 360ms var(--wp-ease),
+    opacity 200ms ease;
+}
+
+.live[data-on] svg {
+  margin-left: 0;
+  opacity: 1;
+  transform: none;
+}
+
+.live:active:not(:disabled) svg {
+  transform: rotate(60deg);
+}
+
+/* ---------- Route ---------- */
+
+.map {
+  position: relative;
+  margin: 14px 0 8px;
+  border-radius: 18px;
+  outline: none;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.map[data-grabbed] {
+  cursor: grabbing;
+}
+
+.map:focus-visible {
+  outline: 2px solid var(--hv-accent);
+  outline-offset: 4px;
+}
+
+.map > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.road,
+.slow,
+.ahead,
+.driven {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.road {
+  stroke: var(--hv-sunken);
+  stroke-width: 18;
+}
+
+.slow {
+  stroke: var(--wp-slow);
+  stroke-width: 18;
+  opacity: 0.45;
+}
+
+.ahead {
+  stroke: var(--hv-ink-3);
+  stroke-dasharray: 0.1 9;
+  stroke-width: 2.5;
+}
+
+.driven {
+  stroke: var(--hv-ink);
+  stroke-width: 6;
+}
+
+.pin {
+  fill: var(--hv-raised);
+  stroke: var(--hv-ink-2);
+  stroke-width: 2.5;
+  transition:
+    fill 240ms ease,
+    stroke 240ms ease;
+}
+
+.pin[data-passed] {
+  fill: var(--hv-ink);
+  stroke: var(--hv-ink);
+}
+
+.goal {
+  fill: var(--hv-ink-2);
+  transition: fill 240ms ease;
+}
+
+.goal[data-passed] {
+  fill: var(--hv-canvas);
+}
+
+.ghost {
+  fill: var(--hv-accent);
+  stroke: var(--hv-raised);
+  stroke-width: 2.5;
+}
+
+.marker {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.puck {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: -16px 0 0 -16px;
+  border-radius: 50%;
+  background: var(--hv-accent);
+  box-shadow:
+    0 0 0 3px var(--hv-raised),
+    0 7px 14px -4px rgb(20 22 40 / 0.5);
+  transition:
+    transform 260ms var(--wp-ease),
+    background-color 260ms ease;
+}
+
+.puck[data-grabbed] {
+  transform: scale(1.2);
+}
+
+.puck[data-done] {
+  background: var(--hv-ink);
+}
+
+.puck svg {
+  width: 20px;
+  height: 20px;
+}
+
+.arrow {
+  fill: var(--hv-accent-ink);
+  stroke: var(--hv-accent-ink);
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+
+.check {
+  fill: none;
+  stroke: var(--hv-canvas);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.2;
+}
+
+.pulse {
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  margin: -16px 0 0 -16px;
+  border-radius: 50%;
+  background: var(--hv-accent);
+  animation: pulse 2.4s var(--wp-ease) infinite;
+}
+
+@keyframes pulse {
+  from {
+    transform: scale(1);
+    opacity: 0.35;
+  }
+  70%,
+  to {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+.bubble {
+  position: absolute;
+  bottom: 26px;
+  left: -40px;
+  width: 80px;
+  color: var(--hv-ink);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  text-shadow:
+    0 0 4px var(--hv-raised),
+    0 0 4px var(--hv-raised),
+    0 0 4px var(--hv-raised);
+  transform-origin: 50% 100%;
+}
+
+/* ---------- Stops: one is always open, so the list keeps its height ---------- */
+
+.stops {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stops li + li {
+  border-top: 1px solid var(--hv-line);
+}
+
+.stops button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--hv-ink);
+  font: inherit;
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-right: 12px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--hv-ink-3);
+  transition: box-shadow 300ms var(--wp-ease);
+}
+
+.mark svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--hv-canvas);
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.9;
+  transition: stroke-dashoffset 160ms ease;
+}
+
+li[data-open] .mark {
+  box-shadow: inset 0 0 0 6px var(--hv-accent);
+}
+
+li[data-passed] .mark {
+  box-shadow: inset 0 0 0 10px var(--hv-ink);
+}
+
+li[data-passed] .mark svg {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 260ms var(--wp-ease) 120ms;
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition:
+    color 240ms ease,
+    transform 260ms var(--wp-ease);
+}
+
+li[data-passed]:not([data-open]) .name,
+li[data-passed]:not([data-open]) .when {
+  color: var(--hv-ink-2);
+}
+
+li[data-open] .name,
+li[data-open] .when {
+  font-weight: 600;
+}
+
+.when {
+  margin-left: auto;
+  transition: color 240ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .stops button:hover .name {
+    transform: translateX(3px);
+  }
+}
+
+.stops button:focus-visible,
+.live:focus-visible {
+  border-radius: 8px;
+  outline: 2px solid var(--hv-accent);
+  outline-offset: 1px;
+}
+
+.fold {
+  overflow: hidden;
+  padding-left: 32px;
+  color: var(--hv-ink-2);
+  font-size: 13.5px;
+  line-height: 1.3;
+}
+
+.fold > span {
+  display: block;
+  margin-top: -5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.roll {
+  display: inline-flex;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.12;
+}
+
+.digit {
+  height: 1.12em;
+  overflow: hidden;
+  mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent);
+}
+
+.digit > span {
+  display: block;
+  transition: transform 340ms var(--wp-ease);
+}
+
+.digit i {
+  display: block;
+  font-style: normal;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 420px) {
+  .eta {
+    font-size: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse {
+    display: none;
+  }
+
+  .digit > span,
+  .puck,
+  .live svg,
+  .name {
+    transition: none;
+  }
+}

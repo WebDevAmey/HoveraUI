@@ -1,0 +1,581 @@
+.root {
+  --fs-ease: cubic-bezier(0.23, 1, 0.32, 1);
+
+  width: 100%;
+  max-width: 460px;
+  font-family: var(--hv-font-sans);
+  color: var(--hv-ink);
+}
+
+.head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.total {
+  font-size: 46px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.status {
+  display: grid;
+  justify-items: end;
+  padding-bottom: 4px;
+  color: var(--hv-ink-2);
+  font-size: 14px;
+  line-height: 1.35;
+  text-align: right;
+}
+
+.status > span {
+  grid-area: 1 / 1;
+}
+
+/* ---------- The bar ---------- */
+
+.bar {
+  position: relative;
+  height: 72px;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.part {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  container-type: inline-size;
+}
+
+.fill {
+  position: absolute;
+  inset: 0 2px;
+  display: flex;
+  align-items: flex-end;
+  padding: 0 12px 11px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--fs-tone);
+  color: #1c1b1a;
+  font-size: 14px;
+  font-weight: 550;
+  white-space: nowrap;
+  transition:
+    inset 420ms var(--fs-ease),
+    border-radius 420ms var(--fs-ease),
+    opacity 200ms ease,
+    transform 260ms var(--fs-ease);
+}
+
+/* Paid shares are struck with fine lines, so they read without relying on colour. */
+.fill::before {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(135deg, rgb(28 27 26 / 0.2) 0 1.5px, transparent 1.5px 8px);
+  clip-path: inset(0 100% 0 0);
+  content: "";
+  transition: clip-path 420ms var(--fs-ease);
+}
+
+.fill[data-paid]::before {
+  clip-path: inset(0);
+}
+
+.fill[data-dim] {
+  opacity: 0.45;
+}
+
+.fill[data-live] {
+  transform: scaleY(1.05);
+}
+
+.who {
+  position: relative;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.initial {
+  position: relative;
+  display: none;
+  width: 100%;
+  text-align: center;
+}
+
+@container (max-width: 74px) {
+  .who {
+    display: none;
+  }
+
+  .initial {
+    display: block;
+  }
+
+  .fill {
+    padding-inline: 0;
+  }
+}
+
+.root[data-settled] .fill {
+  inset: 0;
+  border-radius: 0;
+}
+
+.root[data-settled] .bar {
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+/* Once covered, the colours leave, so none of them edges the dark bar. */
+.root[data-settled] .part {
+  visibility: hidden;
+  transition: visibility 0s 960ms;
+}
+
+.close {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 14px;
+  background: var(--hv-ink);
+  color: var(--hv-canvas);
+  font-size: 17px;
+  font-weight: 550;
+  clip-path: inset(0 100% 0 0 round 14px);
+  pointer-events: none;
+  transition: clip-path 260ms var(--fs-ease);
+}
+
+.root[data-settled] .close {
+  clip-path: inset(0 0 0 0 round 14px);
+  transition: clip-path 620ms cubic-bezier(0.77, 0, 0.175, 1) 260ms;
+}
+
+.close svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.root[data-settled] .close svg {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 340ms var(--fs-ease) 640ms;
+}
+
+/* ---------- Joins ---------- */
+
+.join {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  margin-left: -14px;
+  outline: none;
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.join[data-locked] {
+  cursor: not-allowed;
+}
+
+.grip {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 34px;
+  border-radius: 9px;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgb(28 27 26 / 0.1),
+    0 3px 8px -2px rgb(28 27 26 / 0.35);
+  transition:
+    width 220ms var(--fs-ease),
+    height 220ms var(--fs-ease),
+    opacity 200ms ease;
+}
+
+.join[data-held] .grip {
+  width: 20px;
+  height: 46px;
+}
+
+.join[data-locked] .grip {
+  width: 8px;
+  height: 20px;
+  opacity: 0.8;
+}
+
+.join[data-locked] .marks {
+  opacity: 0;
+}
+
+.join:focus-visible .grip {
+  outline: 2px solid var(--hv-accent);
+  outline-offset: 2px;
+}
+
+/* Two grip marks. At an even split they turn into an equals sign. */
+.marks {
+  position: relative;
+  width: 10px;
+  height: 10px;
+}
+
+.marks[data-nudge] {
+  animation: shudder 300ms var(--fs-ease);
+}
+
+.marks i {
+  position: absolute;
+  top: 1px;
+  left: 4.25px;
+  width: 1.5px;
+  height: 8px;
+  border-radius: 1px;
+  background: #1c1b1a;
+  transition: transform 280ms var(--fs-ease);
+}
+
+.marks i:first-child {
+  transform: translateX(-2px);
+}
+
+.marks i:last-child {
+  transform: translateX(2px);
+}
+
+.join[data-even] .marks i:first-child {
+  transform: translateY(-2px) rotate(90deg);
+}
+
+.join[data-even] .marks i:last-child {
+  transform: translateY(2px) rotate(90deg);
+}
+
+@keyframes shudder {
+  25% {
+    transform: translateX(-3px);
+  }
+  60% {
+    transform: translateX(2px);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .join:hover:not([data-held], [data-locked]) .grip {
+    height: 40px;
+  }
+}
+
+/* ---------- People ---------- */
+
+.list {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  border-bottom: 1px solid var(--hv-line);
+  font-size: 15px;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  margin-right: 12px;
+  border-radius: 50%;
+  transition: transform 240ms var(--fs-ease);
+}
+
+.dot[data-up] {
+  transform: scale(1.4);
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.amount {
+  margin-left: auto;
+  font-weight: 550;
+  transition: color 240ms ease;
+}
+
+.person[data-paid] .amount,
+.person[data-paid] .name {
+  color: var(--hv-ink-2);
+}
+
+.remove,
+.paid {
+  display: grid;
+  flex: none;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--hv-ink-2);
+  cursor: pointer;
+}
+
+.remove {
+  width: 36px;
+  height: 36px;
+  opacity: 0;
+  transition:
+    opacity 160ms ease,
+    transform 160ms var(--fs-ease);
+}
+
+.person:focus-within .remove,
+.remove:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .remove {
+    opacity: 1;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .person:hover .remove {
+    opacity: 1;
+  }
+
+  .remove:hover {
+    color: var(--hv-ink);
+  }
+}
+
+.remove:disabled {
+  visibility: hidden;
+}
+
+.remove:active {
+  transform: scale(0.88);
+}
+
+.remove svg,
+.quiet svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 1.6;
+}
+
+.paid {
+  width: 44px;
+  height: 44px;
+  margin-right: -10px;
+}
+
+.paid svg {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--hv-ink-3);
+  fill: none;
+  stroke: var(--hv-canvas);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+  transition:
+    transform 200ms var(--fs-ease),
+    box-shadow 260ms var(--fs-ease);
+}
+
+.paid path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 160ms ease;
+}
+
+/* The ring thickens inward until it is a solid disc, then the tick is drawn. */
+.paid[aria-checked="true"] svg {
+  box-shadow: inset 0 0 0 11px var(--hv-ink);
+}
+
+.paid[aria-checked="true"] path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 260ms var(--fs-ease) 120ms;
+}
+
+.paid:active svg {
+  transform: scale(0.86);
+}
+
+.remove:focus-visible,
+.paid:focus-visible,
+.quiet:focus-visible,
+.field button:focus-visible {
+  border-radius: 12px;
+  outline: 2px solid var(--hv-accent);
+  outline-offset: -2px;
+}
+
+/* ---------- Rolling digits ---------- */
+
+.roll {
+  display: inline-flex;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+}
+
+.digit {
+  height: 1.3em;
+  overflow: hidden;
+  mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent);
+}
+
+.digit > span {
+  display: block;
+  transition: transform 340ms var(--fs-ease);
+}
+
+.digit i {
+  display: block;
+  font-style: normal;
+}
+
+/* ---------- Foot ---------- */
+
+.foot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  margin-top: 8px;
+}
+
+.quiet {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--hv-ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 550;
+  cursor: pointer;
+  transition:
+    transform 160ms var(--fs-ease),
+    color 200ms ease;
+}
+
+.quiet svg {
+  transition: transform 320ms var(--fs-ease);
+}
+
+.quiet:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.quiet:disabled {
+  color: var(--hv-ink-3);
+  cursor: default;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .quiet:hover:not(:disabled) svg {
+    transform: rotate(90deg);
+  }
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  border-bottom: 1.5px solid var(--hv-ink);
+}
+
+.field input {
+  width: 150px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--hv-ink);
+  caret-color: var(--hv-accent);
+  font: inherit;
+  font-size: 16px;
+}
+
+.field input::placeholder {
+  color: var(--hv-ink-2);
+}
+
+.field button {
+  height: 100%;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--hv-ink-2);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 550;
+  cursor: pointer;
+  transition: color 200ms ease;
+}
+
+.field button[data-ready] {
+  color: var(--hv-accent);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .digit > span,
+  .marks i,
+  .grip,
+  .fill,
+  .fill::before,
+  .root[data-settled] .close,
+  .root[data-settled] .close svg {
+    transition: none;
+  }
+
+  .marks[data-nudge] {
+    animation: none;
+  }
+}

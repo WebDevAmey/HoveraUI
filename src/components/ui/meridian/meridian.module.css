@@ -1,0 +1,431 @@
+.root {
+  --md-ease: cubic-bezier(0.23, 1, 0.32, 1);
+
+  width: 100%;
+  max-width: 520px;
+  font-family: var(--hv-font-sans);
+  color: var(--hv-ink);
+}
+
+.head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.now {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 52px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.now small {
+  color: var(--hv-ink-2);
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.verdict {
+  display: grid;
+  justify-items: end;
+  padding-bottom: 6px;
+  color: var(--hv-ink-2);
+  font-size: 14px;
+  line-height: 1.35;
+  text-align: right;
+  text-wrap: balance;
+}
+
+.verdict > span {
+  grid-area: 1 / 1;
+}
+
+.roll {
+  display: inline-flex;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.12;
+}
+
+.digit {
+  height: 1.12em;
+  overflow: hidden;
+  mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent);
+}
+
+.digit > span {
+  display: block;
+  transition: transform 340ms var(--md-ease);
+}
+
+.digit i {
+  display: block;
+  font-style: normal;
+}
+
+/* ---------- Rows: one control, one line through every day ---------- */
+
+.rows {
+  position: relative;
+  display: grid;
+  gap: 14px;
+  padding-top: 10px;
+  border-radius: 14px;
+  outline: none;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.rows[data-grabbed] {
+  cursor: grabbing;
+}
+
+.rows[data-held] {
+  cursor: default;
+}
+
+.rows[data-nudge] {
+  animation: shudder 320ms var(--md-ease);
+}
+
+@keyframes shudder {
+  20% {
+    transform: translateX(-4px);
+  }
+  50% {
+    transform: translateX(3px);
+  }
+  80% {
+    transform: translateX(-1px);
+  }
+}
+
+.rows:focus-visible {
+  outline: 2px solid var(--hv-accent);
+  outline-offset: 8px;
+}
+
+.best {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 3px;
+}
+
+.best span {
+  position: absolute;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--hv-ink);
+}
+
+.ghost {
+  position: absolute;
+  top: 10px;
+  bottom: 0;
+  z-index: 1;
+  width: 1px;
+  background: var(--hv-ink);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .rows:hover:not([data-grabbed], [data-held]) .ghost {
+    opacity: 0.28;
+  }
+}
+
+.label {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+
+.city {
+  font-weight: 550;
+}
+
+.day {
+  color: var(--hv-ink-2);
+  font-size: 12.5px;
+}
+
+.time {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin-left: auto;
+  font-weight: 550;
+  transition: opacity 260ms ease;
+}
+
+.time small {
+  width: 20px;
+  text-align: right;
+  color: var(--hv-ink-2);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.row[data-mood="asleep"] .time {
+  opacity: 0.62;
+}
+
+.band {
+  position: relative;
+  height: 38px;
+}
+
+.sky {
+  position: absolute;
+  inset: 0;
+  border-radius: 11px;
+  transition:
+    opacity 420ms ease,
+    filter 420ms ease;
+}
+
+.sky[data-held] {
+  opacity: 0.42;
+  filter: saturate(0.6);
+}
+
+.window {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  margin-left: -16px;
+}
+
+/* The glass itself, on its own layer so pressing can shape it apart from the stretch. */
+.window::before {
+  position: absolute;
+  inset: 0;
+  border: 2px solid #fff;
+  border-radius: 13px;
+  background: rgb(255 255 255 / 0.16);
+  box-shadow:
+    0 0 0 1px rgb(20 22 40 / 0.14),
+    0 6px 14px -5px rgb(20 22 40 / 0.45);
+  content: "";
+  transition:
+    transform 220ms var(--md-ease),
+    background-color 260ms ease;
+}
+
+/* Held, the glass turns solid so the tick reads on any sky. */
+.window[data-held]::before {
+  background: #1c1b1a;
+}
+
+.window[data-grabbed]::before {
+  transform: scale(1.12, 1.05);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .rows:hover:not([data-held], [data-grabbed]) .window::before {
+    transform: scale(1.05, 1.02);
+  }
+}
+
+.orb {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff3c9;
+  box-shadow:
+    inset 0 0 0 0 #232a55,
+    0 0 10px 2px rgb(255 232 160 / 0.8);
+  transition:
+    background-color 360ms ease,
+    box-shadow 360ms ease,
+    opacity 200ms ease;
+}
+
+/* Night slides a shadow over the disc and leaves a crescent. */
+.orb[data-night] {
+  background: #e9ecff;
+  box-shadow:
+    inset -5px 2px 0 0 #4b5287,
+    0 0 6px 0 rgb(210 218 255 / 0.35);
+}
+
+.orb[data-held] {
+  opacity: 0;
+}
+
+.tick {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: #fff;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.2;
+}
+
+.ripple {
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid var(--hv-ink-2);
+  border-radius: 13px;
+  animation: ripple 620ms var(--md-ease) calc(var(--i) * 60ms + 60ms) both;
+}
+
+@keyframes ripple {
+  from {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  to {
+    transform: scale(1.7, 1.35);
+    opacity: 0;
+  }
+}
+
+/* ---------- Foot ---------- */
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.find,
+.hold {
+  display: inline-grid;
+  align-items: center;
+  min-height: 44px;
+  border: 0;
+  border-radius: 13px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 550;
+  cursor: pointer;
+  transition:
+    transform 160ms var(--md-ease),
+    background-color 220ms ease,
+    color 220ms ease,
+    opacity 220ms ease;
+}
+
+.find {
+  grid-auto-flow: column;
+  gap: 8px;
+  padding: 0 4px 0 0;
+  white-space: nowrap;
+  background: none;
+  color: var(--hv-ink);
+}
+
+.find svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 1.5;
+  transition: transform 500ms var(--md-ease);
+}
+
+.find:disabled {
+  color: var(--hv-ink-2);
+  cursor: default;
+}
+
+.find:disabled svg {
+  transform: rotate(90deg);
+}
+
+.hold {
+  min-width: 142px;
+  padding: 0 18px;
+  overflow: hidden;
+  background: var(--hv-ink);
+  color: var(--hv-canvas);
+}
+
+.hold > span {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+}
+
+.hold[data-held] {
+  background: var(--hv-sunken);
+  color: var(--hv-ink);
+}
+
+.find:active:not(:disabled),
+.hold:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .find:hover:not(:disabled) svg {
+    transform: rotate(45deg);
+  }
+}
+
+.find:focus-visible,
+.hold:focus-visible {
+  outline: 2px solid var(--hv-accent);
+  outline-offset: 3px;
+}
+
+@media (max-width: 420px) {
+  .now {
+    font-size: 42px;
+  }
+
+  .foot {
+    gap: 6px;
+  }
+
+  .find {
+    gap: 6px;
+    padding: 0;
+  }
+
+  .hold {
+    min-width: 124px;
+    padding: 0 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .digit > span,
+  .window::before,
+  .find svg {
+    transition: none;
+  }
+
+  .rows[data-nudge] {
+    animation: none;
+  }
+
+  .ripple {
+    display: none;
+  }
+}

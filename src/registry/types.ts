@@ -27,6 +27,7 @@ export type Material =
   | "Ethereal"
   | "Elastic"
   | "Mechanical"
+  | "Daylight"
   | "Essential";
 
 export type PropDoc = {

@@ -1,0 +1,455 @@
+.root {
+  --hs-ease: cubic-bezier(0.23, 1, 0.32, 1);
+
+  width: 100%;
+  max-width: 500px;
+  font-family: var(--hv-font-sans);
+  color: var(--hv-ink);
+}
+
+/* ---------- The view from the seat ---------- */
+
+.view {
+  height: 148px;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #17120f;
+  perspective: 620px;
+  transform: translateZ(0);
+}
+
+.scene {
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+}
+
+.scene img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 42%;
+}
+
+.caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+
+.caption > span[data-nudge] {
+  animation: shudder 320ms var(--hs-ease);
+}
+
+@keyframes shudder {
+  20% {
+    transform: translateX(-4px);
+  }
+  50% {
+    transform: translateX(3px);
+  }
+  80% {
+    transform: translateX(-1px);
+  }
+}
+
+.tiers {
+  display: flex;
+  margin-right: -8px;
+}
+
+.tiers button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: var(--hv-ink-2);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition:
+    color 180ms ease,
+    transform 160ms var(--hs-ease);
+}
+
+.tiers button:active {
+  transform: scale(0.95);
+}
+
+.tiers button[aria-pressed="true"] {
+  color: var(--hv-ink);
+}
+
+.tiers i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  transition: transform 260ms var(--hs-ease);
+}
+
+.tiers button[aria-pressed="true"] i {
+  transform: scale(1.45);
+}
+
+/* ---------- Plan ---------- */
+
+.plan {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  border-radius: 16px;
+  outline: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.root[data-status="reserved"] .plan,
+.root[data-status="reserving"] .plan {
+  cursor: default;
+}
+
+.stage {
+  fill: none;
+  stroke: var(--hv-ink);
+  stroke-linecap: round;
+  stroke-width: 3;
+}
+
+.stageLabel {
+  fill: var(--hv-ink-2);
+  font-size: 13px;
+  text-anchor: middle;
+}
+
+.sight {
+  stroke: var(--hv-ink);
+  stroke-dasharray: 1 5;
+  stroke-linecap: round;
+  stroke-width: 1.5;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.sight[data-on] {
+  opacity: 0.7;
+}
+
+.lean {
+  transition: transform 240ms var(--hs-ease);
+}
+
+.body {
+  transition:
+    transform 260ms var(--hs-ease),
+    opacity 260ms ease;
+}
+
+.disc {
+  fill: var(--hs-tone);
+  transition:
+    fill 220ms ease,
+    r 260ms var(--hs-ease);
+}
+
+.halo {
+  fill: none;
+  stroke: var(--hv-ink);
+  stroke-width: 1.5;
+  opacity: 0;
+}
+
+.tick {
+  fill: none;
+  stroke: var(--hv-canvas);
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.9;
+  opacity: 0;
+  transition:
+    stroke-dashoffset 140ms ease,
+    opacity 140ms ease;
+}
+
+.seat[data-taken] .disc {
+  fill: var(--hv-line-strong);
+  r: 3px;
+}
+
+.seat[data-faded] .body {
+  opacity: 0.2;
+}
+
+.seat[data-picked] .disc {
+  fill: var(--hv-ink);
+  r: 9.5px;
+}
+
+.seat[data-picked] .tick {
+  stroke-dashoffset: 0;
+  opacity: 1;
+  transition:
+    stroke-dashoffset 260ms var(--hs-ease) 80ms,
+    opacity 80ms ease 60ms;
+}
+
+.seat[data-picked] .halo {
+  animation: halo 560ms var(--hs-ease) both;
+}
+
+@keyframes halo {
+  from {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  to {
+    transform: scale(2.3);
+    opacity: 0;
+  }
+}
+
+.seat[data-active] .halo {
+  stroke: var(--hv-accent);
+  stroke-width: 2;
+  opacity: 1;
+  animation: none;
+  transform: scale(1.6);
+}
+
+.plan:active .seat[data-active] .body {
+  transform: scale(0.9);
+}
+
+/* ---------- Tickets and total ---------- */
+
+.foot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 16px;
+  min-height: 52px;
+  margin-top: 14px;
+}
+
+.tickets {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.empty {
+  color: var(--hv-ink-2);
+  font-size: 14px;
+}
+
+.ticket {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 34px;
+  padding: 0 7px 0 10px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--hs-tone);
+  color: #1c1b1a;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.ticket svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 1.4;
+  opacity: 0.65;
+  transition:
+    transform 220ms var(--hs-ease),
+    opacity 160ms ease;
+}
+
+.ticket:disabled {
+  cursor: default;
+}
+
+.ticket:disabled svg {
+  opacity: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ticket:hover:not(:disabled) svg {
+    transform: rotate(90deg);
+    opacity: 1;
+  }
+
+  .tiers button:hover {
+    color: var(--hv-ink);
+  }
+}
+
+.total {
+  font-size: 26px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  transition: opacity 220ms ease;
+}
+
+.total[data-empty] {
+  opacity: 0.45;
+}
+
+.roll {
+  display: inline-flex;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.digit {
+  height: 1.2em;
+  overflow: hidden;
+  mask-image: linear-gradient(transparent, #000 16%, #000 84%, transparent);
+}
+
+.digit > span {
+  display: block;
+  transition: transform 340ms var(--hs-ease);
+}
+
+.digit i {
+  display: block;
+  font-style: normal;
+}
+
+.reserve {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  min-width: 132px;
+  min-height: 46px;
+  padding: 0 18px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 14px;
+  background: var(--hv-ink);
+  color: var(--hv-canvas);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 550;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    transform 160ms var(--hs-ease),
+    background-color 240ms ease,
+    color 240ms ease,
+    opacity 240ms ease;
+}
+
+.reserve > span {
+  grid-area: 1 / 1;
+}
+
+.reserve:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.reserve:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.reserve[data-status="reserved"] {
+  background: var(--hv-sunken);
+  color: var(--hv-ink);
+}
+
+/* While it works, a light passes over the button. */
+.reserve[data-status="reserving"]::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.28) 50%, transparent 70%);
+  content: "";
+  animation: pass 900ms linear infinite;
+}
+
+@keyframes pass {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+.tiers button:focus-visible,
+.ticket:focus-visible,
+.reserve:focus-visible {
+  outline: 2px solid var(--hv-accent);
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 460px) {
+  .foot {
+    grid-template-columns: 1fr auto;
+  }
+
+  .tickets {
+    grid-column: 1 / -1;
+    min-height: 34px;
+    align-items: center;
+  }
+
+  .caption {
+    flex-wrap: wrap;
+    gap: 0 12px;
+  }
+
+  .tiers {
+    margin-left: -8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caption > span[data-nudge],
+  .seat[data-picked] .halo {
+    animation: none;
+  }
+
+  .digit > span,
+  .disc,
+  .tick,
+  .lean {
+    transition: none;
+  }
+
+  .reserve[data-status="reserving"]::after {
+    animation-duration: 2.4s;
+  }
+}

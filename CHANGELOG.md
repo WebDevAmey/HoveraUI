@@ -2,6 +2,17 @@
 
 All notable changes to the Hovera UI registry and site.
 
+## 2026-12-22 — Meridian, Fair Share, House Seats, Waypoint and Read Along
+
+### Added
+
+- Daylight, a new material: ink on paper, with colour coming only from the information.
+- `meridian`: a meeting time across cities. One line crosses every city's day and bends like a ribbon as you drag it, suns and moons rise and set under it, the clocks roll, and it says who would be up early, late or asleep.
+- `fair-share`: a bill split on one bar. Dragging a join moves money between the two people beside it, even splits click, paid shares lock, people can be added or removed, and the bar closes up once everyone has paid.
+- `house-seats`: a curved seating plan. Seats swell around the pointer, a sight line runs to the stage, the photo turns to the view from that seat, and picks drop in as tickets.
+- `waypoint`: a delivery or trip along its route. The marker steers round the bends as you look back or ahead, stops tick as it passes, the next one unfolds, and one tap returns to live.
+- `read-along`: a recording you read. Words fill with ink as they are spoken, dragging through them scrubs, and the waveform swells under the pointer in each speaker's colour.
+
 ## 2026-12-13 — Variant Picker, Compare Slider, Avatar Stack, Voice Dictation, Response Variants and Prompt Enhance
 
 ### Added

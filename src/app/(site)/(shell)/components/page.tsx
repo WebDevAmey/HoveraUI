@@ -44,6 +44,11 @@ const zoom: Record<string, number> = {
   "response-variants": 0.66,
   "prompt-enhance": 0.68,
   "droplet-menu": 0.76,
+  meridian: 0.52,
+  "fair-share": 0.62,
+  "house-seats": 0.42,
+  waypoint: 0.52,
+  "read-along": 0.6,
 };
 
 export default function ComponentsIndex() {

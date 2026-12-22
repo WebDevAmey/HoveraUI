@@ -8,6 +8,12 @@ export type Release = {
 /** Newest first. Earlier entries summarise CHANGELOG.md. */
 export const releases: Release[] = [
   {
+    date: "2026-12-22",
+    title: "Daylight: Meridian, Fair Share, House Seats, Waypoint and Read Along",
+    body: "Five new pieces in a new look, where colour only ever comes from the information. Meridian finds a meeting time by dragging one line through every city's day while suns and moons rise and set under it. Fair Share splits a bill by pulling on one bar, to the cent. House Seats turns a photo of the stage to show the view from the seat you point at. Waypoint follows a delivery along its route and lets you look back or ahead. Read Along fills a transcript with ink as it is spoken, and scrubs when you drag through the words.",
+    tags: ["Release"],
+  },
+  {
     date: "2026-12-13",
     title: "Variant Picker, Compare Slider, Avatar Stack and three for AI",
     body: "Variant Picker swings a product round to each colour, throws your pick into the bag and opens a bag you can edit and check out. Compare Slider springs a before and after divider to your pointer across real landscape photos. Avatar Stack fans a row of faces open on hover with a name tag that glides between them. For AI tools, Voice Dictation stretches the mic into a recording bar with a flowing waveform, Response Variants keeps every take of a reply and slides between them, and Prompt Enhance rewrites a prompt with a glow and lights up what it added.",

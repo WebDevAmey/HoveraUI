@@ -112,6 +112,16 @@ import responseVariantsMeta from "@/components/ui/response-variants/meta";
 import responseVariantsDemo from "@/components/ui/response-variants/demo";
 import promptEnhanceMeta from "@/components/ui/prompt-enhance/meta";
 import promptEnhanceDemo from "@/components/ui/prompt-enhance/demo";
+import meridianMeta from "@/components/ui/meridian/meta";
+import meridianDemo from "@/components/ui/meridian/demo";
+import fairShareMeta from "@/components/ui/fair-share/meta";
+import fairShareDemo from "@/components/ui/fair-share/demo";
+import houseSeatsMeta from "@/components/ui/house-seats/meta";
+import houseSeatsDemo from "@/components/ui/house-seats/demo";
+import waypointMeta from "@/components/ui/waypoint/meta";
+import waypointDemo from "@/components/ui/waypoint/demo";
+import readAlongMeta from "@/components/ui/read-along/meta";
+import readAlongDemo from "@/components/ui/read-along/demo";
 export type Entry = { meta: ComponentMeta; Demo: ComponentType };
 
 /** In sidebar order: grouped by category, then by how often each piece is reached for. */
@@ -131,6 +141,7 @@ export const registry: Entry[] = [
   { meta: composerMeta, Demo: composerDemo },
   { meta: modelPickerMeta, Demo: modelPickerDemo },
   { meta: avatarStackMeta, Demo: avatarStackDemo },
+  { meta: meridianMeta, Demo: meridianDemo },
   { meta: areaChartCardMeta, Demo: areaChartCardDemo },
   { meta: barChartCardMeta, Demo: barChartCardDemo },
   { meta: ringChartCardMeta, Demo: ringChartCardDemo },
@@ -149,6 +160,7 @@ export const registry: Entry[] = [
   { meta: pricingTableMeta, Demo: pricingTableDemo },
   { meta: testimonialDeckMeta, Demo: testimonialDeckDemo },
   { meta: variantPickerMeta, Demo: variantPickerDemo },
+  { meta: fairShareMeta, Demo: fairShareDemo },
   { meta: onboardingChecklistMeta, Demo: onboardingChecklistDemo },
   { meta: glazeNavMeta, Demo: glazeNavDemo },
   { meta: liquidStepperMeta, Demo: liquidStepperDemo },
@@ -162,6 +174,7 @@ export const registry: Entry[] = [
   { meta: toastStackMeta, Demo: toastStackDemo },
   { meta: contextMeterMeta, Demo: contextMeterDemo },
   { meta: voiceDictationMeta, Demo: voiceDictationDemo },
+  { meta: waypointMeta, Demo: waypointDemo },
   { meta: pageFeedbackMeta, Demo: pageFeedbackDemo },
   { meta: thinkingOrbMeta, Demo: thinkingOrbDemo },
   { meta: agentTraceMeta, Demo: agentTraceDemo },
@@ -169,6 +182,8 @@ export const registry: Entry[] = [
   { meta: promptEnhanceMeta, Demo: promptEnhanceDemo },
   { meta: responseVariantsMeta, Demo: responseVariantsDemo },
   { meta: compareSliderMeta, Demo: compareSliderDemo },
+  { meta: houseSeatsMeta, Demo: houseSeatsDemo },
+  { meta: readAlongMeta, Demo: readAlongDemo },
   { meta: streamMessageMeta, Demo: streamMessageDemo },
   { meta: kanbanBoardMeta, Demo: kanbanBoardDemo },
 ];

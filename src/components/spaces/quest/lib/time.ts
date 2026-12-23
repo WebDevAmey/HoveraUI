@@ -78,3 +78,16 @@ export const dayLabel = (k: Key, today: Key) => {
   if (n === -1) return "Yesterday";
   return `${WD[weekday(k)].slice(0, 3)} ${fromKey(k).getDate()} ${MO[fromKey(k).getMonth()].slice(0, 3)}`;
 };
+/** Reads "9", "930", "9:30", "2pm" or "14:00". A bare 1 to 6 means the afternoon. */
+export const readClock = (text: string): number | null => {
+  const m = /^\s*(\d{1,2})(?:[:.]?(\d{2}))?\s*([ap])?\.?m?\.?\s*$/i.exec(text);
+  if (!m) return null;
+  let h = +m[1];
+  const mm = +(m[2] ?? 0);
+  if (h > 23 || mm > 59 || (m[3] && (h > 12 || !h))) return null;
+  if (m[3]) h = (h % 12) + (/p/i.test(m[3]) ? 12 : 0);
+  else if (h >= 1 && h <= 6 && m[1].length === 1) h += 12;
+  return h * 60 + mm;
+};
+export const longDay = (k: Key) => `${WD[weekday(k)]}, ${fromKey(k).getDate()} ${MO[fromKey(k).getMonth()]}`;
+export const shortDay = (k: Key) => `${fromKey(k).getDate()} ${MO[fromKey(k).getMonth()].slice(0, 3)}`;

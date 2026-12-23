@@ -1,7 +1,18 @@
 import { addDays, addMonths, toKey, weekday, type Key } from "./time";
-import type { Cat } from "./types";
+import type { Cat, Repeat } from "./types";
 export type Tok = { from: number; to: number; type: "date" | "time" | "dur" | "who" | "place" | "cat" };
-export type Parsed = { title: string; date?: Key; start?: number; dur?: number; cat: Cat; people: string[]; place?: string; toks: Tok[] };
+export type Parsed = {
+  title: string;
+  date?: Key;
+  start?: number;
+  dur?: number;
+  cat: Cat;
+  people: string[];
+  place?: string;
+  allDay?: boolean;
+  repeat?: Repeat;
+  toks: Tok[];
+};
 
 const GUESS: [Cat, RegExp][] = [
   ["travel", /\b(flight|fly|train|drive|commute|airport|trip|taxi)\b/i],
@@ -43,10 +54,32 @@ export function parse(text: string, today: Key, names: string[] = []): Parsed {
     },
   );
 
-  take(/\b(?:on )?(today|tonight|tomorrow|tmrw)\b/i, "date", (m) => {
-    r.date = /^to(day|night)$/i.test(m[1]) ? today : addDays(today, 1);
-    if (/night/i.test(m[1])) r.start = 1140;
+  take(/\ball[- ]day\b/i, "time", () => {
+    r.allDay = true;
   });
+  take(
+    /\b(?:every (other )?(day|weekday|week|month|sun(?:day)?|mon(?:day)?|tue(?:s|sday)?|wed(?:nesday)?|thu(?:rs?|rsday)?|fri(?:day)?|sat(?:urday)?)s?|(daily|weekly|monthly))\b/i,
+    "date",
+    (m) => {
+      const w = (m[2] ?? { daily: "day", weekly: "week", monthly: "month" }[m[3].toLowerCase()]!).toLowerCase(),
+        n = m[1] ? 2 : 1,
+        i = DAYS.indexOf(w.slice(0, 3));
+      if (w === "weekday") {
+        r.repeat = { every: "week", n, days: [1, 2, 3, 4, 5], months: 3 };
+        r.date = [0, 6].includes(weekday(today)) ? addDays(today, weekday(today) ? 2 : 1) : today;
+      } else if (w === "day" || w === "month") r.repeat = { every: w, n, months: w === "day" ? 1 : 12 };
+      else if (w === "week") r.repeat = { every: "week", n, months: 3 };
+      else {
+        r.date = addDays(today, (i - weekday(today) + 7) % 7);
+        r.repeat = { every: "week", n, days: [i], months: 3 };
+      }
+    },
+  );
+  if (!r.date)
+    take(/\b(?:on )?(today|tonight|tomorrow|tmrw)\b/i, "date", (m) => {
+      r.date = /^to(day|night)$/i.test(m[1]) ? today : addDays(today, 1);
+      if (/night/i.test(m[1])) r.start = 1140;
+    });
   if (!r.date)
     take(/\bin (\d{1,2}|a) (day|week|month)s?\b/i, "date", (m) => {
       const n = m[1] === "a" ? 1 : +m[1];

@@ -1,5 +1,5 @@
 import { addDays, startOfWeek, toKey, type Key } from "./time";
-import type { Cat, Ev, Holiday, Leave, Person, Task } from "./types";
+import type { Cat, Ev, Holiday, Leave, Log, Person, Task } from "./types";
 
 export const PEOPLE: Person[] = [
   { id: "maya", name: "Maya", role: "Design lead", city: "Lagos", tz: "Africa/Lagos", cat: "travel", hours: [9, 17] },
@@ -25,21 +25,33 @@ const WEEK: Row[] = [
   [0, h(7), h(8), "Morning run", "health", { place: "Riverside loop" }],
   [0, h(9.5), h(10), "Week kickoff", "meeting", { people: ["Maya", "Theo", "Priya"] }],
   [0, h(10.5), h(12.5), "Write launch brief", "focus", { note: "Lead with the customer story. One page, no more." }],
-  [0, h(14), h(15), "Partner call", "meeting", { people: ["Jonah"] }],
+  [0, h(14), h(15), "Partner call", "meeting", { people: ["Jonah"], place: "https://meet.example.com/partners", remind: 10 }],
   [0, h(16.5), h(17.5), "Spanish lesson", "learning"],
   [1, h(9), h(11), "Prototype the new home", "focus"],
   [1, h(11.5), h(12), "1:1 with Theo", "meeting", { people: ["Theo"] }],
   [1, h(13), h(14), "Lunch at the market", "personal", { place: "North Hall" }],
   [1, h(15), h(16.5), "Research readout", "meeting", { people: ["Aiko", "Priya", "Maya"], place: "Studio 2" }],
-  [1, h(18.5), h(19.5), "Climbing", "health", { place: "The Arch" }],
+  [1, h(18.5), h(19.5), "Climbing", "health", { place: "The Arch", travel: 15 }],
   [2, h(8), h(8.75), "Yoga", "health"],
   [2, h(9.5), h(11.5), "Design review prep", "focus"],
   [2, h(10.5), h(11.25), "Hiring sync", "meeting", { people: ["Priya"], tentative: true }],
-  [2, h(13), h(14.5), "Design review", "meeting", { people: ["Maya", "Theo", "Aiko"], place: "Studio 1" }],
+  [
+    2,
+    h(13),
+    h(14.5),
+    "Design review",
+    "meeting",
+    {
+      people: ["Maya", "Theo", "Aiko"],
+      place: "Studio 1",
+      remind: 10,
+      steps: [{ text: "Walk through the home screen", done: true }, { text: "Agree on the empty states" }, { text: "Pick a launch date" }],
+    },
+  ],
   [2, h(16), h(17), "Photography course", "learning"],
-  [2, h(19.5), h(21.5), "Dinner with Noor", "personal", { place: "Casa Lumen" }],
+  [2, h(19.5), h(21.5), "Dinner with Noor", "personal", { place: "Casa Lumen", travel: 30 }],
   [3, h(7.5), h(9), "Train to the coast", "travel", { place: "Platform 4" }],
-  [3, h(10), h(12), "Site visit", "meeting", { people: ["Jonah", "Maya"], place: "Harbour House" }],
+  [3, h(10), h(12), "Site visit", "meeting", { people: ["Jonah", "Maya"], place: "Harbour House", travel: 30, remind: 60 }],
   [3, h(12.5), h(13.5), "Seafood lunch", "personal"],
   [3, h(14.5), h(16.5), "Edit the pitch deck", "focus"],
   [3, h(17.5), h(19), "Train home", "travel"],
@@ -83,7 +95,28 @@ export const seedTasks = (): Task[] => [
 ];
 export const seedLeaves = (today: Key): Leave[] => {
   const m = startOfWeek(addDays(today, 58), 1);
-  return [{ id: "l1", from: addDays(m, 2), to: addDays(m, 4), title: "Lisbon", status: "approved" }];
+  return [
+    { id: "l1", from: addDays(m, 2), to: addDays(m, 4), title: "Lisbon", status: "approved", type: "holiday" },
+    {
+      id: "l2",
+      from: addDays(m, 35),
+      to: addDays(m, 36),
+      title: "Long weekend north",
+      status: "pending",
+      type: "holiday",
+      note: "Theo covers the review.",
+    },
+    { id: "l3", from: addDays(m, -83), to: addDays(m, -83), title: "Flu", status: "approved", type: "sick" },
+    {
+      id: "l4",
+      from: addDays(m, -98),
+      to: addDays(m, -97),
+      title: "Harvest festival",
+      status: "declined",
+      type: "holiday",
+      note: "Clashed with the launch.",
+    },
+  ];
 };
 /** Widely shared public holidays, computed so any year works. */
 export function holidaysFor(y: number): Holiday[] {
@@ -102,4 +135,40 @@ export function holidaysFor(y: number): Holiday[] {
     { date: `${y}-12-25`, name: "Christmas Day" },
     { date: `${y}-12-26`, name: "Boxing Day" },
   ];
+}
+
+/** Day-long things: some last one day, some run across several. */
+export const seedAllDay = (today: Key): Ev[] => {
+  const w = startOfWeek(today, 1);
+  const row = (id: string, a: number, b: number, title: string, cat: Cat, x?: Partial<Ev>): Ev => ({
+    id,
+    title,
+    date: addDays(w, a),
+    until: b > a ? addDays(w, b) : undefined,
+    start: 0,
+    end: 1440,
+    allDay: true,
+    cat,
+    ...x,
+  });
+  return [
+    row("d1", 0, 2, "Aiko in town", "meeting", { people: ["Aiko"], free: true }),
+    row("d2", 3, 3, "Launch notes due", "focus"),
+    row("d3", 8, 8, "Noor’s birthday", "personal", { free: true }),
+    row("d4", 14, 17, "Design conference", "learning", { place: "Copenhagen" }),
+    row("d5", -6, -4, "Studio offsite", "travel"),
+  ];
+};
+/** What was really worked over the last three weeks: close to the plan, never exactly on it. */
+export function seedLogs(today: Key): Log[] {
+  const from = addDays(startOfWeek(today, 1), -14);
+  return seedEvents(today)
+    .filter((e) => e.date >= from && e.date < today && (e.cat === "focus" || e.cat === "meeting" || e.cat === "learning") && !e.tentative)
+    .flatMap((e) => {
+      const r = rand("log" + e.id);
+      if (r() < 0.12) return [];
+      const start = Math.max(0, e.start + Math.round(r() * 5 - 1) * 5),
+        end = Math.min(1435, Math.max(start + 15, e.end + Math.round(r() * 9 - 4) * 5));
+      return [{ id: "g" + e.id, date: e.date, start, end, title: e.title, cat: e.cat }];
+    });
 }

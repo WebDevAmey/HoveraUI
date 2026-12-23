@@ -1,5 +1,10 @@
 import type { Ev, Holiday, Leave } from "./types";
+import { from as begins } from "./layout";
 import { addDays, isWeekend, type Key } from "./time";
+/** Events that take time out of the day. All-day ones and ones marked free do not. */
+export const takesTime = (e: Ev) => !e.allDay && !e.free;
+/** Leave that counts: not declined and not cancelled. */
+export const isLive = (l: Leave) => l.status === "approved" || l.status === "pending";
 export type Slot = { date: Key; start: number; end: number };
 /** First free stretch of `dur` minutes inside working hours, from a moment onward. */
 export function findGap(
@@ -14,8 +19,8 @@ export function findGap(
     const k = addDays(date, i);
     if ((!weekends && isWeekend(k)) || blocked?.(k)) continue;
     let t = Math.max(open, i === 0 ? Math.ceil(from / 15) * 15 : 0);
-    for (const e of evs.filter((e) => e.date === k).sort((a, b) => a.start - b.start)) {
-      if (e.start - t >= dur) break;
+    for (const e of evs.filter((e) => e.date === k && takesTime(e)).sort((a, b) => begins(a) - begins(b))) {
+      if (begins(e) - t >= dur) break;
       t = Math.max(t, e.end);
     }
     if (t + dur <= close) return { date: k, start: t, end: t + dur };
@@ -26,7 +31,7 @@ export type Bridge = { from: Key; to: Key; spend: number; off: number; start: Ke
 /** Working-day runs that join holidays and weekends into long breaks, best return first. */
 export function findBridges(hols: Holiday[], leaves: Leave[], today: Key, maxSpend = 4): Bridge[] {
   const H = new Map(hols.map((h) => [h.date, h.name]));
-  const free = (k: Key) => isWeekend(k) || H.has(k) || leaves.some((l) => k >= l.from && k <= l.to);
+  const free = (k: Key) => isWeekend(k) || H.has(k) || leaves.some((l) => isLive(l) && k >= l.from && k <= l.to);
   const best = new Map<string, Bridge>();
   for (const h of hols) {
     if (h.date <= today) continue;

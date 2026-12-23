@@ -496,3 +496,19 @@
     transition: none !important;
   }
 }
+
+/* Phones: tighter triggers, no chevrons, and Sounds moves to the footer so the bar fits. */
+@media (max-width: 500px) {
+  .trigger {
+    padding: 0 9px;
+    font-size: 13.5px;
+  }
+
+  .trigger svg {
+    display: none;
+  }
+
+  .trigger[href="/sounds"] {
+    display: none;
+  }
+}

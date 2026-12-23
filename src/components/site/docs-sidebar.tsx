@@ -12,6 +12,9 @@ type Props = {
   panel?: boolean;
 };
 
+/** Groups left out of the component count. */
+const notComponents = new Set(["Get started", "Spaces"]);
+
 /** One smooth curve for every move: a gentle start, a long soft landing. */
 const GLIDE = "cubic-bezier(0.32, 0.72, 0, 1)";
 
@@ -31,7 +34,7 @@ export function DocsSidebar({ groups, panel = false }: Props) {
   const [pending, setPending] = useState<{ href: string; from: string } | null>(null);
   const activeHref = pending && pending.from === pathname ? pending.href : pathname;
 
-  const total = groups.reduce((sum, group) => sum + (group.title === "Get started" ? 0 : group.items.length), 0);
+  const total = groups.reduce((sum, group) => sum + (notComponents.has(group.title) ? 0 : group.items.length), 0);
 
   // Place the highlight on the active row; the first placement is instant.
   const place = useCallback((animate: boolean) => {

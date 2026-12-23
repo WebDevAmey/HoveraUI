@@ -10,6 +10,10 @@ export type NavGuide = { href: string; label: string; hint: string; color: strin
 
 const U = 8;
 const PANELS = ["Components", "Docs"] as const;
+const LINKS = [
+  { href: "/spaces", label: "Spaces" },
+  { href: "/sounds", label: "Sounds" },
+];
 
 const chevron = (
   <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -389,19 +393,23 @@ export function MorphNav({
               {chevron}
             </button>
           ))}
-          <Link
-            href="/sounds"
-            className={styles.trigger}
-            onPointerEnter={(event) => {
-              if (event.pointerType !== "mouse" || !fine()) return;
-              glideTo(event.currentTarget);
-              window.clearTimeout(openT.current);
-              if (activeRef.current >= 0) scheduleClose();
-            }}
-            onFocus={(event) => glideTo(event.currentTarget)}
-          >
-            Sounds
-          </Link>
+          {LINKS.map(({ href, label }) => (
+            <Link
+              key={href}
+              href={href}
+              className={styles.trigger}
+              data-current={pathname.startsWith(href) || undefined}
+              onPointerEnter={(event) => {
+                if (event.pointerType !== "mouse" || !fine()) return;
+                glideTo(event.currentTarget);
+                window.clearTimeout(openT.current);
+                if (activeRef.current >= 0) scheduleClose();
+              }}
+              onFocus={(event) => glideTo(event.currentTarget)}
+            >
+              {label}
+            </Link>
+          ))}
         </div>
         {search}
         <a

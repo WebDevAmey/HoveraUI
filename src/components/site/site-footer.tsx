@@ -18,6 +18,8 @@ const columns = [
   {
     title: "Project",
     links: [
+      { href: "/spaces", label: "Spaces" },
+      { href: "/sounds", label: "Sounds" },
       { href: "/docs/changelog", label: "Changelog" },
       { href: "https://github.com/WebDevAmey/HoveraUI", label: "Source" },
       { href: "https://github.com/WebDevAmey/HoveraUI/issues", label: "Issues" },

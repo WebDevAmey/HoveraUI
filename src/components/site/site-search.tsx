@@ -64,7 +64,7 @@ export function SiteSearch({ groups, className }: { groups: SearchGroup[]; class
         type="button"
         onClick={() => setOpen(true)}
         aria-keyshortcuts="Meta+K Control+K /"
-        aria-label="Search components and guides"
+        aria-label="Search components, spaces and guides"
         className={className}
       >
         <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5">
@@ -77,7 +77,7 @@ export function SiteSearch({ groups, className }: { groups: SearchGroup[]; class
         open={open}
         onOpenChange={setOpen}
         groups={paletteGroups}
-        placeholder="Search components and guides"
+        placeholder="Search components, spaces and guides"
       />
     </>
   );

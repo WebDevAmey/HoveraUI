@@ -18,7 +18,7 @@ export function DocsShell({ children }: { children: ReactNode }) {
         <div className="min-h-[calc(100dvh-90px)] rounded-[24px] bg-raised px-5 pb-16 pt-6 ring-1 ring-line sm:px-8 lg:px-12 lg:pb-24 lg:pt-12 xl:px-16">
           <details className="group mb-8 rounded-2xl bg-surface ring-1 ring-line lg:hidden">
             <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-medium [&::-webkit-details-marker]:hidden">
-              Browse components
+              Browse the library
               <svg
                 width="14"
                 height="14"

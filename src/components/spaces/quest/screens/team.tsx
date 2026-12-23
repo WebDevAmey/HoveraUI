@@ -1,44 +1,11 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { CaretLeftIcon, CaretRightIcon, CheckIcon, UsersThreeIcon } from "../parts/icons";
 import { tick } from "../lib/fx";
-import { PEOPLE, rand } from "../lib/seed";
-import { addDays, clamp, dayLabel, fmt, fmtRange, fromKey, isWeekend, type Key } from "../lib/time";
-import type { Person } from "../lib/types";
+import { PEOPLE } from "../lib/seed";
+import { cells, shiftFor, verdict, type Cell } from "../lib/zones";
+import { addDays, clamp, dayLabel, fmt, fmtRange, isWeekend } from "../lib/time";
 import { add, go, ui, useByDate, useNow, useSettings, useUI } from "../store";
 
-/** Minutes a zone is ahead of UTC on a given date. */
-function offset(tz: string | undefined, d: Date) {
-  const p = Object.fromEntries(
-    new Intl.DateTimeFormat("en-US", {
-      timeZone: tz,
-      hourCycle: "h23",
-      year: "numeric",
-      month: "numeric",
-      day: "numeric",
-      hour: "numeric",
-      minute: "numeric",
-    })
-      .formatToParts(d)
-      .map((x) => [x.type, +x.value]),
-  );
-  return Math.round((Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - d.getTime()) / 6e4);
-}
-type Cell = "off" | "edge" | "ok" | "busy";
-function cells(p: Person, date: Key, shift: number): Cell[] {
-  const r = rand(p.id + date),
-    busy = Array.from({ length: 3 }, () => {
-      const s = p.hours[0] * 2 + Math.floor(r() * (p.hours[1] - p.hours[0]) * 2);
-      return [s, s + 1 + Math.floor(r() * 3)];
-    });
-  return Array.from({ length: 48 }, (_, i) => {
-    const l = i * 30 + shift,
-      day = addDays(date, Math.floor(l / 1440)),
-      s = (((l % 1440) + 1440) % 1440) / 30;
-    if (isWeekend(day)) return "off";
-    if (s >= p.hours[0] * 2 && s < p.hours[1] * 2) return busy.some(([a, b]) => s >= a && s < b) ? "busy" : "ok";
-    return s >= p.hours[0] * 2 - 3 && s < p.hours[1] * 2 + 4 ? "edge" : "off";
-  });
-}
 const Row = ({ c }: { c: Cell[] }) => (
   <div className="tm-c">
     {c.map((x, i) => (
@@ -57,15 +24,12 @@ export function Team() {
   const track = useRef<HTMLDivElement>(null),
     grip = useRef(0),
     [pull, setPull] = useState<number | null>(null);
-  const base = fromKey(date);
-  base.setHours(12);
   const rows = useMemo(
     () =>
       PEOPLE.map((p) => {
-        const shift = offset(p.tz, base) - offset(undefined, base);
+        const shift = shiftFor(p, date);
         return { p, shift, cells: cells(p, date, shift) };
       }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- base only changes with the date
     [date],
   );
   const mine = useMemo<Cell[]>(
@@ -145,7 +109,7 @@ export function Team() {
     ui({ page: "calendar", view: "week" });
     setTimeout(() => {
       document.querySelector(`[data-ev="${id}"]`)?.scrollIntoView({ block: "center" });
-      ui({ open: id, isNew: false });
+      ui({ open: id });
     }, 80);
   };
   return (
@@ -194,7 +158,7 @@ export function Team() {
               const on = who.includes(p.id),
                 l = cur * 30 + shift,
                 st = cells.slice(cur, cur + len),
-                bad = st.includes("off") ? "Off hours" : st.includes("busy") ? "Busy" : st.includes("edge") ? "Early or late" : "Free";
+                bad = verdict(st);
               return (
                 <div key={p.id} className={`tm-row${on ? "" : " no"}`}>
                   <button className="tm-p" aria-pressed={on} onClick={() => setWho(on ? who.filter((x) => x !== p.id) : [...who, p.id])}>

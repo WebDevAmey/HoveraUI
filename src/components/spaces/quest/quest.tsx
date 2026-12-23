@@ -7,30 +7,38 @@ import { MotionConfig } from "motion/react";
 import { Toaster } from "sonner";
 import { GearSixIcon } from "./parts/icons";
 import { Composer } from "./parts/composer";
+import { Agenda } from "./parts/agenda";
 import { DragLayer } from "./parts/drag";
+import { Editor } from "./parts/editor";
 import { EventCard } from "./parts/event-card";
 import { Header, Ribbon } from "./parts/header";
+import { useReminders } from "./parts/inbox";
+import { Menu } from "./parts/menu";
 import { MonthView, YearView } from "./parts/month-year";
 import { Overlays } from "./parts/overlays";
 import { NAV, Panel, Sidebar } from "./parts/side";
 import { TimeGrid } from "./parts/time-grid";
 import { paint } from "./lib/fx";
-import { range, startOfWeek, toKey } from "./lib/time";
+import { range, toKey } from "./lib/time";
 import { Insights } from "./screens/insights";
 import { Team } from "./screens/team";
 import { TimeOff } from "./screens/time-off";
-import { go, step, ui, useSettings, useStore, useUI, useWidth, type View } from "./store";
+import { Timesheet } from "./screens/timesheet";
+import { go, paste, step, weekOf, ui, useSettings, useStore, useUI, useWidth, type View } from "./store";
 
 function Calendar() {
   const { view, date } = useUI(),
-    { ws } = useSettings(),
+    { ws, weekends } = useSettings(),
     small = useWidth() < 760;
-  const days = useMemo(() => (view === "day" ? [date] : small ? range(date, 3) : range(startOfWeek(date, ws), 7)), [view, date, ws, small]);
+  const days = useMemo(
+    () => (view === "day" ? [date] : small ? range(date, 3) : weekOf(date, ws, weekends)),
+    [view, date, ws, small, weekends],
+  );
   return (
     <div className="page">
       <Header days={days} />
       {view !== "year" && <Ribbon />}
-      {view === "month" ? <MonthView /> : view === "year" ? <YearView /> : <TimeGrid days={days} />}
+      {view === "month" ? <MonthView /> : view === "year" ? <YearView /> : view === "agenda" ? <Agenda /> : <TimeGrid days={days} />}
       <Composer />
     </div>
   );
@@ -48,16 +56,22 @@ function useKeys() {
         ui({ overlay: s.overlay === "palette" ? null : "palette", open: null });
         return;
       }
-      if (typing || s.overlay || s.focus || s.drag) return;
+      if (typing || s.overlay || s.focus || s.drag || s.editor || s.menu) return;
       if (mod && k === "z") {
         e.preventDefault();
         if (e.shiftKey) useStore.getState().redo();
         else useStore.getState().undo();
         return;
       }
+      if (mod && k === "v" && s.clip && s.page === "calendar") {
+        e.preventDefault();
+        paste(s.date);
+        return;
+      }
       if (mod || e.altKey) return;
-      const views: Record<string, View> = { d: "day", w: "week", m: "month", y: "year" };
-      if (k === "?") ui({ overlay: "help" });
+      const views: Record<string, View> = { d: "day", w: "week", m: "month", y: "year", a: "agenda" };
+      if (k === "i") ui({ overlay: "inbox", open: null });
+      else if (k === "?") ui({ overlay: "help" });
       else if (k === "escape") ui({ panel: false });
       else if (s.open) return;
       else if (views[k]) ui({ page: "calendar", view: views[k], dir: 0 });
@@ -78,13 +92,24 @@ function useKeys() {
 export function Quest() {
   const { page, panel } = useUI();
   useKeys();
+  useReminders();
   useEffect(paint, []);
   return (
     <MotionConfig reducedMotion="user">
       <div className={`app p-${page}`}>
         <Sidebar />
         <main className="canvas" key={page}>
-          {page === "calendar" ? <Calendar /> : page === "team" ? <Team /> : page === "timeoff" ? <TimeOff /> : <Insights />}
+          {page === "calendar" ? (
+            <Calendar />
+          ) : page === "team" ? (
+            <Team />
+          ) : page === "timeoff" ? (
+            <TimeOff />
+          ) : page === "time" ? (
+            <Timesheet />
+          ) : (
+            <Insights />
+          )}
         </main>
         {page === "calendar" && <Panel />}
         {panel && <div className="veil" onClick={() => ui({ panel: false })} />}
@@ -102,6 +127,8 @@ export function Quest() {
         </nav>
       </div>
       <EventCard />
+      <Editor />
+      <Menu />
       <Overlays />
       <DragLayer />
       <Toaster

@@ -11,6 +11,8 @@ import {
   MagicWandIcon,
   MagnifyingGlassIcon,
   PlusIcon,
+  StopIcon,
+  TimerIcon,
   UsersThreeIcon,
   XIcon,
 } from "./icons";
@@ -19,15 +21,18 @@ import { findGap } from "../lib/gaps";
 import { parse } from "../lib/parse";
 import { addDays, addMonths, dayLabel, fmtDur, fmtRange, fromKey, MO, monthGrid, range, startOfWeek, WD, weekday } from "../lib/time";
 import { CATS, type Ev, type Task } from "../lib/types";
-import { dayOff, edit, go, mins, ui, uid, useByDate, useNow, useSettings, useStore, useUI, type Page } from "../store";
+import { dayOff, edit, go, mins, ui, uid, useByDate, useNow, useSettings, useStore, useUI, type Page, stopTimer } from "../store";
 import { Dot } from "./bits";
 import { beginDrag } from "./drag";
 import { Dial } from "./day-dial";
+import { Bell } from "./inbox";
+import { Clock } from "../screens/timesheet";
 
 export const NAV: { id: Page; name: string; Icon: typeof GearSixIcon }[] = [
   { id: "calendar", name: "Calendar", Icon: CalendarDotsIcon },
   { id: "team", name: "Team", Icon: UsersThreeIcon },
   { id: "timeoff", name: "Time off", Icon: IslandIcon },
+  { id: "time", name: "Timesheet", Icon: TimerIcon },
   { id: "insights", name: "Insights", Icon: ChartBarIcon },
 ];
 function MiniMonth() {
@@ -80,7 +85,8 @@ function MiniMonth() {
 export function Sidebar() {
   const { page, isolate } = useUI(),
     { hidden } = useSettings(),
-    set = useStore((s) => s.set);
+    set = useStore((s) => s.set),
+    timer = useStore((s) => s.timer);
   return (
     <aside className="side">
       <div className="brand">
@@ -89,6 +95,8 @@ export function Sidebar() {
           <path d="M16 5a11 11 0 0 1 11 11" />
         </svg>
         <b>Quest</b>
+        <span className="grow" />
+        <Bell />
       </div>
       <button className="find" onClick={() => ui({ overlay: "palette" })}>
         <MagnifyingGlassIcon weight="bold" />
@@ -103,6 +111,19 @@ export function Sidebar() {
           </button>
         ))}
       </nav>
+      {timer && page !== "time" && (
+        <div className={`run-chip c-${timer.cat}`}>
+          <button onClick={() => ui({ page: "time" })}>
+            <b>
+              <Clock since={timer.since} />
+            </b>
+            <span>{timer.title || "Untitled"}</span>
+          </button>
+          <button className="icon" aria-label="Stop and log" title="Stop and log" onClick={() => stopTimer()}>
+            <StopIcon weight="fill" />
+          </button>
+        </div>
+      )}
       <MiniMonth />
       <section className="cals">
         <h2>Calendars</h2>

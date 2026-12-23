@@ -1,69 +1,77 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
-  ArrowRightIcon,
+  BellIcon,
+  CheckIcon,
   CopyIcon,
+  LinkIcon,
   MapPinIcon,
-  NoteIcon,
+  PencilSimpleIcon,
+  RepeatIcon,
   TimerIcon,
   TrashIcon,
   TrayArrowDownIcon,
   UsersIcon,
+  VideoCameraIcon,
   WarningIcon,
-  XIcon,
 } from "./icons";
-import { findGap } from "../lib/gaps";
-import { PEOPLE } from "../lib/seed";
-import { dayLabel, fmtDur, fmtRange, fromInput, toInput } from "../lib/time";
-import { CATS, catName, type Ev } from "../lib/types";
-import { add, card, edit, go, patch, remove, ui, uid, useNow, useSettings, useStore, useUI } from "../store";
+import { findGap, takesTime } from "../lib/gaps";
+import { from } from "../lib/layout";
+import { repeatText } from "../lib/series";
+import { dayLabel, diffDays, fmtDur, fmtRange, longDay } from "../lib/time";
+import type { Ev } from "../lib/types";
+import { card, duplicate, editEvent, go, patch, remove, shelve, ui, useNow, useSettings, useStore, useUI } from "../store";
 import { HoldButton } from "./bits";
+import { REMIND } from "./editor";
 
-const W = 336;
+const W = 320;
+const href = (s = "") => (/^https?:\/\//i.test(s) ? s : /^www\./i.test(s) ? `https://${s}` : null);
+/** What an event is, next to where you clicked it. Editing happens in the editor. */
 function Card({ ev }: { ev: Ev }) {
   const ref = useRef<HTMLDivElement>(null),
-    name = useRef<HTMLInputElement>(null),
-    isNew = useUI((s) => s.isNew),
     events = useStore((s) => s.events),
     { h24 } = useSettings(),
     { today } = useNow();
-  const [at, setAt] = useState<{ left: number; top: number; ox: string } | null>(null);
-  const [title, setTitle] = useState(ev.title);
-  const close = (drop = false) => {
+  const [at, setAt] = useState<{ left: number; top: number } | null>(null);
+  const close = () => {
     card.closed = Date.now();
-    const v = useStore.getState().events.find((e) => e.id === ev.id);
-    if (drop && v && !v.title) edit((d) => ({ events: d.events.filter((e) => e.id !== ev.id) }));
-    else if (v && !v.title) edit((d) => ({ events: d.events.map((e) => (e.id === ev.id ? { ...e, title: "New event" } : e)) }));
-    ui({ open: null, isNew: false });
+    ui({ open: null });
   };
   const place = () => {
-    const el = document.querySelector(`[data-ev="${ev.id}"]`),
-      h = ref.current?.offsetHeight ?? 420;
-    if (innerWidth < 760) return setAt({ left: 0, top: 0, ox: "50% 100%" });
-    const r = el?.getBoundingClientRect() ?? new DOMRect(innerWidth / 2, innerHeight / 3, 0, 0);
-    const right = r.right + 10 + W < innerWidth - 12,
-      left = right ? r.right + 10 : Math.max(12, r.left - W - 10);
-    const top = Math.min(Math.max(12, r.top - 20), innerHeight - h - 12);
-    setAt({ left, top, ox: `${right ? 0 : 100}% ${Math.max(0, Math.min(h, r.top + 14 - top))}px` });
+    if (innerWidth < 760) return setAt({ left: 0, top: 0 });
+    const sel = `[data-ev="${ev.id}"]`,
+      el = document.activeElement?.closest(sel) ?? document.querySelector(sel),
+      h = ref.current?.offsetHeight ?? 260,
+      r = el?.getBoundingClientRect() ?? new DOMRect(innerWidth / 2, innerHeight / 3, 0, 0);
+    const right = r.right + 8 + W < innerWidth - 12,
+      left = r.left - W - 8 > 12;
+    setAt({
+      left: right ? r.right + 8 : left ? r.left - W - 8 : Math.max(12, Math.min(r.left, innerWidth - W - 12)),
+      top: Math.max(12, Math.min(right || left ? r.top : r.bottom + 8, innerHeight - h - 12)),
+    });
   };
   // eslint-disable-next-line react-hooks/set-state-in-effect, react-hooks/exhaustive-deps -- the card is measured, then placed
   useLayoutEffect(place, [ev.date, ev.start, ev.end]);
-  useEffect(() => {
-    if (isNew) name.current?.focus({ preventScroll: true });
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- first open only
-  }, []);
   useEffect(() => {
     const out = (e: PointerEvent) => {
       const t = e.target as Element;
       if (!ref.current?.contains(t) && !t.closest("[data-sonner-toaster]")) close();
     };
     const key = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close(true);
+      if ((e.target as Element).matches("input,textarea") || useUI.getState().editor) return;
+      if (e.key === "Escape") close();
+      if (e.key === "e") {
+        e.preventDefault();
+        editEvent(ev.id);
+      }
     };
-    const t = setTimeout(() => document.addEventListener("pointerdown", out));
+    // Wait a beat, so the click that opened it does not close it.
+    const t = setTimeout(() => {
+      document.addEventListener("pointerdown", out);
+      document.addEventListener("scroll", place, true);
+    }, 0);
     document.addEventListener("keydown", key);
     addEventListener("resize", place);
-    document.addEventListener("scroll", place, true);
     return () => {
       clearTimeout(t);
       document.removeEventListener("pointerdown", out);
@@ -73,200 +81,127 @@ function Card({ ev }: { ev: Ev }) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- listeners follow the open event
   }, [ev.id]);
-  const save = () => {
-    const t = title.trim();
-    if (t && t !== ev.title) patch(ev.id, { title: t });
-  };
-  const time = (k: "start" | "end", v: string) => {
-    if (!v) return;
-    const m = fromInput(v),
-      dur = ev.end - ev.start;
-    if (k === "start") patch(ev.id, { start: m, end: Math.min(1440, m + dur) });
-    else if (m > ev.start) patch(ev.id, { end: m });
-  };
-  const clash = events.filter((e) => e.id !== ev.id && e.date === ev.date && e.start < ev.end && e.end > ev.start);
-  const gap = clash.length
-    ? findGap(
-        events.filter((e) => e.id !== ev.id),
-        ev.end - ev.start,
-        ev.date,
-        ev.start,
-        { weekends: true, close: Math.max(1080, ev.end) },
-      )
-    : null;
+
+  const others = events.filter((e) => e.id !== ev.id && e.date === ev.date && takesTime(e)),
+    clash = takesTime(ev) ? others.filter((e) => from(e) < ev.end && e.end > from(ev)) : [],
+    dur = ev.end - ev.start;
+  const gap = clash.length ? findGap(others, dur, ev.date, ev.start, { days: 1, weekends: true, close: Math.max(1080, ev.end) }) : null;
+  const link = href(ev.place),
+    days = ev.until ? diffDays(ev.date, ev.until) + 1 : 1;
   return (
     <motion.div
       ref={ref}
       role="dialog"
       aria-label={ev.title || "New event"}
       className={`card c-${ev.cat}`}
-      style={{ left: at?.left, top: at?.top, transformOrigin: at?.ox }}
-      initial={{ opacity: 0, scale: 0.94 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.12 } }}
-      transition={{ type: "spring", duration: 0.3, bounce: 0.14 }}
+      style={{ left: at?.left, top: at?.top }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0, transition: { duration: 0.1 } }}
+      transition={{ duration: 0.14 }}
     >
-      <header>
-        <input
-          className="card-title"
-          ref={name}
-          value={title}
-          placeholder="Name this event"
-          aria-label="Title"
-          onChange={(e) => setTitle(e.target.value)}
-          onBlur={save}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") {
-              save();
-              close();
-            }
-          }}
-        />
-        <button
-          className="icon on"
-          aria-label="Close"
-          onClick={() => {
-            save();
-            close();
-          }}
-        >
-          <XIcon weight="bold" />
-        </button>
-      </header>
-      <div className="card-body">
-        <div className="swatches" role="group" aria-label="Calendar">
-          {CATS.map((c) => (
-            <button
-              key={c.id}
-              className={`swatch c-${c.id}`}
-              aria-pressed={c.id === ev.cat}
-              aria-label={c.name}
-              title={c.name}
-              onClick={() => patch(ev.id, { cat: c.id })}
-            />
-          ))}
-          <span>{catName(ev.cat)}</span>
-        </div>
-        <div className="when">
-          <input
-            type="date"
-            aria-label="Date"
-            value={ev.date}
-            onChange={(e) => {
-              if (e.target.value) {
-                patch(ev.id, { date: e.target.value });
-                go(e.target.value);
-                ui({ open: ev.id });
-              }
-            }}
-          />
-          <input type="time" step={300} aria-label="Starts" value={toInput(ev.start)} onChange={(e) => time("start", e.target.value)} />
-          <ArrowRightIcon aria-hidden />
-          <input type="time" step={300} aria-label="Ends" value={toInput(ev.end)} onChange={(e) => time("end", e.target.value)} />
-          <em>{fmtDur(ev.end - ev.start)}</em>
-        </div>
-        {clash.length > 0 && (
-          <div className="clash">
-            <WarningIcon weight="fill" />
-            <p>Overlaps {clash.length === 1 ? clash[0].title || "New event" : `${clash.length} events`}</p>
-            {gap && (gap.start !== ev.start || gap.date !== ev.date) && (
-              <button
-                onClick={() => {
-                  patch(ev.id, gap, `Moved to ${dayLabel(gap.date, today)}, ${fmtRange(gap.start, gap.end, h24)}`);
-                  go(gap.date);
-                  ui({ open: ev.id });
-                }}
-              >
-                Move to {gap.date === ev.date ? fmtRange(gap.start, gap.end, h24) : dayLabel(gap.date, today)}
-              </button>
-            )}
-          </div>
-        )}
-        <label className="line">
-          <MapPinIcon />
-          <input
-            defaultValue={ev.place}
-            placeholder="Add a place"
-            aria-label="Place"
-            onBlur={(e) => e.target.value !== (ev.place ?? "") && patch(ev.id, { place: e.target.value || undefined })}
-          />
-        </label>
-        <div className="line">
-          <UsersIcon />
-          <div className="who">
-            {PEOPLE.map((p) => {
-              const on = !!ev.people?.includes(p.name);
-              return (
+      <div className="card-b">
+        <i className="card-dot" />
+        <div>
+          <h3>{ev.title || "New event"}</h3>
+          <p>
+            {longDay(ev.date)}
+            {ev.until && ` to ${longDay(ev.until)}`}
+          </p>
+          <p>{ev.allDay ? (days > 1 ? `All day, ${days} days` : "All day") : `${fmtRange(ev.start, ev.end, h24)}, ${fmtDur(dur)}`}</p>
+          {ev.place && (
+            <p className="row-i">
+              {link ? <LinkIcon /> : <MapPinIcon />}
+              <span>{link ? ev.place.replace(/^https?:\/\//i, "") : ev.place}</span>
+              {!!ev.travel && <em>{fmtDur(ev.travel)} away</em>}
+            </p>
+          )}
+          {ev.people && (
+            <p className="row-i">
+              <UsersIcon />
+              <span>{ev.people.join(", ")}</span>
+            </p>
+          )}
+          {ev.repeat && (
+            <p className="row-i">
+              <RepeatIcon />
+              <span>{repeatText(ev.repeat)}</span>
+            </p>
+          )}
+          {ev.remind !== undefined && !ev.allDay && (
+            <p className="row-i">
+              <BellIcon />
+              <span>{REMIND.find((r) => r.id === ev.remind)?.name ?? `${fmtDur(ev.remind)} before`}</span>
+            </p>
+          )}
+          {ev.note && <p className="card-note">{ev.note}</p>}
+          {ev.steps && (
+            <div className="steps read">
+              {ev.steps.map((s, i) => (
                 <button
-                  key={p.id}
-                  aria-pressed={on}
-                  onClick={() => patch(ev.id, { people: on ? ev.people!.filter((n) => n !== p.name) : [...(ev.people ?? []), p.name] })}
+                  key={i}
+                  aria-pressed={!!s.done}
+                  onClick={() => patch(ev.id, { steps: ev.steps!.map((x, k) => (k === i ? { ...x, done: !x.done } : x)) })}
                 >
-                  {p.name}
+                  <i className="tickbox">
+                    <CheckIcon weight="bold" />
+                  </i>
+                  {s.text}
                 </button>
-              );
-            })}
-          </div>
+              ))}
+            </div>
+          )}
+          {clash.length > 0 && (
+            <p className="row-i warn">
+              <WarningIcon weight="fill" />
+              <span>Overlaps {clash.length === 1 ? clash[0].title || "New event" : `${clash.length} events`}</span>
+              {gap && gap.start !== ev.start && (
+                <button onClick={() => patch(ev.id, gap, `Moved to ${dayLabel(gap.date, today)}, ${fmtRange(gap.start, gap.end, h24)}`)}>
+                  Move to {fmtRange(gap.start, gap.end, h24)}
+                </button>
+              )}
+            </p>
+          )}
         </div>
-        <label className="line top">
-          <NoteIcon />
-          <textarea
-            rows={2}
-            defaultValue={ev.note}
-            placeholder="Add a note"
-            aria-label="Note"
-            onBlur={(e) => e.target.value !== (ev.note ?? "") && patch(ev.id, { note: e.target.value || undefined })}
-          />
-        </label>
       </div>
       <footer>
-        <button
-          className="btn"
-          onClick={() => {
-            save();
-            ui({ focus: ev.id, open: null });
-          }}
-        >
-          <TimerIcon weight="fill" />
-          Start focus
+        {ev.tentative && ev.people ? (
+          <>
+            <button className="btn primary" onClick={() => patch(ev.id, { tentative: undefined }, `You’re going to “${ev.title}”`)}>
+              Accept
+            </button>
+            <button className="btn" onClick={() => remove(ev.id)}>
+              Decline
+            </button>
+          </>
+        ) : link ? (
+          <a className="btn primary" href={link} target="_blank" rel="noreferrer">
+            <VideoCameraIcon weight="fill" />
+            Join
+          </a>
+        ) : null}
+        <button className="btn" onClick={() => editEvent(ev.id)}>
+          <PencilSimpleIcon />
+          Edit
         </button>
         <span className="grow" />
-        <button
-          className="icon"
-          aria-label="Duplicate"
-          title="Duplicate"
-          onClick={() => {
-            const { id, ...r } = ev;
-            void id;
-            add(
-              {
-                ...r,
-                title: title || "New event",
-                start: Math.min(ev.end, 1440 - (ev.end - ev.start)),
-                end: Math.min(1440, ev.end * 2 - ev.start),
-              },
-              "Duplicated",
-            );
-            close();
-          }}
-        >
+        {!ev.allDay && (
+          <button
+            className="icon"
+            aria-label="Start focus"
+            title="Start focus"
+            onClick={() => {
+              go(ev.date);
+              ui({ focus: ev.id, open: null });
+            }}
+          >
+            <TimerIcon />
+          </button>
+        )}
+        <button className="icon" aria-label="Duplicate" title="Duplicate" onClick={() => duplicate(ev.id)}>
           <CopyIcon />
         </button>
-        <button
-          className="icon"
-          aria-label="Unschedule"
-          title="Move to To place"
-          onClick={() => {
-            ui({ open: null });
-            edit(
-              (d) => ({
-                events: d.events.filter((e) => e.id !== ev.id),
-                tasks: [{ id: uid(), title: title || "New event", dur: ev.end - ev.start, cat: ev.cat }, ...d.tasks],
-              }),
-              "Moved to To place",
-            );
-          }}
-        >
+        <button className="icon" aria-label="Unschedule" title="Move to To place" onClick={() => shelve(ev.id)}>
           <TrayArrowDownIcon />
         </button>
         <HoldButton label="Hold to delete event" onDone={() => remove(ev.id)}>

@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowCounterClockwiseIcon,
+  BellIcon,
+  DownloadSimpleIcon,
+  TimerIcon,
   CheckIcon,
   MagnifyingGlassIcon,
   MoonIcon,
@@ -11,10 +14,15 @@ import {
   XIcon,
 } from "./icons";
 import { burst, restyle, tick } from "../lib/fx";
-import { dayLabel, fmt, fmtDur, fmtRange } from "../lib/time";
-import { add, go, patch, ui, useNow, useSettings, useStore, useUI, type Finish, type View } from "../store";
+import { saveIcs } from "../lib/ics";
+import { dayLabel, fmt, fmtDur, fmtRange, toKey } from "../lib/time";
+import { edit, startTimer, stopTimer, go, save, uid, ui, useNow, useSettings, useStore, useUI, type Finish, type View } from "../store";
 import { Dot, Modal, Seg } from "./bits";
 import { useSlot } from "./composer";
+import { REMIND } from "./editor";
+import { Pick } from "./fields";
+import { newEvent } from "./header";
+import { Inbox } from "./inbox";
 import { NAV } from "./side";
 
 type Item = { id: string; name: string; hint?: string; icon: React.ReactNode; run: () => void };
@@ -32,13 +40,31 @@ function Palette() {
       has = (s: string) => s.toLowerCase().includes(t);
     const cmds: Item[] = [
       ...NAV.map((n) => ({ id: n.id, name: `Go to ${n.name}`, icon: <n.Icon />, run: () => ui({ page: n.id }) })),
-      ...(["day", "week", "month", "year"] as View[]).map((v) => ({
+      ...(["day", "week", "month", "year", "agenda"] as View[]).map((v) => ({
         id: v,
         name: `Show ${v}`,
         hint: v[0].toUpperCase(),
         icon: <CheckIcon />,
         run: () => ui({ page: "calendar", view: v }),
       })),
+      { id: "make", name: "New event", icon: <PlusIcon />, run: newEvent },
+      { id: "inbox", name: "Open inbox", hint: "I", icon: <BellIcon />, run: () => ui({ overlay: "inbox" }) },
+      {
+        id: "timer",
+        name: "Start or stop the timer",
+        icon: <TimerIcon />,
+        run: () => {
+          if (useStore.getState().timer) return stopTimer();
+          startTimer("", "focus");
+          ui({ page: "time" });
+        },
+      },
+      {
+        id: "ics",
+        name: "Export calendar file",
+        icon: <DownloadSimpleIcon />,
+        run: () => saveIcs(useStore.getState().events, "quest"),
+      },
       {
         id: "mode",
         name: mode === "light" ? "Switch to dark" : "Switch to light",
@@ -69,7 +95,7 @@ function Palette() {
           go(e.date, true);
           setTimeout(() => {
             document.querySelector(`[data-ev="${e.id}"]`)?.scrollIntoView({ block: "center" });
-            ui({ open: e.id, isNew: false });
+            ui({ open: e.id });
           }, 60);
         },
       }));
@@ -81,7 +107,8 @@ function Palette() {
             hint: `${dayLabel(slot.date, today)}, ${fmtRange(slot.start, slot.end, h24)}`,
             icon: <PlusIcon weight="bold" />,
             run: () => {
-              add(
+              save(
+                null,
                 {
                   title: slot.title,
                   date: slot.date,
@@ -90,7 +117,10 @@ function Palette() {
                   cat: slot.cat,
                   place: slot.place,
                   people: slot.people.length ? slot.people : undefined,
+                  allDay: slot.allDay,
+                  repeat: slot.repeat,
                 },
+                "one",
                 "Event added",
               );
               ui({ page: "calendar" });
@@ -233,6 +263,49 @@ function SettingsBox() {
         />
       </div>
       <label className="row">
+        <span>Show weekends</span>
+        <input type="checkbox" className="switch" checked={s.weekends} onChange={(e) => set({ weekends: e.target.checked })} />
+      </label>
+      <div className="row">
+        <span>Day opens at</span>
+        <Pick
+          label="Day opens at"
+          value={s.opens}
+          options={[5, 6, 7, 8, 9, 10].map((h) => ({ id: h, name: fmt(h * 60, s.h24) }))}
+          onChange={(opens) => {
+            set({ opens });
+            document.querySelector(".grid-scroll")?.scrollTo({ top: s.hourH * opens - 10 });
+          }}
+        />
+      </div>
+      <div className="row">
+        <span>New events last</span>
+        <Pick
+          label="New events last"
+          value={s.len}
+          options={[15, 30, 45, 60, 90, 120].map((m) => ({ id: m, name: fmtDur(m) }))}
+          onChange={(len) => set({ len })}
+        />
+      </div>
+      <div className="row">
+        <span>Remind me</span>
+        <Pick label="Remind me" value={s.remind ?? -1} options={REMIND} onChange={(m) => set({ remind: m < 0 ? null : m })} />
+      </div>
+      {"Notification" in window && (
+        <label className="row">
+          <span>Desktop notifications</span>
+          <input
+            type="checkbox"
+            className="switch"
+            checked={s.desktop && Notification.permission === "granted"}
+            onChange={async (e) => {
+              const want = e.target.checked;
+              set({ desktop: want && (await Notification.requestPermission()) === "granted" });
+            }}
+          />
+        </label>
+      )}
+      <label className="row">
         <span>Hour height</span>
         <input type="range" min={40} max={150} value={s.hourH} onChange={(e) => set({ hourH: +e.target.value })} />
       </label>
@@ -261,6 +334,9 @@ function SettingsBox() {
         >
           Restore sample data
         </button>
+        <button className="btn" onClick={() => saveIcs(useStore.getState().events, "quest")}>
+          Export
+        </button>
       </footer>
     </Modal>
   );
@@ -270,7 +346,12 @@ const KEYS: [string, string][] = [
   ["⌘ K", "Search or jump"],
   ["T", "Today"],
   ["← →", "Previous, next"],
-  ["D W M Y", "Change view"],
+  ["D W M Y A", "Change view"],
+  ["I", "Open the inbox"],
+  ["E", "Edit the open event"],
+  ["⌘ C", "Copy the focused event"],
+  ["⌘ V", "Paste on the selected day"],
+  ["⌘ ↵", "Save in the editor"],
   ["⌘ Z", "Undo"],
   ["⇧ ⌘ Z", "Redo"],
   ["⌥ arrows", "Move the focused event"],
@@ -361,7 +442,18 @@ function Focus({ id }: { id: string }) {
           className="btn primary"
           onClick={() => {
             burst(ring.current!);
-            patch(ev.id, { done: true }, `“${ev.title}” marked as done`);
+            const spent = Math.round((dur - left) / 60),
+              now = new Date(),
+              m = now.getHours() * 60 + now.getMinutes();
+            edit(
+              (d) => ({
+                events: d.events.map((e) => (e.id === ev.id ? { ...e, done: true } : e)),
+                logs: spent
+                  ? [...d.logs, { id: uid(), date: toKey(now), start: Math.max(0, m - spent), end: m, title: ev.title, cat: ev.cat }]
+                  : d.logs,
+              }),
+              spent ? `Done, with ${fmtDur(spent)} logged` : `“${ev.title}” marked as done`,
+            );
             setTimeout(close, 380);
           }}
         >
@@ -380,6 +472,7 @@ export function Overlays() {
       {o === "palette" && <Palette />}
       {o === "settings" && <SettingsBox />}
       {o === "help" && <Help />}
+      {o === "inbox" && <Inbox />}
       {f && <Focus id={f} key={f} />}
     </>
   );

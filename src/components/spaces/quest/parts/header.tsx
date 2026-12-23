@@ -4,21 +4,23 @@ import { CaretLeftIcon, CaretRightIcon, PlusIcon, SidebarSimpleIcon } from "./ic
 import { tick } from "../lib/fx";
 import { addDays, clamp, fmtDur, fromKey, isoWeek, MO, startOfWeek, WD, weekday, type Key } from "../lib/time";
 import { CATS } from "../lib/types";
-import { draft, go, mins, step, ui, useByDate, useNow, useSettings, useUI, type View } from "../store";
+import { draft, go, mins, step, ui, useByDate, useNow, useSettings, useStore, useUI, type View } from "../store";
 import { Seg } from "./bits";
+import { Bell } from "./inbox";
 
 const VIEWS: { id: View; name: string; key: string }[] = [
   { id: "day", name: "Day", key: "D" },
   { id: "week", name: "Week", key: "W" },
   { id: "month", name: "Month", key: "M" },
   { id: "year", name: "Year", key: "Y" },
+  { id: "agenda", name: "Agenda", key: "A" },
 ];
 export const newEvent = () => {
   const { date } = useUI.getState(),
     n = new Date();
   const s = Math.min(1380, Math.ceil((n.getHours() * 60 + n.getMinutes()) / 30) * 30);
   if (useUI.getState().view === "year") ui({ view: "week" });
-  setTimeout(() => draft(date, s, s + 60));
+  setTimeout(() => draft(date, s, Math.min(1440, s + useStore.getState().settings.len)));
 };
 
 export function Header({ days }: { days: Key[] }) {
@@ -33,7 +35,9 @@ export function Header({ days }: { days: Key[] }) {
         ? `${WD[weekday(date)]}, week ${isoWeek(date)}`
         : view === "week"
           ? `${date.slice(0, 4)}, week ${isoWeek(days[Math.min(3, days.length - 1)])}`
-          : date.slice(0, 4);
+          : view === "agenda"
+            ? "The next three weeks"
+            : date.slice(0, 4);
   return (
     <header className="head">
       <div className="head-t">
@@ -74,6 +78,9 @@ export function Header({ days }: { days: Key[] }) {
         <PlusIcon weight="bold" />
         <span>New event</span>
       </button>
+      <span className="head-bell">
+        <Bell />
+      </span>
       <button className="icon panel-t" aria-label="Day overview" onClick={() => ui({ panel: true })}>
         <SidebarSimpleIcon style={{ transform: "scaleX(-1)" }} />
       </button>

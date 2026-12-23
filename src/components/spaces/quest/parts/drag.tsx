@@ -1,4 +1,4 @@
-import { animate, motion, motionValue, useSpring, useTransform, useVelocity } from "motion/react";
+import { animate, motion, motionValue } from "motion/react";
 import type { PointerEvent as RPE } from "react";
 import { findGap } from "../lib/gaps";
 import { calm, tick } from "../lib/fx";
@@ -152,7 +152,6 @@ function drop(g: Drag, t: NonNullable<Target>) {
 export function DragLayer() {
   const d = useUI((s) => s.drag),
     h24 = useStore((s) => s.settings.h24);
-  const tilt = useSpring(useTransform(useVelocity(mx), [-1600, 1600], [-5, 5]), { stiffness: 260, damping: 24 });
   if (!d) return null;
   const t = d.target,
     start = t?.type === "grid" ? t.start : d.start;
@@ -163,10 +162,7 @@ export function DragLayer() {
         ? `${dayLabel(t.date, toKey(new Date()))}${start !== undefined ? ", " + fmtRange(start, start + d.dur, h24) : ""}`
         : "Drop on a time or day";
   return (
-    <motion.div
-      className={`lift c-${d.cat}`}
-      style={{ x: mx, y: my, rotate: calm() ? 0 : tilt, width: d.w, height: d.h, transformOrigin: `${d.dx}px ${d.dy}px` }}
-    >
+    <motion.div className={`lift c-${d.cat}`} style={{ x: mx, y: my, width: d.w, height: d.h, transformOrigin: `${d.dx}px ${d.dy}px` }}>
       <b>{d.title || "New event"}</b>
       <span>{when}</span>
     </motion.div>

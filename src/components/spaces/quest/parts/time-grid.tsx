@@ -1,11 +1,28 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPE } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { CheckIcon, MapPinIcon } from "./icons";
+import { CheckIcon, LinkIcon, MapPinIcon, RepeatIcon } from "./icons";
 import { burst, tick } from "../lib/fx";
+import { isLive } from "../lib/gaps";
 import { layoutDay, type Placed } from "../lib/layout";
 import { addDays, clamp, fmt, fmtDur, fmtRange, fromKey, snap, WD, weekday, type Key } from "../lib/time";
 import type { Cat, Ev } from "../lib/types";
-import { draft, go, holidayOn, justClosed, patch, remove, ui, useByDate, useNow, useSettings, useStore, useUI } from "../store";
+import {
+  draft,
+  go,
+  holidayOn,
+  justClosed,
+  patch,
+  remove,
+  ui,
+  useByDate,
+  useNow,
+  useSettings,
+  useStore,
+  useUI,
+  copy,
+  editEvent,
+  useAllDay,
+} from "../store";
 import { Avatars } from "./bits";
 import { beginDrag } from "./drag";
 
@@ -27,24 +44,39 @@ function Block({
   onResize: (e: RPE, ev: Ev, m: "top" | "bottom") => void;
 }) {
   const { ev } = p,
-    h24 = useSettings().h24;
-  const hot = useUI((s) => s.hover === ev.id || s.open === ev.id),
+    h24 = useSettings().h24,
+    link = /^https?:/.test(ev.place ?? "");
+  const hot = useUI((s) => s.hover === ev.id),
+    on = useUI((s) => s.open === ev.id || s.menu?.id === ev.id),
     lifted = useUI((s) => s.drag?.id === ev.id);
   const dim = useUI((s) => !!s.isolate && s.isolate !== ev.cat);
   const px = ((ev.end - ev.start) / 60) * hourH,
     size = px < 34 ? "xs" : px < 56 ? "s" : "m";
-  const open = () => ui({ open: ev.id, isNew: false });
+  const open = () => ui({ open: ev.id });
   const nudge = (d: number, m: number) => {
     if (ev.start + m >= 0 && ev.end + m <= 1440) patch(ev.id, { date: addDays(ev.date, d), start: ev.start + m, end: ev.end + m });
   };
   return (
     <div
       data-ev={ev.id}
-      className={`ev c-${ev.cat} ${size}${past ? " past" : ""}${hot ? " hot" : ""}${lifted ? " lifted" : ""}${dim ? " dim" : ""}${ev.done ? " done" : ""}${ev.tentative ? " tent" : ""}`}
+      className={`ev c-${ev.cat} ${size}${past ? " past" : ""}${hot ? " hot" : ""}${on ? " on" : ""}${lifted ? " lifted" : ""}${dim ? " dim" : ""}${ev.done ? " done" : ""}${ev.tentative ? " tent" : ""}${ev.free ? " open" : ""}`}
       style={{ ...pos(ev.start, ev.end), left: `${(p.col / p.cols) * 100}%`, width: `calc(${(p.span / p.cols) * 100}% - 4px)` }}
       onPointerEnter={() => !useUI.getState().drag && ui({ hover: ev.id })}
       onPointerLeave={() => ui({ hover: null })}
+      onDoubleClick={() => editEvent(ev.id)}
+      onContextMenu={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        ui({ menu: { x: e.clientX, y: e.clientY, id: ev.id }, open: null });
+      }}
     >
+      {!!ev.travel && (
+        <i
+          className="ev-trip"
+          style={{ height: `calc(var(--hh) * ${Math.min(ev.travel, ev.start) / 60})` }}
+          title={`${fmtDur(ev.travel)} travel`}
+        />
+      )}
       <button
         className="ev-main"
         aria-label={`${ev.title || "New event"}, ${WD[weekday(ev.date)]} ${fmtRange(ev.start, ev.end, h24)}`}
@@ -57,6 +89,7 @@ function Block({
         onKeyDown={(e) => {
           const k = e.key;
           if (k === "Backspace" || k === "Delete") remove(ev.id);
+          else if (k === "c" && (e.metaKey || e.ctrlKey)) copy(ev.id);
           else if (e.altKey && k.startsWith("Arrow")) {
             e.preventDefault();
             e.stopPropagation();
@@ -67,13 +100,17 @@ function Block({
         }}
       >
         <b>{ev.title || "New event"}</b>
-        <span className="ev-time">{size === "xs" ? fmt(ev.start, h24) : fmtRange(ev.start, ev.end, h24)}</span>
+        <span className="ev-time">
+          {ev.repeat && <RepeatIcon weight="bold" />}
+          {size === "xs" ? fmt(ev.start, h24) : fmtRange(ev.start, ev.end, h24)}
+        </span>
         {px > 84 && ev.place && (
           <span className="ev-place">
-            <MapPinIcon weight="fill" />
-            {ev.place}
+            {link ? <LinkIcon weight="bold" /> : <MapPinIcon weight="fill" />}
+            {ev.place.replace(/^https?:\/\//, "")}
           </span>
         )}
+        {px > 72 && !ev.place && ev.note && <span className="ev-place">{ev.note}</span>}
         {px > 104 && ev.people && <Avatars names={ev.people} max={3} />}
       </button>
       <button
@@ -100,16 +137,18 @@ function Block({
 export function TimeGrid({ days }: { days: Key[] }) {
   const by = useByDate(),
     { today, min } = useNow(),
-    { h24, hourH } = useSettings();
+    { h24, hourH, opens, len } = useSettings();
   const { date, dir, drag, ghost } = useUI();
-  const leaves = useStore((s) => s.leaves);
+  const leaves = useStore((s) => s.leaves),
+    long = useAllDay(),
+    openId = useUI((s) => s.open);
   const [sel, setSel] = useState<Sel | null>(null);
   const scroll = useRef<HTMLDivElement>(null),
     hint = useRef<HTMLDivElement>(null),
     body = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
-    scroll.current!.scrollTop = hourH * 7 - 10;
+    scroll.current!.scrollTop = hourH * opens - 10;
     // eslint-disable-next-line react-hooks/exhaustive-deps -- opens on the working day, once
   }, []); // open on the working day
   // Pinch or ctrl+scroll stretches the hours around the pointer.
@@ -189,7 +228,7 @@ export function TimeGrid({ days }: { days: Key[] }) {
     if (e.target !== e.currentTarget || e.button || e.pointerType === "touch") return;
     if (useUI.getState().open) return; // the first click outside only closes the open card
     const s = clamp(Math.floor(at(e.clientY) / 15) * 15, 0, 1380);
-    track({ mode: "create", date: d, start: s, end: s + 60 }, e.clientY, (x) => draft(x.date, x.start, x.end));
+    track({ mode: "create", date: d, start: s, end: Math.min(1440, s + len) }, e.clientY, (x) => draft(x.date, x.start, x.end));
   };
   const showHint = (e: RPE, i: number) => {
     const el = hint.current!,
@@ -203,20 +242,25 @@ export function TimeGrid({ days }: { days: Key[] }) {
 
   // All-day spans clipped to the visible days
   const spans = useMemo(() => {
-    const out: { id: string; a: number; b: number; title: string; kind: string }[] = [];
+    const out: { id: string; a: number; b: number; title: string; kind: string; ev?: Ev }[] = [];
     days.forEach((d, i) => {
       const h = holidayOn(d);
       if (h) out.push({ id: d, a: i, b: i, title: h.name, kind: "hol" });
     });
-    for (const l of leaves) {
+    for (const l of leaves.filter(isLive)) {
       const a = days.findIndex((d) => d >= l.from && d <= l.to);
       if (a < 0) continue;
       let b = a;
       while (b + 1 < days.length && days[b + 1] <= l.to) b++;
       out.push({ id: l.id, a, b, title: l.title, kind: l.status });
     }
+    for (const e of new Set(days.flatMap((d) => long.get(d) ?? []))) {
+      const a = days.findIndex((d) => d >= e.date && d <= (e.until ?? e.date)),
+        b = days.findLastIndex((d) => d <= (e.until ?? e.date));
+      out.push({ id: e.id, a, b, title: e.title, kind: `c-${e.cat}`, ev: e });
+    }
     return out;
-  }, [days, leaves]);
+  }, [days, leaves, long]);
 
   const cols = { "--n": days.length, "--hh": `${hourH}px` } as CSSProperties;
   const ghostAt = (d: Key): { start: number; end: number; cat: Cat; title: string; real?: boolean } | null => {
@@ -229,7 +273,18 @@ export function TimeGrid({ days }: { days: Key[] }) {
     <div className="grid-scroll" ref={scroll} style={cols}>
       <div className="grid-head">
         <div className="gut" />
-        <div className={`heads slide-${dir}`} key={days[0]}>
+        <div
+          className={`heads slide-${dir}`}
+          key={days[0]}
+          title="Click below a day to add an all-day event"
+          onClick={(e) => {
+            if (e.target !== e.currentTarget || justClosed()) return;
+            const r = e.currentTarget.getBoundingClientRect();
+            draft(days[clamp(Math.floor(((e.clientX - r.left) / (r.width - 12)) * days.length), 0, days.length - 1)], 0, 1440, {
+              allDay: true,
+            });
+          }}
+        >
           {days.map((d) => (
             <button
               key={d}
@@ -244,12 +299,28 @@ export function TimeGrid({ days }: { days: Key[] }) {
               <b>{fromKey(d).getDate()}</b>
             </button>
           ))}
-          {spans.map((s) => (
-            <div key={s.id} className={`allday ${s.kind}`} style={{ gridColumn: `${s.a + 1} / ${s.b + 2}` }} title={s.title}>
-              {s.title}
-              {s.kind === "pending" && <em>pending</em>}
-            </div>
-          ))}
+          {spans.map((s) =>
+            s.ev ? (
+              <button
+                key={s.id}
+                data-ev={s.id}
+                className={`allday ev-day ${s.kind}${s.ev.free ? " open" : ""}${openId === s.id ? " on" : ""}${s.ev.date < days[s.a] ? " cut-a" : ""}${(s.ev.until ?? s.ev.date) > days[s.b] ? " cut-b" : ""}`}
+                style={{ gridColumn: `${s.a + 1} / ${s.b + 2}` }}
+                onClick={() => ui({ open: s.id })}
+                onContextMenu={(e) => {
+                  e.preventDefault();
+                  ui({ menu: { x: e.clientX, y: e.clientY, id: s.id }, open: null });
+                }}
+              >
+                {s.title}
+              </button>
+            ) : (
+              <div key={s.id} className={`allday ${s.kind}`} style={{ gridColumn: `${s.a + 1} / ${s.b + 2}` }} title={s.title}>
+                {s.title}
+                {s.kind === "pending" && <em>pending</em>}
+              </div>
+            ),
+          )}
         </div>
       </div>
       <div className="grid-body" ref={body}>
@@ -289,10 +360,18 @@ export function TimeGrid({ days }: { days: Key[] }) {
                 className={`col${d === today ? " today" : ""}${weekday(d) % 6 === 0 ? " wknd" : ""}`}
                 onPointerDown={(e) => create(e, d)}
                 onPointerMove={(e) => showHint(e, i)}
+                onContextMenu={(e) => {
+                  if (e.target !== e.currentTarget) return;
+                  e.preventDefault();
+                  ui({
+                    menu: { x: e.clientX, y: e.clientY, date: d, start: clamp(Math.floor(at(e.clientY) / 30) * 30, 0, 1380) },
+                    open: null,
+                  });
+                }}
                 onClick={(e) => {
                   if (e.target === e.currentTarget && (e.nativeEvent as PointerEvent).pointerType === "touch" && !justClosed()) {
                     const s = clamp(Math.floor(at(e.clientY) / 30) * 30, 0, 1380);
-                    draft(d, s, s + 60);
+                    draft(d, s, Math.min(1440, s + len));
                   }
                 }}
               >

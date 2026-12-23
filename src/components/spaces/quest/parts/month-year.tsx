@@ -1,14 +1,31 @@
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { addDays, addMonths, fmt, fromKey, MO, monthGrid, startOfMonth, startOfWeek, WD, weekday, type Key } from "../lib/time";
-import { draft, go, holidayOn, justClosed, mins, ui, useByDate, useNow, useSettings, useStore, useUI } from "../store";
+import {
+  draft,
+  editEvent,
+  go,
+  holidayOn,
+  justClosed,
+  mins,
+  ui,
+  useAllDay,
+  useByDate,
+  useNow,
+  useSettings,
+  useStore,
+  useUI,
+} from "../store";
+import { isLive } from "../lib/gaps";
 import { beginDrag } from "./drag";
 
 export function MonthView() {
   const { date, dir, drag, isolate } = useUI(),
     by = useByDate(),
     { today, min } = useNow(),
-    { ws, h24 } = useSettings(),
-    leaves = useStore((s) => s.leaves);
+    { ws, h24, len } = useSettings(),
+    leaves = useStore((s) => s.leaves),
+    long = useAllDay(),
+    openId = useUI((s) => s.open);
   let days = monthGrid(date, ws);
   if (days[35].slice(0, 7) !== date.slice(0, 7)) days = days.slice(0, 35);
   const max = innerWidth < 760 ? 2 : innerHeight > 940 ? 4 : innerHeight > 840 ? 3 : 2;
@@ -27,15 +44,22 @@ export function MonthView() {
         {days.map((d) => {
           const es = by.get(d) ?? [],
             h = holidayOn(d),
-            l = leaves.find((x) => d >= x.from && d <= x.to),
-            n = max - (h || l ? 1 : 0);
+            l = leaves.find((x) => isLive(x) && d >= x.from && d <= x.to),
+            all = long.get(d) ?? [],
+            n = Math.max(1, max - (h || l ? 1 : 0) - Math.min(all.length, 1)),
+            rest = es.length - n + Math.max(0, all.length - 1);
           return (
             <div
               key={d}
               data-drop-date={d}
               className={`cell${d.slice(0, 7) !== date.slice(0, 7) ? " out" : ""}${d === today ? " today" : ""}${weekday(d) % 6 === 0 ? " wknd" : ""}${drag?.target?.type === "date" && drag.target.date === d ? " over" : ""}`}
+              onContextMenu={(e) => {
+                if (e.target !== e.currentTarget) return;
+                e.preventDefault();
+                ui({ menu: { x: e.clientX, y: e.clientY, date: d }, open: null });
+              }}
               onClick={(e) => {
-                if (e.target === e.currentTarget && !justClosed()) draft(d, 540, 600);
+                if (e.target === e.currentTarget && !justClosed()) draft(d, 540, 540 + len);
               }}
             >
               <button
@@ -49,25 +73,40 @@ export function MonthView() {
                 {fromKey(d).getDate()}
               </button>
               {(h || l) && <div className={`allday ${h ? "hol" : l!.status}`}>{h?.name ?? l!.title}</div>}
+              {all.slice(0, 1).map((e) => (
+                <button
+                  key={e.id}
+                  data-ev={e.id}
+                  className={`allday ev-day c-${e.cat}${e.free ? " open" : ""}${openId === e.id ? " on" : ""}`}
+                  onClick={() => ui({ open: e.id })}
+                >
+                  {e.title}
+                </button>
+              ))}
               {es.slice(0, n).map((e) => (
                 <button
                   key={e.id}
                   data-ev={e.id}
-                  className={`chip c-${e.cat}${d < today || (d === today && e.end <= min) ? " past" : ""}${drag?.id === e.id ? " lifted" : ""}${isolate && isolate !== e.cat ? " dim" : ""}${e.done ? " done" : ""}`}
+                  className={`chip c-${e.cat}${d < today || (d === today && e.end <= min) ? " past" : ""}${drag?.id === e.id ? " lifted" : ""}${isolate && isolate !== e.cat ? " dim" : ""}${e.done ? " done" : ""}${openId === e.id ? " on" : ""}`}
+                  onDoubleClick={() => editEvent(e.id)}
+                  onContextMenu={(p) => {
+                    p.preventDefault();
+                    ui({ menu: { x: p.clientX, y: p.clientY, id: e.id }, open: null });
+                  }}
                   onPointerDown={(p) =>
                     beginDrag(p, { kind: "event", id: e.id, title: e.title, cat: e.cat, dur: e.end - e.start, start: e.start }, () =>
-                      ui({ open: e.id, isNew: false }),
+                      ui({ open: e.id }),
                     )
                   }
                   onClick={(p) => {
-                    if (p.detail === 0 || (p.nativeEvent as PointerEvent).pointerType === "touch") ui({ open: e.id, isNew: false });
+                    if (p.detail === 0 || (p.nativeEvent as PointerEvent).pointerType === "touch") ui({ open: e.id });
                   }}
                 >
                   <b>{e.title || "New event"}</b>
                   <span>{fmt(e.start, h24)}</span>
                 </button>
               ))}
-              {es.length > n && (
+              {rest > 0 && (
                 <button
                   className="more"
                   onClick={() => {
@@ -75,7 +114,7 @@ export function MonthView() {
                     ui({ view: "day" });
                   }}
                 >
-                  {es.length - n} more
+                  {rest} more
                 </button>
               )}
             </div>

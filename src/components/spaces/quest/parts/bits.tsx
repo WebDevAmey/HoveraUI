@@ -29,7 +29,13 @@ export function Seg<T extends string>({
   return (
     <div className="seg" role="group" aria-label={label}>
       {options.map((o) => (
-        <button key={o.id} aria-pressed={o.id === value} onClick={() => onChange(o.id)} title={o.key ? `${o.name} (${o.key})` : undefined}>
+        <button
+          type="button"
+          key={o.id}
+          aria-pressed={o.id === value}
+          onClick={() => onChange(o.id)}
+          title={o.key ? `${o.name} (${o.key})` : undefined}
+        >
           {o.id === value && (
             <motion.i layoutId={`seg-${id}`} className="seg-pill" transition={{ type: "spring", duration: 0.38, bounce: 0.18 }} />
           )}
@@ -55,6 +61,9 @@ export function Modal({
   useEffect(() => {
     const d = ref.current!;
     if (!d.open) d.showModal();
+    const first = d.querySelector<HTMLInputElement>("[data-first]");
+    first?.focus();
+    first?.setSelectionRange(999, 999);
     return () => d.close();
   }, []);
   return (
@@ -81,6 +90,7 @@ export function HoldButton({ children, onDone, label }: { children: ReactNode; o
   useEffect(() => stop, []);
   return (
     <button
+      type="button"
       className="hold"
       aria-label={label}
       title="Hold to delete"

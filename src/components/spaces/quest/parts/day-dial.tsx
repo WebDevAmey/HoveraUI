@@ -112,7 +112,7 @@ export function Dial({ date }: { date: Key }) {
               onPointerLeave={() => ui({ hover: null })}
               onClick={() => {
                 go(date);
-                setTimeout(() => ui({ open: ev.id, isNew: false }));
+                setTimeout(() => ui({ open: ev.id }));
               }}
             />
           ))}

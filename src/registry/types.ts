@@ -30,6 +30,36 @@ export type Material =
   | "Daylight"
   | "Essential";
 
+/** Spaces are whole products rather than parts: something you open, not something you place. */
+export const spaceKinds = [
+  { id: "workspaces", label: "Workspaces", one: "Workspace" },
+  { id: "dashboards", label: "Dashboards", one: "Dashboard" },
+  { id: "screens", label: "Screens", one: "Screen" },
+] as const;
+
+export type SpaceKind = (typeof spaceKinds)[number]["id"];
+
+export type SpaceMeta = {
+  slug: string;
+  name: string;
+  /** One line, no trailing period. */
+  description: string;
+  kind: SpaceKind;
+  /** Exported component name in <slug>.tsx. */
+  export: string;
+  /** Stills in public/spaces, 1440 by 900. The second one shows on hover. */
+  posters: { src: string; alt: string }[];
+  /** The screens inside it. */
+  screens: { name: string; description: string }[];
+  /** Details worth trying in the preview. */
+  moments: { name: string; description: string }[];
+  /** A short usage snippet for its own route. */
+  usage: string;
+  accessibility: string[];
+  /** npm packages it imports besides React. Unlike components, spaces may have a few. */
+  dependencies: string[];
+};
+
 export type PropDoc = {
   name: string;
   type: string;

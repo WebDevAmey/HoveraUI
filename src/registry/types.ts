@@ -28,6 +28,7 @@ export type Material =
   | "Elastic"
   | "Mechanical"
   | "Daylight"
+  | "X-ray"
   | "Essential";
 
 /** Spaces are whole products rather than parts: something you open, not something you place. */

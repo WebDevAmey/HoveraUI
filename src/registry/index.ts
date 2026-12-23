@@ -122,6 +122,12 @@ import waypointMeta from "@/components/ui/waypoint/meta";
 import waypointDemo from "@/components/ui/waypoint/demo";
 import readAlongMeta from "@/components/ui/read-along/meta";
 import readAlongDemo from "@/components/ui/read-along/demo";
+import teardownMeta from "@/components/ui/teardown/meta";
+import teardownDemo from "@/components/ui/teardown/demo";
+import habitStackMeta from "@/components/ui/habit-stack/meta";
+import habitStackDemo from "@/components/ui/habit-stack/demo";
+import tumbleMeta from "@/components/ui/tumble/meta";
+import tumbleDemo from "@/components/ui/tumble/demo";
 export type Entry = { meta: ComponentMeta; Demo: ComponentType };
 
 /** In sidebar order: grouped by category, then by how often each piece is reached for. */
@@ -142,6 +148,7 @@ export const registry: Entry[] = [
   { meta: modelPickerMeta, Demo: modelPickerDemo },
   { meta: avatarStackMeta, Demo: avatarStackDemo },
   { meta: meridianMeta, Demo: meridianDemo },
+  { meta: tumbleMeta, Demo: tumbleDemo },
   { meta: areaChartCardMeta, Demo: areaChartCardDemo },
   { meta: barChartCardMeta, Demo: barChartCardDemo },
   { meta: ringChartCardMeta, Demo: ringChartCardDemo },
@@ -161,6 +168,8 @@ export const registry: Entry[] = [
   { meta: testimonialDeckMeta, Demo: testimonialDeckDemo },
   { meta: variantPickerMeta, Demo: variantPickerDemo },
   { meta: fairShareMeta, Demo: fairShareDemo },
+  { meta: habitStackMeta, Demo: habitStackDemo },
+  { meta: teardownMeta, Demo: teardownDemo },
   { meta: onboardingChecklistMeta, Demo: onboardingChecklistDemo },
   { meta: glazeNavMeta, Demo: glazeNavDemo },
   { meta: liquidStepperMeta, Demo: liquidStepperDemo },

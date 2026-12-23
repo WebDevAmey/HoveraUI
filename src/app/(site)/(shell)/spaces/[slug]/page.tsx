@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: space.name, description: `${space.description}.`, openGraph: { images: [space.posters[0].src] } };
 }
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://hoveraui.vercel.app";
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://hovera-ui.vercel.app";
 
 const sections = [
   { id: "screens", label: "Screens" },

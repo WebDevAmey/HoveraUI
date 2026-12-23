@@ -49,6 +49,9 @@ const zoom: Record<string, number> = {
   "house-seats": 0.42,
   waypoint: 0.52,
   "read-along": 0.6,
+  tumble: 0.47,
+  "habit-stack": 0.37,
+  teardown: 0.53,
 };
 
 export default function ComponentsIndex() {

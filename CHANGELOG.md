@@ -2,6 +2,15 @@
 
 All notable changes to the Hovera UI registry and site.
 
+## 2026-12-24 — Habit Stack, Tumble and Teardown
+
+### Added
+
+- A new material: X-ray.
+- `habit-stack`: a habit tracker as a wallet of colour cards. Each habit has its own gesture (fill, dial, track or eclipse); finished cards drop to the back, the next opens, and a finished day fans out.
+- `tumble`: a spreadsheet import with physics. Columns are pills to throw into a contact card, questions are cards to swipe, and rows are balls to pour. Tip them out to undo.
+- `teardown`: an x-ray of a product that comes apart. Parts slide off in a wave, the view turns with a flick, and the lit part gets room and a line up to its name.
+
 ## 2026-12-24 — Spaces, starting with Quest
 
 ### Added

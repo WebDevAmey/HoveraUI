@@ -9,6 +9,12 @@ export type Release = {
 export const releases: Release[] = [
   {
     date: "2026-12-24",
+    title: "Habit Stack, Tumble and Teardown",
+    body: "Three pieces to play with. Habit Stack is a wallet of colour cards, one per habit, each with its own gesture: pull water up, wind a dial, roll a ball over hills, slide the moon across the sun. Tumble imports a spreadsheet with weight: throw columns into a contact card, swipe through the odd question, then pour every row in. Teardown is an x-ray of a product you can pull apart, turn and light up part by part.",
+    tags: ["Release"],
+  },
+  {
+    date: "2026-12-24",
     title: "Spaces, starting with Quest",
     body: "A new section for whole workspaces, dashboards and screens. Each one runs live in the page at desktop or phone size, opens full screen, and installs as a folder with one command. The first is Quest, a calendar workspace: type a sentence and it finds the slot, drag tasks onto the week, sweep the day dial to book time, find an hour that suits everyone, and plan time off around the holidays. It comes in four finishes, each light or dark.",
     tags: ["Release", "Spaces"],

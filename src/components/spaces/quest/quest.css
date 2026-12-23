@@ -2605,33 +2605,77 @@ input[type="range"] {
   right: 0;
   top: 0;
   bottom: 0;
-  cursor: ew-resize;
+  cursor: grab;
   touch-action: none;
+  --move: 0.32s var(--out);
 }
+.tm-track.held {
+  cursor: grabbing;
+  --move: 0s;
+}
+/* The chosen time stays in full colour, the rest of the day steps back. */
+.tm-dim {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.tm-dim i {
+  position: absolute;
+  inset: 0 auto 0 var(--x);
+  width: var(--w);
+  border-radius: 0 0 12px 12px;
+  box-shadow: 0 0 0 200vmax color-mix(in oklab, var(--bg) 38%, transparent);
+  transition:
+    left var(--move),
+    width 0.32s var(--out);
+}
+/* A soft column that hangs from the time label. Its edge only shows while you point at it, hold it or focus it. */
 .tm-head {
   position: absolute;
-  top: -2px;
-  bottom: -2px;
-  border-radius: 13px;
-  box-shadow:
-    inset 0 0 0 3px var(--ink),
-    0 10px 30px -8px color-mix(in oklab, var(--shell) 60%, transparent);
+  inset: -6px auto 0 var(--x);
+  width: var(--w);
+  border-radius: 3px 3px 12px 12px;
+  background: linear-gradient(color-mix(in oklab, var(--pop) 34%, transparent), color-mix(in oklab, var(--pop) 13%, transparent) 90px);
+  outline: 0;
+  box-shadow: inset 0 0 0 1.5px transparent;
   transition:
-    left 0.16s var(--out),
-    width 0.2s var(--out);
+    left var(--move),
+    width 0.32s var(--out),
+    box-shadow 0.2s;
 }
-.tm-head span {
+.held .tm-head,
+.tm-head:focus-visible {
+  box-shadow: inset 0 0 0 1.5px var(--pop);
+}
+.tm-time {
   position: absolute;
-  bottom: 100%;
-  left: 50%;
-  transform: translate(-50%, -4px);
-  background: var(--ink);
-  color: var(--bg);
+  bottom: calc(100% + 3px);
+  left: clamp(58px, calc(var(--x) + var(--w) / 2), calc(100% - 58px));
+  transform: translateX(-50%);
+  background: var(--pop);
+  color: var(--on-pop);
   font-size: 12px;
+  line-height: 16px;
   font-weight: 650;
-  padding: 4px 10px;
+  padding: 3px 10px;
   border-radius: 8px;
   white-space: nowrap;
+  pointer-events: none;
+  transition: left var(--move);
+}
+.tm-ax span {
+  transition: opacity 0.2s;
+}
+@media (min-width: 761px) {
+  .tm-ax .under {
+    opacity: 0;
+  }
+}
+@media (hover: hover) {
+  .tm-track:not(.held):hover .tm-head:not(:focus-visible) {
+    box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--pop) 55%, transparent);
+  }
 }
 .tm-key {
   display: flex;

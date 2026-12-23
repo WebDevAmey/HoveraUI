@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { CaretLeftIcon, CaretRightIcon, CheckIcon, UsersThreeIcon } from "../parts/icons";
 import { tick } from "../lib/fx";
 import { PEOPLE, rand } from "../lib/seed";
@@ -54,7 +54,9 @@ export function Team() {
   const [who, setWho] = useState(PEOPLE.slice(0, 3).map((p) => p.id)),
     [at, setAt] = useState(20),
     [len, setLen] = useState(2);
-  const track = useRef<HTMLDivElement>(null);
+  const track = useRef<HTMLDivElement>(null),
+    grip = useRef(0),
+    [pull, setPull] = useState<number | null>(null);
   const base = fromKey(date);
   base.setHours(12);
   const rows = useMemo(
@@ -112,14 +114,21 @@ export function Team() {
     if (best[0]) setAt(best[0].i);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- best is derived from these
   }, [date, who, len]);
+  // While held the window follows the pointer exactly; on release it settles on the half hour.
+  const spot = (x: number) => {
+    const r = track.current!.getBoundingClientRect();
+    return ((x - r.left) / r.width) * 48;
+  };
   const move = (x: number) => {
-    const r = track.current!.getBoundingClientRect(),
-      n = clamp(Math.round(((x - r.left) / r.width) * 48 - len / 2), 0, 48 - len);
+    const p = clamp(spot(x) - grip.current, 0, 48 - len),
+      n = Math.round(p);
+    setPull(p);
     if (n !== at) {
       setAt(n);
       tick();
     }
   };
+  const pos = pull ?? cur;
   const names = PEOPLE.filter((p) => who.includes(p.id)).map((p) => p.name);
   const book = () => {
     const id = add(
@@ -164,7 +173,9 @@ export function Team() {
             <div />
             <div className="tm-ax">
               {[0, 3, 6, 9, 12, 15, 18, 21].map((x) => (
-                <span key={x}>{fmt(x * 60, h24)}</span>
+                <span key={x} className={Math.abs(x + 0.6 - (pos + len / 2) / 2) < 2.8 ? "under" : undefined}>
+                  {fmt(x * 60, h24)}
+                </span>
               ))}
             </div>
           </div>
@@ -201,14 +212,24 @@ export function Team() {
               );
             })}
             <div
-              className="tm-track"
+              className={`tm-track${pull === null ? "" : " held"}`}
               ref={track}
               onPointerDown={(e) => {
+                if (e.button) return;
                 e.currentTarget.setPointerCapture(e.pointerId);
+                // Picked up from inside it stays under the finger; pressed elsewhere it comes to you.
+                const x = spot(e.clientX);
+                grip.current = x >= cur && x <= cur + len ? x - cur : len / 2;
                 move(e.clientX);
               }}
-              onPointerMove={(e) => e.buttons && move(e.clientX)}
+              onPointerMove={(e) => pull !== null && move(e.clientX)}
+              onPointerUp={() => setPull(null)}
+              onPointerCancel={() => setPull(null)}
+              style={{ "--x": `${(pos / 48) * 100}%`, "--w": `${(len / 48) * 100}%` } as CSSProperties}
             >
+              <div className="tm-dim">
+                <i />
+              </div>
               <div
                 className="tm-head"
                 role="slider"
@@ -218,7 +239,6 @@ export function Team() {
                 aria-valuemax={48 - len}
                 aria-valuenow={cur}
                 aria-valuetext={fmtRange(cur * 30, (cur + len) * 30, h24)}
-                style={{ left: `${(cur / 48) * 100}%`, width: `${(len / 48) * 100}%` }}
                 onKeyDown={(e) => {
                   const d = e.key === "ArrowLeft" ? -1 : e.key === "ArrowRight" ? 1 : 0;
                   if (d) {
@@ -227,9 +247,10 @@ export function Team() {
                     setAt(clamp(cur + d, 0, 48 - len));
                   }
                 }}
-              >
-                <span>{fmtRange(cur * 30, (cur + len) * 30, h24)}</span>
-              </div>
+              />
+              <span className="tm-time" aria-hidden="true">
+                {fmtRange(cur * 30, (cur + len) * 30, h24)}
+              </span>
             </div>
           </div>
           <div className="tm-key">

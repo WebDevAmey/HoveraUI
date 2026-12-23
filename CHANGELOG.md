@@ -16,6 +16,7 @@ All notable changes to the Hovera UI registry and site.
 ### Added
 
 - Spaces, a new section at `/spaces` for whole workspaces, dashboards and screens. Each has a page with a live preview at desktop or phone size, runs alone at `/live/<slug>`, and ships as one registry item with its whole folder.
+- `quest`: a full event editor (all-day and multi-day events, repeats, reminders, travel time, guests, checklists), an agenda view, an inbox, a timesheet with a running timer, time off requests, a right-click menu and calendar file export. Selecting an event draws a plain ring, with no lift or glow.
 - `quest`: a calendar workspace with day, week, month and year views, a composer that reads plain sentences, a task tray that places itself, a day dial, team availability, time off, insights and a focus timer, in four finishes, light and dark.
 
 ### Changed

@@ -8,6 +8,12 @@ export type Release = {
 /** Newest first. Earlier entries summarise CHANGELOG.md. */
 export const releases: Release[] = [
   {
+    date: "2026-12-24",
+    title: "Spaces, starting with Quest",
+    body: "A new section for whole workspaces, dashboards and screens. Each one runs live in the page at desktop or phone size, opens full screen, and installs as a folder with one command. The first is Quest, a calendar workspace: type a sentence and it finds the slot, drag tasks onto the week, sweep the day dial to book time, find an hour that suits everyone, and plan time off around the holidays. It comes in four finishes, each light or dark.",
+    tags: ["Release", "Spaces"],
+  },
+  {
     date: "2026-12-22",
     title: "Daylight: Meridian, Fair Share, House Seats, Waypoint and Read Along",
     body: "Five new pieces in a new look, where colour only ever comes from the information. Meridian finds a meeting time by dragging one line through every city's day while suns and moons rise and set under it. Fair Share splits a bill by pulling on one bar, to the cent. House Seats turns a photo of the stage to show the view from the seat you point at. Waypoint follows a delivery along its route and lets you look back or ahead. Read Along fills a transcript with ink as it is spoken, and scrubs when you drag through the words.",

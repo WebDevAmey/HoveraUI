@@ -25,6 +25,9 @@ export default function IntroductionPage() {
           <strong>Live examples.</strong> Every component page runs the real component on one quiet stage, with nothing between you and it.
         </li>
         <li>
+          <strong>Spaces.</strong> Whole <Link href="/spaces">workspaces, dashboards and screens</Link> that install as one folder.
+        </li>
+        <li>
           <strong>Source in your project.</strong> Two files per component, a <code>.tsx</code> and a CSS module. Change anything.
         </li>
         <li>

@@ -2,6 +2,17 @@
 
 All notable changes to the Hovera UI registry and site.
 
+## 2026-12-24 — Spaces, starting with Quest
+
+### Added
+
+- Spaces, a new section at `/spaces` for whole workspaces, dashboards and screens. Each has a page with a live preview at desktop or phone size, runs alone at `/live/<slug>`, and ships as one registry item with its whole folder.
+- `quest`: a calendar workspace with day, week, month and year views, a composer that reads plain sentences, a task tray that places itself, a day dial, team availability, time off, insights and a focus timer, in four finishes, light and dark.
+
+### Changed
+
+- The site bar links to Spaces. On phones it is tighter, and Sounds moves to the footer.
+
 ## 2026-12-22 — Meridian, Fair Share, House Seats, Waypoint and Read Along
 
 ### Added

@@ -46,6 +46,20 @@ With no attribute, the system colour scheme decides. Set `data-theme="light"` or
 | Feedback | Anchor Popover |
 | Blocks | Kanban Board |
 
+## Spaces
+
+Whole workspaces, dashboards and screens, on the `/spaces` page. A space is a product rather than a part: it fills the window, brings its own styles, and may use a few packages.
+
+| Space | Kind | What it is |
+| --- | --- | --- |
+| Quest | Workspace | A calendar that plans with you |
+
+```bash
+npx shadcn@latest add https://<your-host>/r/quest.json
+```
+
+Give it a route of its own and load it in the browser only; its page shows how.
+
 ## Develop
 
 ```bash
@@ -62,6 +76,7 @@ Set `NEXT_PUBLIC_SITE_URL` (see `.env.example`) to the deployed origin so regist
 
 ```
 src/components/ui/<slug>/   <slug>.tsx, <slug>.module.css, demo.tsx, meta.ts
+src/components/spaces/<slug>/  <slug>.tsx, <slug>.css, meta.ts and any files it needs
 src/components/site/        site chrome: header, sidebar, search, footer, preview, code view
 src/registry/               index of every component, source reader, types
 src/styles/tokens.css       the only shared stylesheet

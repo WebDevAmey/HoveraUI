@@ -13,6 +13,17 @@ HoveraUI grows slowly on purpose. A new component has to bring an idea that does
 3. Run `npm run typecheck && npm run lint && npm run build`.
 4. Open a pull request.
 
+## Add a space
+
+Spaces are whole workspaces, dashboards and screens.
+
+1. Create `src/components/spaces/<slug>/` with `<slug>.tsx`, its styles and a `meta.ts`. Import files inside the folder with relative paths, so it can be copied as a whole.
+2. Add the meta to `src/registry/spaces.ts` and a loader to `src/components/site/space-live.tsx`.
+3. Save two 1440 by 900 stills to `public/spaces/`.
+4. Run the same checks, then open `/spaces/<slug>` and `/live/<slug>`.
+
+A space may use a few npm packages. List them in `dependencies` in its meta.
+
 ## Quality bar
 
 - Works in both themes and at 360px wide.

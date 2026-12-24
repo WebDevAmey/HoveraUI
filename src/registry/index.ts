@@ -128,6 +128,8 @@ import habitStackMeta from "@/components/ui/habit-stack/meta";
 import habitStackDemo from "@/components/ui/habit-stack/demo";
 import tumbleMeta from "@/components/ui/tumble/meta";
 import tumbleDemo from "@/components/ui/tumble/demo";
+import shareDialogMeta from "@/components/ui/share-dialog/meta";
+import shareDialogDemo from "@/components/ui/share-dialog/demo";
 export type Entry = { meta: ComponentMeta; Demo: ComponentType };
 
 /** In sidebar order: grouped by category, then by how often each piece is reached for. */
@@ -194,6 +196,7 @@ export const registry: Entry[] = [
   { meta: houseSeatsMeta, Demo: houseSeatsDemo },
   { meta: readAlongMeta, Demo: readAlongDemo },
   { meta: streamMessageMeta, Demo: streamMessageDemo },
+  { meta: shareDialogMeta, Demo: shareDialogDemo },
   { meta: kanbanBoardMeta, Demo: kanbanBoardDemo },
 ];
 

@@ -52,6 +52,7 @@ const zoom: Record<string, number> = {
   tumble: 0.47,
   "habit-stack": 0.37,
   teardown: 0.53,
+  "share-dialog": 0.6,
 };
 
 export default function ComponentsIndex() {

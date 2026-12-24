@@ -2,6 +2,12 @@
 
 All notable changes to the Hovera UI registry and site.
 
+## 2026-12-25 — Share Dialog
+
+### Added
+
+- `share-dialog`: add people and set their access. Reads a pasted list of emails, `Name <email>` entries and names, flags people outside your organisation and starts them as view only, flies each face to its row on send, and lets you undo a removal in place.
+
 ## 2026-12-24 — Habit Stack, Tumble and Teardown
 
 ### Added

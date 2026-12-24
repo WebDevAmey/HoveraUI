@@ -8,7 +8,7 @@ export type SidebarItem = { href: string; label: string; badge?: string };
 export type SidebarGroup = { title: string; items: SidebarItem[] };
 
 /** Components and spaces shipped in the latest release; the sidebar marks them "New". */
-export const fresh = new Set(["quest", "habit-stack", "tumble", "teardown"]);
+export const fresh = new Set(["quest", "habit-stack", "tumble", "teardown", "share-dialog"]);
 
 export const docsNav: SidebarGroup[] = [
   {

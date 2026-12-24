@@ -8,6 +8,12 @@ export type Release = {
 /** Newest first. Earlier entries summarise CHANGELOG.md. */
 export const releases: Release[] = [
   {
+    date: "2026-12-25",
+    title: "Share Dialog",
+    body: "The box every product needs, done with care. Paste any messy list of people and it reads it back, then turns it into faces. Anyone outside your organisation is flagged and starts as view only. On send, each face flies to its row and sleeps there until the invite is opened. Removing someone leaves an Undo in their place.",
+    tags: ["Release"],
+  },
+  {
     date: "2026-12-24",
     title: "Habit Stack, Tumble and Teardown",
     body: "Three pieces to play with. Habit Stack is a wallet of colour cards, one per habit, each with its own gesture: pull water up, wind a dial, roll a ball over hills, slide the moon across the sun. Tumble imports a spreadsheet with weight: throw columns into a contact card, swipe through the odd question, then pour every row in. Teardown is an x-ray of a product you can pull apart, turn and light up part by part.",

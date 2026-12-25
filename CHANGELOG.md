@@ -2,6 +2,13 @@
 
 All notable changes to the Hovera UI registry and site.
 
+## 2026-12-25 — House Seats, rebuilt in 3D
+
+### Changed
+
+- `house-seats`: the flat plan is now a 3D model of the hall you can turn, with a balcony and people in the sold seats. Sit here drops the camera into the exact seat as the house lights go down; from there you can look around and step to the next seat or row. Tickets carry the view from their seat. Drawn with WebGL, with no new packages.
+- `house-seats`: `view` is gone, since views are drawn rather than taken from a photo. Tiers take `balcony`, `color` must be a six-digit hex, and `onSit` is new.
+
 ## 2026-12-25 — Swipe Inbox and Up Next
 
 ### Added

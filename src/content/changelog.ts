@@ -9,6 +9,12 @@ export type Release = {
 export const releases: Release[] = [
   {
     date: "2026-12-25",
+    title: "House Seats, rebuilt in 3D",
+    body: "Sit in the seat before you book it. The plan is now a model of the hall you can turn in your hands, with people in the sold seats. Sit down and the camera drops into that exact spot, the house lights fade, and you see the stage past the heads in front. Look around, step to the next seat or row, and compare the view printed on each ticket.",
+    tags: ["Release"],
+  },
+  {
+    date: "2026-12-25",
     title: "Swipe Inbox and Up Next",
     body: "Two pieces built around gestures. Swipe Inbox clears mail with near and far swipes and paints a selection down the avatars. Up Next is a music player that grows from a bar to full size to its queue under one finger. Across the older pieces, hover styles no longer stick after a tap and buttons answer a press.",
     tags: ["Release"],

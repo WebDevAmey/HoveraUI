@@ -191,3 +191,8 @@
     transition: opacity var(--hv-dur-1) linear;
   }
 }
+
+/* A small dip under the pointer. `scale` leaves any transform in place. */
+.accordion button:active:not(:disabled) {
+  scale: 0.99;
+}

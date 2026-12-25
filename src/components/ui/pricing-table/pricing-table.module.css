@@ -486,7 +486,9 @@
     transform: translateX(-100%);
   }
 
-  .plan:hover {
-    transform: none;
+  @media (hover: hover) {
+    .plan:hover {
+      transform: none;
+    }
   }
 }

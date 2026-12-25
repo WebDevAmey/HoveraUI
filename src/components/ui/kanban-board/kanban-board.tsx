@@ -654,7 +654,8 @@ function CardFace({ card, people, labels, today, openMenu, onChange, inert }: Fa
             {card.due && (
               <span className={styles.extra} data-tone={dueTone(card.due, today)} title={today ? `Due ${relative(card.due, today)}` : undefined}>
                 <Svg>{Icon.calendar}</Svg>
-                {shortDate(card.due)}
+                {/* The server renders on another day than the reader's, so the date waits for theirs. */}
+                {today && shortDate(card.due)}
               </span>
             )}
           </span>

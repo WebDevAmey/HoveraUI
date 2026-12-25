@@ -281,3 +281,8 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* A small dip under the pointer. `scale` leaves any transform in place. */
+.ticket button:active:not(:disabled) {
+  scale: 0.97;
+}

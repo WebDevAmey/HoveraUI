@@ -364,3 +364,8 @@
     opacity: 0;
   }
 }
+
+/* A small dip under the pointer. `scale` leaves any transform in place. */
+.card button:active:not(:disabled) {
+  scale: 0.96;
+}

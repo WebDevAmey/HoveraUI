@@ -383,3 +383,8 @@
     transform: none;
   }
 }
+
+/* A small dip under the pointer. `scale` leaves any transform in place. */
+.root button:active:not(:disabled) {
+  scale: 0.985;
+}

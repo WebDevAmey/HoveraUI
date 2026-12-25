@@ -690,9 +690,11 @@
     transition-duration: 0ms;
   }
 
-  .brand:hover .tile,
-  .item:hover .itemIcon,
-  .search:hover .searchIcon {
-    transform: none;
+  @media (hover: hover) {
+    .brand:hover .tile,
+    .item:hover .itemIcon,
+    .search:hover .searchIcon {
+      transform: none;
+    }
   }
 }

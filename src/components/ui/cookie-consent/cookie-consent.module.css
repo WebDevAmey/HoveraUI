@@ -93,8 +93,10 @@
   transition: text-decoration-color 160ms ease;
 }
 
-.link:hover {
-  text-decoration-color: currentColor;
+@media (hover: hover) {
+  .link:hover {
+    text-decoration-color: currentColor;
+  }
 }
 
 /* ---------- Preferences ---------- */

@@ -185,9 +185,14 @@
     transition: none;
   }
 
-  .button:hover,
   .button:active,
   .button[data-pressed] {
     translate: none;
+  }
+
+  @media (hover: hover) {
+    .button:hover {
+      translate: none;
+    }
   }
 }

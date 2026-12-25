@@ -33,16 +33,13 @@ function useRolling(target: number, duration = 420) {
   const live = useRef(target);
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      live.current = target;
-      setValue(target);
-      return;
-    }
+    // With reduced motion the figure lands on the first frame.
+    const length = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : duration;
     from.current = live.current;
     const start = performance.now();
     let frame = 0;
     const tick = (now: number) => {
-      const t = Math.min(1, (now - start) / duration);
+      const t = Math.min(1, Math.max(0, now - start) / length);
       const eased = 1 - (1 - t) ** 4;
       const next = from.current + (target - from.current) * eased;
       live.current = next;

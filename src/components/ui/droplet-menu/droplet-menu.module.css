@@ -156,7 +156,6 @@
   transform-origin: 100% 50%;
 }
 
-.root[data-open] .item:hover .tip,
 .root[data-open] .item:focus-visible .tip,
 .root[data-open] .item[data-done] .tip {
   opacity: 1;
@@ -166,10 +165,25 @@
   transition-delay: 60ms;
 }
 
-.root[data-direction="up"][data-open] .item:hover .tip,
+@media (hover: hover) {
+  .root[data-open] .item:hover .tip {
+    opacity: 1;
+    translate: -50% 0;
+    scale: 1;
+    filter: blur(0);
+    transition-delay: 60ms;
+  }
+}
+
 .root[data-direction="up"][data-open] .item:focus-visible .tip,
 .root[data-direction="up"][data-open] .item[data-done] .tip {
   translate: 0 -50%;
+}
+
+@media (hover: hover) {
+  .root[data-direction="up"][data-open] .item:hover .tip {
+    translate: 0 -50%;
+  }
 }
 
 .tipText {

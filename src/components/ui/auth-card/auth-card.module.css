@@ -935,7 +935,6 @@
   .viewport[data-ready] {
     transition-duration: 0ms;
   }
-  .primary:hover,
   .option:active,
   .passkey:active,
   .provider:active,
@@ -944,6 +943,12 @@
   .secondary:active,
   .reveal:active {
     transform: none;
+  }
+
+  @media (hover: hover) {
+    .primary:hover {
+      transform: none;
+    }
   }
 }
 

@@ -81,9 +81,11 @@
     scale var(--hv-dur-1) ease;
 }
 
-.toggle:hover {
-  background: color-mix(in oklab, var(--hv-ink) 6%, transparent);
-  color: var(--hv-ink);
+@media (hover: hover) {
+  .toggle:hover {
+    background: color-mix(in oklab, var(--hv-ink) 6%, transparent);
+    color: var(--hv-ink);
+  }
 }
 
 .toggle:active {
@@ -271,10 +273,15 @@
   transition: color var(--hv-dur-1) ease-out;
 }
 
-.link:hover .text,
 .link:focus-visible .text,
 .link[aria-current="page"] .text {
   color: var(--hv-ink);
+}
+
+@media (hover: hover) {
+  .link:hover .text {
+    color: var(--hv-ink);
+  }
 }
 
 .dot {
@@ -303,4 +310,9 @@
   .text {
     transition: none;
   }
+}
+
+/* A small dip under the pointer. `scale` leaves any transform in place. */
+.root button:active:not(:disabled) {
+  scale: 0.985;
 }

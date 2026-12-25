@@ -2200,11 +2200,16 @@
   }
 
   .stop[aria-checked="true"],
-  .stop:hover,
   .tick:active,
   .glideOption:active,
   .filter:active,
   .newTask:active {
     transform: none;
+  }
+
+  @media (hover: hover) {
+    .stop:hover {
+      transform: none;
+    }
   }
 }

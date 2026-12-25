@@ -9,6 +9,12 @@ export type Release = {
 export const releases: Release[] = [
   {
     date: "2026-12-25",
+    title: "Swipe Inbox and Up Next",
+    body: "Two pieces built around gestures. Swipe Inbox clears mail with near and far swipes and paints a selection down the avatars. Up Next is a music player that grows from a bar to full size to its queue under one finger. Across the older pieces, hover styles no longer stick after a tap and buttons answer a press.",
+    tags: ["Release"],
+  },
+  {
+    date: "2026-12-25",
     title: "Share Dialog",
     body: "The box every product needs, done with care. Paste any messy list of people and it reads it back, then turns it into faces. Anyone outside your organisation is flagged and starts as view only. On send, each face flies to its row and sleeps there until the invite is opened. Removing someone leaves an Undo in their place.",
     tags: ["Release"],

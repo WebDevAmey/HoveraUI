@@ -26,6 +26,7 @@ A space may use a few npm packages. List them in `dependencies` in its meta.
 
 ## Quality bar
 
+- Solves a common need in real products. Never add a component that is mainly a gesture demo, because people will not have a use for it.
 - Works in both themes and at 360px wide.
 - Full keyboard support and a visible focus ring. Every hover effect has a focus and touch equivalent.
 - Animates only `transform` and `opacity` where possible, and respects `prefers-reduced-motion`.

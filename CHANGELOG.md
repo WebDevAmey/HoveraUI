@@ -2,6 +2,23 @@
 
 All notable changes to the Hovera UI registry and site.
 
+## 2026-12-25 — Swipe Inbox and Up Next
+
+### Added
+
+- `swipe-inbox`: a mail list cleared by gesture. Near and far swipes either way, drag down the avatars to paint a selection, snooze in place, and undo anything.
+- `up-next`: a music player in three sizes that are one object. Pull the bar up into the full player and on into the queue, flick the cover to change song, and reorder or swipe rows away with Undo. `useUpNext` plays or queues a song from the page behind it.
+
+### Changed
+
+- Hover styles in eight components now apply only to pointers that can hover, so they no longer stick after a tap.
+- Fourteen components dip slightly when a button is pressed.
+
+### Fixed
+
+- `kanban-board`: due dates no longer cause a hydration error when the page was rendered on an earlier day.
+- `ring-chart-card`: no longer sets state directly inside an effect when motion is reduced.
+
 ## 2026-12-25 — Share Dialog
 
 ### Added

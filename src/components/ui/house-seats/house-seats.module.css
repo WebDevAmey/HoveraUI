@@ -3,49 +3,283 @@
 
   width: 100%;
   max-width: 500px;
+  container-type: inline-size;
   font-family: var(--hv-font-sans);
   color: var(--hv-ink);
 }
 
-/* ---------- The view from the seat ---------- */
+/* ---------- The hall ---------- */
 
-.view {
-  height: 148px;
+.hall {
+  position: relative;
+  height: clamp(300px, 86cqw, 430px);
   overflow: hidden;
-  border-radius: 18px;
-  background: #17120f;
-  perspective: 620px;
-  transform: translateZ(0);
+  border-radius: 22px;
+  isolation: isolate;
 }
 
-.scene {
-  width: 100%;
-  height: 100%;
-  will-change: transform;
-}
-
-.scene img {
+.canvas {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: 50% 42%;
+  opacity: 0;
+  transition: opacity 500ms ease;
 }
 
-.caption {
+.hall[data-ready] .canvas {
+  opacity: 1;
+}
+
+/* The canvas draws the seats; this layer takes the pointer and the keys. */
+.plan {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  outline: none;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.root[data-sitting] .plan {
+  touch-action: none;
+}
+
+.hall[data-dragging] .plan {
+  cursor: grabbing;
+}
+
+.plan:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--hv-accent);
+}
+
+.plan > span {
+  position: absolute;
+  width: min(14px, 3.7cqw);
+  height: min(14px, 3.7cqw);
+  border-radius: 34%;
+  translate: -50% -50%;
+  background: var(--hs-tone);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Without WebGL the seats become a flat plan. */
+.hall[data-flat] .canvas {
+  display: none;
+}
+
+.hall[data-flat] .plan > span {
+  opacity: 1;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.hall[data-flat] .plan > span[aria-disabled] {
+  background: var(--hv-line-strong);
+}
+
+.hall[data-flat] .plan > span[aria-selected="true"] {
+  background: var(--hv-ink);
+}
+
+.hall[data-flat] .plan > span[data-active] {
+  outline: 2px solid var(--hv-accent);
+  outline-offset: 2px;
+}
+
+.chip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.chip > span {
+  position: absolute;
+  bottom: 4px;
+  left: 0;
+  display: flex;
+  gap: 7px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: #1c1815;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.32);
+  color: #c9beb0;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-50%) translateY(5px) scale(0.94);
+  transform-origin: 50% 100%;
+  transition:
+    opacity 140ms ease,
+    transform 200ms var(--hs-ease);
+}
+
+.chip[data-on] > span {
+  opacity: 1;
+  transform: translateX(-50%);
+}
+
+.chip b {
+  color: #fff6e6;
+  font-weight: 600;
+}
+
+/* ---------- Moving from seat to seat ---------- */
+
+.pad {
+  position: absolute;
+  inset: auto 0 14px;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  width: max-content;
+  margin: 0 auto;
+  padding: 4px;
+  border-radius: 18px;
+  background: rgb(24 19 17 / 0.82);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.4);
+}
+
+.pad button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: #f6ecdc;
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    opacity 160ms ease,
+    transform 160ms var(--hs-ease);
+}
+
+.pad svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+  transition: transform 200ms var(--hs-ease);
+}
+
+.pad button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.pad button:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.pad button[data-way="left"]:active:not(:disabled) svg {
+  transform: translateX(-3px);
+}
+
+.pad button[data-way="right"]:active:not(:disabled) svg {
+  transform: translateX(3px);
+}
+
+.pad button[data-way="closer"]:active:not(:disabled) svg {
+  transform: translateY(-3px);
+}
+
+.pad button[data-way="back"]:active:not(:disabled) svg {
+  transform: translateY(3px);
+}
+
+.pad .pick {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 78px;
+  background: rgb(255 244 224 / 0.13);
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.pad .pick[aria-pressed="true"] {
+  background: #fbeccd;
+  color: #251c14;
+}
+
+.pick path {
+  stroke-dasharray: 1;
+  transition: stroke-dashoffset 220ms var(--hs-ease);
+}
+
+.pick path:last-child,
+.pick[aria-pressed="true"] path {
+  stroke-dashoffset: 1;
+}
+
+.pick path:last-child {
+  opacity: 0;
+}
+
+.pick[aria-pressed="true"] path:last-child {
+  stroke-dashoffset: 0;
+  opacity: 1;
+}
+
+/* ---------- About the seat ---------- */
+
+.about {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  min-height: 44px;
-  margin-top: 6px;
-  font-size: 14px;
-  font-weight: 550;
-  font-variant-numeric: tabular-nums;
+  margin-top: 14px;
 }
 
-.caption > span[data-nudge] {
+.about > div {
+  min-width: 0;
+}
+
+.about strong {
+  display: block;
+  font-size: 19px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+}
+
+.detail {
+  display: block;
+  color: var(--hv-ink-2);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.detail[data-nudge] {
   animation: shudder 320ms var(--hs-ease);
+}
+
+.swap {
+  position: relative;
+  display: inline-grid;
+  vertical-align: bottom;
+}
+
+.swap > span {
+  display: inline-block;
+  white-space: nowrap;
 }
 
 @keyframes shudder {
@@ -60,40 +294,100 @@
   }
 }
 
+.sit {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px 0 12px;
+  border: 0;
+  border-radius: 14px;
+  background: color-mix(in oklab, var(--hv-ink) 9%, transparent);
+  color: var(--hv-ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 550;
+  cursor: pointer;
+  transition:
+    transform 160ms var(--hs-ease),
+    opacity 200ms ease;
+}
+
+.sit:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.sit:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.sit svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 1.7;
+}
+
+/* The seat in the icon folds down when you sit. */
+.flap {
+  transform: rotate(-72deg);
+  transform-origin: 6px 11.5px;
+  transition: transform 420ms cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+.sit[aria-pressed="true"] .flap {
+  transform: none;
+}
+
+/* ---------- Prices ---------- */
+
 .tiers {
   display: flex;
-  margin-right: -8px;
+  flex-wrap: wrap;
+  margin: 6px -8px 0;
 }
 
 .tiers button {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   min-height: 44px;
   padding: 0 8px;
   border: 0;
   background: none;
   color: var(--hv-ink-2);
   font: inherit;
-  font-size: 13px;
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
   cursor: pointer;
   transition:
     color 180ms ease,
+    opacity 200ms ease,
     transform 160ms var(--hs-ease);
 }
 
-.tiers button:active {
-  transform: scale(0.95);
+.tiers button:active:not(:disabled) {
+  transform: scale(0.96);
 }
 
-.tiers button[aria-pressed="true"] {
+.tiers button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.tiers button[aria-pressed="true"],
+.tiers button > span {
   color: var(--hv-ink);
 }
 
 .tiers i {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 3.5px;
   transition: transform 260ms var(--hs-ease);
 }
 
@@ -101,154 +395,16 @@
   transform: scale(1.45);
 }
 
-/* ---------- Plan ---------- */
-
-.plan {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-  border-radius: 16px;
-  outline: none;
-  cursor: pointer;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.root[data-status="reserved"] .plan,
-.root[data-status="reserving"] .plan {
-  cursor: default;
-}
-
-.stage {
-  fill: none;
-  stroke: var(--hv-ink);
-  stroke-linecap: round;
-  stroke-width: 3;
-}
-
-.stageLabel {
-  fill: var(--hv-ink-2);
-  font-size: 13px;
-  text-anchor: middle;
-}
-
-.sight {
-  stroke: var(--hv-ink);
-  stroke-dasharray: 1 5;
-  stroke-linecap: round;
-  stroke-width: 1.5;
-  opacity: 0;
-  transition: opacity 200ms ease;
-}
-
-.sight[data-on] {
-  opacity: 0.7;
-}
-
-.lean {
-  transition: transform 240ms var(--hs-ease);
-}
-
-.body {
-  transition:
-    transform 260ms var(--hs-ease),
-    opacity 260ms ease;
-}
-
-.disc {
-  fill: var(--hs-tone);
-  transition:
-    fill 220ms ease,
-    r 260ms var(--hs-ease);
-}
-
-.halo {
-  fill: none;
-  stroke: var(--hv-ink);
-  stroke-width: 1.5;
-  opacity: 0;
-}
-
-.tick {
-  fill: none;
-  stroke: var(--hv-canvas);
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.9;
-  opacity: 0;
-  transition:
-    stroke-dashoffset 140ms ease,
-    opacity 140ms ease;
-}
-
-.seat[data-taken] .disc {
-  fill: var(--hv-line-strong);
-  r: 3px;
-}
-
-.seat[data-faded] .body {
-  opacity: 0.2;
-}
-
-.seat[data-picked] .disc {
-  fill: var(--hv-ink);
-  r: 9.5px;
-}
-
-.seat[data-picked] .tick {
-  stroke-dashoffset: 0;
-  opacity: 1;
-  transition:
-    stroke-dashoffset 260ms var(--hs-ease) 80ms,
-    opacity 80ms ease 60ms;
-}
-
-.seat[data-picked] .halo {
-  animation: halo 560ms var(--hs-ease) both;
-}
-
-@keyframes halo {
-  from {
-    transform: scale(1);
-    opacity: 0.6;
-  }
-  to {
-    transform: scale(2.3);
-    opacity: 0;
-  }
-}
-
-.seat[data-active] .halo {
-  stroke: var(--hv-accent);
-  stroke-width: 2;
-  opacity: 1;
-  animation: none;
-  transform: scale(1.6);
-}
-
-.plan:active .seat[data-active] .body {
-  transform: scale(0.9);
-}
-
-/* ---------- Tickets and total ---------- */
-
-.foot {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  align-items: center;
-  gap: 16px;
-  min-height: 52px;
-  margin-top: 14px;
-}
+/* ---------- Tickets, each with its own view ---------- */
 
 .tickets {
   position: relative;
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  align-items: center;
+  gap: 8px;
+  min-height: 82px;
+  margin-top: 6px;
 }
 
 .empty {
@@ -257,52 +413,133 @@
 }
 
 .ticket {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 34px;
-  padding: 0 7px 0 10px;
+  position: relative;
+  width: 76px;
+}
+
+.see {
+  display: block;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
   border: 0;
-  border-radius: 10px;
-  background: var(--hs-tone);
-  color: #1c1b1a;
+  border-radius: 11px;
+  background: #2b2420;
+  color: #fff3dc;
   font: inherit;
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
+  /* A notch each side, where the stub tears off. */
+  mask:
+    radial-gradient(circle 4px at 0 50px, transparent 96%, #000) 0 0 / 51% 100% no-repeat,
+    radial-gradient(circle 4px at 100% 50px, transparent 96%, #000) 100% 0 / 51% 100% no-repeat;
+  transition: transform 200ms var(--hs-ease);
 }
 
-.ticket svg {
+.see:disabled {
+  cursor: default;
+}
+
+.see:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.see canvas {
+  display: block;
+  width: 100%;
+  height: 48px;
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+
+.see canvas[data-ready] {
+  opacity: 1;
+}
+
+.see > span {
+  display: block;
+  padding: 6px 10px 7px;
+  text-align: left;
+  line-height: 1.3;
+  transition:
+    background-color 240ms ease,
+    color 240ms ease;
+}
+
+.ticket[data-here] .see > span,
+.root[data-status="reserved"] .see > span {
+  background: #fbeccd;
+  color: #251c14;
+}
+
+.remove {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff3dc;
+  cursor: pointer;
+}
+
+.ticket[data-here] .remove {
+  color: #251c14;
+}
+
+/* Easier to hit than it looks. */
+.remove::before {
+  position: absolute;
+  inset: -4px -4px -8px -4px;
+  content: "";
+}
+
+.remove svg {
   width: 13px;
   height: 13px;
   fill: none;
   stroke: currentColor;
   stroke-linecap: round;
-  stroke-width: 1.4;
-  opacity: 0.65;
+  stroke-width: 1.5;
+  opacity: 0.7;
   transition:
     transform 220ms var(--hs-ease),
     opacity 160ms ease;
 }
 
-.ticket:disabled {
-  cursor: default;
-}
-
-.ticket:disabled svg {
-  opacity: 0;
-}
-
 @media (hover: hover) and (pointer: fine) {
-  .ticket:hover:not(:disabled) svg {
+  .remove:hover svg {
     transform: rotate(90deg);
     opacity: 1;
   }
 
-  .tiers button:hover {
+  .see:hover:not(:disabled) {
+    transform: translateY(-2px);
+  }
+
+  .tiers button:hover:not(:disabled) {
     color: var(--hv-ink);
   }
+
+  .pad button:hover:not(:disabled, [aria-pressed="true"]) {
+    background: rgb(255 244 224 / 0.2);
+  }
+}
+
+/* ---------- Total ---------- */
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 14px;
 }
 
 .total {
@@ -342,7 +579,7 @@
   position: relative;
   display: inline-grid;
   place-items: center;
-  min-width: 132px;
+  min-width: 148px;
   min-height: 46px;
   padding: 0 18px;
   overflow: hidden;
@@ -360,10 +597,6 @@
     background-color 240ms ease,
     color 240ms ease,
     opacity 240ms ease;
-}
-
-.reserve > span {
-  grid-area: 1 / 1;
 }
 
 .reserve:disabled {
@@ -399,11 +632,23 @@
 }
 
 .tiers button:focus-visible,
-.ticket:focus-visible,
+.sit:focus-visible,
+.see:focus-visible,
+.remove:focus-visible,
+.pad button:focus-visible,
 .reserve:focus-visible {
   outline: 2px solid var(--hv-accent);
   outline-offset: 2px;
-  border-radius: 12px;
+}
+
+.see:focus-visible,
+.remove:focus-visible {
+  outline-offset: -2px;
+  border-radius: 11px;
+}
+
+.pad button:focus-visible {
+  outline-color: #fbeccd;
 }
 
 .srOnly {
@@ -415,37 +660,25 @@
   white-space: nowrap;
 }
 
-@media (max-width: 460px) {
-  .foot {
-    grid-template-columns: 1fr auto;
+@container (max-width: 300px) {
+  .pad {
+    gap: 0;
   }
 
-  .tickets {
-    grid-column: 1 / -1;
-    min-height: 34px;
-    align-items: center;
-  }
-
-  .caption {
-    flex-wrap: wrap;
-    gap: 0 12px;
-  }
-
-  .tiers {
-    margin-left: -8px;
+  .pad .pick {
+    width: 64px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .caption > span[data-nudge],
-  .seat[data-picked] .halo {
+  .detail[data-nudge] {
     animation: none;
   }
 
   .digit > span,
-  .disc,
-  .tick,
-  .lean {
+  .flap,
+  .pick path,
+  .chip > span {
     transition: none;
   }
 

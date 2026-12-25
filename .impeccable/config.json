@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "geist",
+        "createdAt": "2026-12-07T18:13:15.470Z",
+        "reason": "project design system: src/styles/tokens.css sets Geist as --hv-font-sans for the whole library"
+      }
+    ]
+  }
+}

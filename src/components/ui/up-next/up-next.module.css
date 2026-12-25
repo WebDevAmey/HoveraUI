@@ -1,0 +1,633 @@
+.root {
+  position: relative;
+  container-type: inline-size;
+  width: 100%;
+  max-width: 360px;
+  height: 600px;
+  overflow: hidden;
+  border-radius: 28px;
+  background: var(--hv-canvas);
+  box-shadow:
+    0 0 0 1px var(--hv-line),
+    0 24px 48px -32px rgb(0 0 0 / 0.45);
+  color: var(--hv-ink);
+  font-family: var(--hv-font-sans);
+}
+
+.page {
+  position: absolute;
+  inset: 0;
+  padding-bottom: 80px;
+  overflow: hidden auto;
+  scrollbar-width: none;
+}
+
+.shade {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  pointer-events: none;
+}
+
+/* The bar's shadow. The sheet itself is clipped, so it cannot cast one. */
+.lift {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  left: 8px;
+  height: 64px;
+  border-radius: 20px;
+  box-shadow: 0 12px 28px -8px rgb(0 0 0 / 0.38);
+  pointer-events: none;
+}
+
+/* ---------- The sheet ---------- */
+
+.sheet {
+  --sheet: color-mix(in oklab, var(--tint) 22%, var(--hv-raised));
+
+  position: absolute;
+  inset: 0;
+  background: var(--sheet);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background-color 300ms ease;
+}
+
+.sheet button {
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.sheet button:focus-visible,
+.bar:focus-visible {
+  outline: 2px solid var(--hv-ink);
+  outline-offset: 2px;
+}
+
+.opener {
+  position: absolute;
+  inset: 0 8px auto;
+  height: 64px;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  background: transparent;
+}
+
+.sheet .opener:focus-visible,
+.sheet .closer:focus-visible {
+  outline-offset: -5px;
+}
+
+.closer {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 50%;
+  display: grid;
+  width: 72px;
+  height: 44px;
+  margin-left: -36px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+}
+
+.root[data-view="queue"] .closer {
+  height: 34px;
+}
+
+.cover,
+.flight {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 300px;
+  height: 300px;
+  overflow: hidden;
+  border-radius: 48px;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+.cover {
+  z-index: 1;
+  box-shadow: 0 26px 44px -20px color-mix(in oklab, var(--tint) 50%, rgb(0 0 0 / 0.75));
+  transition: opacity 220ms ease;
+}
+
+.cover[data-slot="0"] {
+  z-index: 2;
+}
+
+/* Behind the middle one, so they only need to be there when there is room. */
+.root:not([data-view="full"]) .cover:not([data-slot="0"]) {
+  opacity: 0;
+}
+
+.flight {
+  z-index: 6;
+}
+
+.cover > *,
+.flight > *,
+.thumb > * {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  transform-origin: 0 0;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.line > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.title {
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 28px;
+}
+
+.artist {
+  color: color-mix(in oklab, var(--hv-ink) 72%, var(--sheet));
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* ---------- Progress ---------- */
+
+.progress {
+  position: absolute;
+  top: 0;
+  right: 32px;
+  left: 32px;
+}
+
+.bar {
+  display: grid;
+  height: 32px;
+  align-items: center;
+  border-radius: 8px;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.bar > span {
+  height: 14px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--hv-ink) 16%, transparent);
+  clip-path: inset(4px 0 round 999px);
+  transition: clip-path 220ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.progress[data-scrub] .bar > span {
+  clip-path: inset(0 round 999px);
+}
+
+.bar i,
+.thread i {
+  display: block;
+  height: 100%;
+  background: var(--hv-ink);
+  transform-origin: left;
+}
+
+.times {
+  display: flex;
+  justify-content: space-between;
+  color: color-mix(in oklab, var(--hv-ink) 72%, var(--sheet));
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 16px;
+  transition: transform 220ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.progress[data-scrub] .times {
+  transform: translateY(3px);
+}
+
+.thread {
+  position: absolute;
+  top: 61px;
+  right: 26px;
+  left: 26px;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: color-mix(in oklab, var(--hv-ink) 14%, transparent);
+  pointer-events: none;
+}
+
+/* ---------- Keys ---------- */
+
+.key {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+}
+
+.key button {
+  position: absolute;
+  top: -22px;
+  left: -22px;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  transition:
+    scale 140ms cubic-bezier(0.23, 1, 0.32, 1),
+    opacity 160ms ease;
+}
+
+.key button:active:not([aria-disabled="true"]) {
+  scale: 0.92;
+}
+
+.key button[aria-disabled="true"] {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.key svg {
+  width: 26px;
+  height: 26px;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.key .main {
+  top: -32px;
+  left: -32px;
+  width: 64px;
+  height: 64px;
+  background: var(--hv-ink);
+  color: var(--hv-canvas);
+}
+
+.key .main svg {
+  width: 30px;
+  height: 30px;
+  stroke-width: 1.5;
+}
+
+/* ---------- The queue ---------- */
+
+.panel {
+  position: absolute;
+  z-index: 2;
+  inset: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  height: calc(100% - 104px);
+  border-radius: 24px 24px 0 0;
+  background: var(--hv-raised);
+}
+
+.head {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 60px;
+  gap: 16px;
+  padding: 0 24px;
+  font-size: 14px;
+}
+
+.head > .opener {
+  height: 60px;
+}
+
+.head b {
+  flex: none;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.peek,
+.sum {
+  color: var(--hv-ink-2);
+  pointer-events: none;
+}
+
+.peek {
+  flex: 1;
+  overflow: hidden;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sum {
+  position: absolute;
+  right: 24px;
+  font-variant-numeric: tabular-nums;
+}
+
+.scroll {
+  flex: 1;
+  min-height: 0;
+  padding: 0 12px 64px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  touch-action: pan-y;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  position: relative;
+  border-radius: 16px;
+}
+
+.bin {
+  position: absolute;
+  inset: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 18px;
+  border-radius: 15px;
+  background: #c93430;
+  color: #fff;
+}
+
+.bin svg {
+  transition: transform 220ms cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+.bin[data-armed] svg {
+  transform: scale(1.3);
+}
+
+.row {
+  position: relative;
+  display: flex;
+  height: 60px;
+  align-items: center;
+  border-radius: 16px;
+  background: var(--hv-raised);
+  touch-action: pan-y;
+}
+
+.item[data-lifted] .row {
+  box-shadow: 0 12px 26px -10px rgb(0 0 0 / 0.45);
+}
+
+.pick {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  height: 60px;
+  padding: 0 0 0 12px;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  text-align: left;
+}
+
+.sheet .pick:focus-visible {
+  outline-offset: -3px;
+}
+
+.thumb {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border-radius: 10px;
+  transition: scale 140ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.pick:active .thumb {
+  scale: 0.94;
+}
+
+.names {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 19px;
+}
+
+.names > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.names b {
+  font-weight: 600;
+}
+
+.names span {
+  color: var(--hv-ink-2);
+  font-size: 13px;
+}
+
+/* The length gives way to a remove button when there is a pointer to press it. */
+.end {
+  position: relative;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  color: var(--hv-ink-2);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.end > * {
+  grid-area: 1 / 1;
+  transition: opacity 140ms ease;
+}
+
+.end button {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.end:has(button:focus-visible) time {
+  opacity: 0;
+}
+
+.end button:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .row:hover .end time {
+    opacity: 0;
+  }
+
+  .row:hover .end button {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .end button:hover {
+    color: var(--hv-ink);
+  }
+}
+
+.grip {
+  display: grid;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  touch-action: none;
+}
+
+.sheet .grip {
+  color: var(--hv-ink-2);
+  cursor: grab;
+}
+
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding-top: 72px;
+  color: var(--hv-ink-2);
+  font-size: 14px;
+}
+
+.empty p {
+  margin: 0;
+}
+
+.empty button {
+  height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--hv-ink);
+  color: var(--hv-canvas);
+  font-weight: 600;
+}
+
+.undo {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  left: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 4px 4px 18px;
+  border-radius: 999px;
+  background: var(--hv-ink);
+  color: var(--hv-canvas);
+  font-size: 13.5px;
+}
+
+.undo span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.undo button {
+  flex: none;
+  height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in oklab, currentColor 16%, transparent);
+  font-weight: 600;
+}
+
+/* Song names come first when there is little room. */
+@container (max-width: 300px) {
+  .scroll {
+    padding-inline: 4px;
+  }
+
+  .head {
+    padding-inline: 16px;
+  }
+
+  .sum {
+    right: 16px;
+  }
+
+  .pick {
+    gap: 9px;
+  }
+
+  .end {
+    width: 32px;
+    font-size: 12px;
+  }
+
+  .end button {
+    width: 32px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar > span,
+  .times,
+  .bin svg {
+    transition: none;
+  }
+}

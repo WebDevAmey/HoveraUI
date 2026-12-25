@@ -130,6 +130,10 @@ import tumbleMeta from "@/components/ui/tumble/meta";
 import tumbleDemo from "@/components/ui/tumble/demo";
 import shareDialogMeta from "@/components/ui/share-dialog/meta";
 import shareDialogDemo from "@/components/ui/share-dialog/demo";
+import swipeInboxMeta from "@/components/ui/swipe-inbox/meta";
+import swipeInboxDemo from "@/components/ui/swipe-inbox/demo";
+import upNextMeta from "@/components/ui/up-next/meta";
+import upNextDemo from "@/components/ui/up-next/demo";
 export type Entry = { meta: ComponentMeta; Demo: ComponentType };
 
 /** In sidebar order: grouped by category, then by how often each piece is reached for. */
@@ -171,6 +175,7 @@ export const registry: Entry[] = [
   { meta: variantPickerMeta, Demo: variantPickerDemo },
   { meta: fairShareMeta, Demo: fairShareDemo },
   { meta: habitStackMeta, Demo: habitStackDemo },
+  { meta: upNextMeta, Demo: upNextDemo },
   { meta: teardownMeta, Demo: teardownDemo },
   { meta: onboardingChecklistMeta, Demo: onboardingChecklistDemo },
   { meta: glazeNavMeta, Demo: glazeNavDemo },
@@ -183,6 +188,7 @@ export const registry: Entry[] = [
   { meta: rulerSidebarMeta, Demo: rulerSidebarDemo },
   { meta: anchorPopoverMeta, Demo: anchorPopoverDemo },
   { meta: toastStackMeta, Demo: toastStackDemo },
+  { meta: swipeInboxMeta, Demo: swipeInboxDemo },
   { meta: contextMeterMeta, Demo: contextMeterDemo },
   { meta: voiceDictationMeta, Demo: voiceDictationDemo },
   { meta: waypointMeta, Demo: waypointDemo },
